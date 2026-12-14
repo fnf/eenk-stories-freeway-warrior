@@ -1,0 +1,4391 @@
+{
+ "sects": 350,
+ "entries": [
+  {
+   "s": 1,
+   "c": "item",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 2,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 10,
+   "le": [
+    10
+   ],
+   "targets": [
+    270,
+    190
+   ]
+  },
+  {
+   "s": 4,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 4,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 5,
+   "c": "ammo",
+   "d": "coded",
+   "l": "give-762-8",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      2,
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 5,
+   "c": "item",
+   "d": "coded",
+   "l": "give-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 6,
+   "c": "meal",
+   "d": "coded",
+   "l": "offer-meal",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_meal",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 6,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 7,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 4,
+   "le": [
+    11
+   ],
+   "targets": [
+    159,
+    233
+   ]
+  },
+  {
+   "s": 9,
+   "c": "item",
+   "d": "coded",
+   "l": "take-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 10,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 10,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 11,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 12,
+   "c": "meal",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 12,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 13,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 10,
+   "le": [
+    12
+   ],
+   "targets": [
+    270,
+    190
+   ]
+  },
+  {
+   "s": 14,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 14,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 15,
+   "c": "item",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 16,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 17,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 18,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 18,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-pack-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      4
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 18,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 18,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 18,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 19,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 19,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 21,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 21,
+   "c": "item",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 22,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 23,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-18",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      18
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 23,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 23,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-machine-pistol-pack-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      7
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 23,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 23,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 23,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 23,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-5",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 26,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 26,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 27,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 27,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 28,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 30,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 31,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 31,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 32,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 35,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 36,
+   "c": "ammo",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 36,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-compass-binoculars",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      4
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 36,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 36,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 36,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 38,
+   "c": "ammo",
+   "d": "coded",
+   "l": "rounds-choice-shotgun",
+   "op": "rounds_thresh",
+   "rounds": [
+    1,
+    4
+   ],
+   "ammo_kind": 3,
+   "expr": "fw_driving + fw_shooting + fw_p2_rounds",
+   "le": [
+    5
+   ],
+   "targets": [
+    318,
+    19
+   ]
+  },
+  {
+   "s": 38,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 40,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 40,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 40,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 13,
+   "le": [
+    18
+   ],
+   "targets": [
+    297,
+    197
+   ]
+  },
+  {
+   "s": 42,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 43,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 43,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 44,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 44,
+   "c": "medikit",
+   "d": "coded",
+   "l": "spend-only-no-restore",
+   "op": "top",
+   "calls": [
+    [
+     "fw_spend_medikit",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 45,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 45,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_stealth_eff()",
+   "le": [
+    14
+   ],
+   "targets": [
+    83,
+    185
+   ]
+  },
+  {
+   "s": 48,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-welding-oxyacetylene",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      11
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      12
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 48,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 49,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 49,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 51,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 55,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 4,
+   "le": [
+    11
+   ],
+   "targets": [
+    159,
+    233
+   ]
+  },
+  {
+   "s": 56,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink-3",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ],
+    [
+     "fw_offer_drink",
+     []
+    ],
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 58,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 59,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 59,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink-1",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 61,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 62,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 62,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 63,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-12",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      12
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 63,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 63,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 63,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 64,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 64,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_stealth_eff()",
+   "le": [
+    10,
+    16
+   ],
+   "targets": [
+    117,
+    295,
+    334
+   ]
+  },
+  {
+   "s": 65,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 65,
+   "c": "hand-rnt",
+   "d": "coded",
+   "l": "rounds-wished-skill-total",
+   "op": "skill_rounds_loop",
+   "kind": 15,
+   "le": [
+    9
+   ],
+   "targets": [
+    246,
+    266
+   ]
+  },
+  {
+   "s": 65,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 65,
+   "c": "skill",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 66,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 67,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 68,
+   "c": "item",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 69,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 70,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 2,
+   "le": [
+    4,
+    7
+   ],
+   "targets": [
+    14,
+    275,
+    3
+   ]
+  },
+  {
+   "s": 71,
+   "c": "ammo",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 71,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-compass-binoculars",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      4
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 71,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 71,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 71,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 72,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 2,
+   "le": [
+    4
+   ],
+   "targets": [
+    273,
+    156
+   ]
+  },
+  {
+   "s": 74,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 75,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 76,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 77,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 77,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    6
+   ],
+   "targets": [
+    151,
+    138
+   ]
+  },
+  {
+   "s": 78,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "rounds-to-kate-amount-unspecified"
+  },
+  {
+   "s": 78,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 79,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    7
+   ],
+   "targets": [
+    263,
+    173
+   ]
+  },
+  {
+   "s": 80,
+   "c": "ammo",
+   "d": "coded",
+   "l": "pick-one-calibre",
+   "op": "pick_one",
+   "target": 134,
+   "choices": [
+    {
+     "label": "Take 5 rounds of 7.62mm ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        2,
+        5
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take 9 rounds of 9mm ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        1,
+        9
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take 4 rounds of 12-gauge ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        3,
+        4
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take nothing.",
+     "calls": []
+    }
+   ]
+  },
+  {
+   "s": 80,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 84,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 84,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    7
+   ],
+   "targets": [
+    292,
+    18
+   ]
+  },
+  {
+   "s": 86,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 10,
+   "le": [
+    13
+   ],
+   "targets": [
+    270,
+    190
+   ]
+  },
+  {
+   "s": 89,
+   "c": "item",
+   "d": "coded",
+   "l": "take-signal-flare",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 90,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 91,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 93,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    8
+   ],
+   "targets": [
+    315,
+    261
+   ]
+  },
+  {
+   "s": 95,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 95,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 97,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 98,
+   "c": "item",
+   "d": "coded",
+   "l": "give-signal-flare",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 99,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 101,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-8",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 101,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 101,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 101,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 101,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 101,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 102,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 103,
+   "c": "ammo",
+   "d": "coded",
+   "l": "give-762-8-from-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      2,
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 103,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 103,
+   "c": "item",
+   "d": "coded",
+   "l": "give-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 105,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_perception",
+   "le": [
+    24
+   ],
+   "targets": [
+    262,
+    184
+   ]
+  },
+  {
+   "s": 106,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 107,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 111,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 115,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 115,
+   "c": "nav-mech",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 116,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 116,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    3
+   ],
+   "targets": [
+    292,
+    18
+   ]
+  },
+  {
+   "s": 118,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 9,
+   "le": [
+    13
+   ],
+   "targets": [
+    43,
+    104
+   ]
+  },
+  {
+   "s": 119,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 119,
+   "c": "item",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 120,
+   "c": "item",
+   "d": "coded",
+   "l": "erase-leviathan-signalflare",
+   "op": "top",
+   "calls": [
+    [
+     "fw_drop_leviathan",
+     []
+    ],
+    [
+     "fw_take_pack",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 121,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-machine-pistol-9mm-24",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      24
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 121,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-siren-and-machine-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      13
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 123,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 124,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-solar-torch",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 124,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 126,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-machine-pistol-9mm-18",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      18
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 126,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-pack-and-machine-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      7
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 126,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 126,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 126,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 126,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-5",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 128,
+   "c": "skill",
+   "d": "coded",
+   "l": "skill-sum-threshold",
+   "op": "thresh",
+   "expr": "fw_fieldcraft + fw_perception",
+   "le": [
+    8
+   ],
+   "targets": [
+    253,
+    70
+   ]
+  },
+  {
+   "s": 130,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-762-6-and-12g-4",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      2,
+      6
+     ]
+    ],
+    [
+     "fw_give_ammo",
+     [
+      3,
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 130,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-siren-and-hunting-knife",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      13
+     ]
+    ],
+    [
+     "fw_give_close",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 130,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 131,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 4,
+   "le": [
+    8
+   ],
+   "targets": [
+    86,
+    2
+   ]
+  },
+  {
+   "s": 132,
+   "c": "skill",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 133,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink-x2-replaces-lose3",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ],
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 134,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 136,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 138,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-pistol-and-machine-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     "fw_give_ammo",
+     [
+      1,
+      18
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 138,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-missile-pack-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      1
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      9
+     ]
+    ],
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 138,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 138,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 138,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 139,
+   "c": "item",
+   "d": "deferred",
+   "l": "erase-one-item-choice-unspecified"
+  },
+  {
+   "s": 140,
+   "c": "item",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 142,
+   "c": "ammo",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 142,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-first-burst",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 142,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 143,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-machine-pistol-9mm-24",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      24
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 143,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-machine-pistol-and-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 144,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "give-9mm-to-kate-path-dependent"
+  },
+  {
+   "s": 146,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-machine-pistol-and-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      12
+     ]
+    ],
+    [
+     "fw_give_ammo",
+     [
+      1,
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 146,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-missile-pack-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_missile",
+     [
+      1
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      9
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 146,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 146,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 146,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink-replaces-lose3",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 148,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 149,
+   "c": "item",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 150,
+   "c": "endurance",
+   "d": "coded",
+   "l": "restore-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_restore_end",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 151,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 152,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 153,
+   "c": "meal",
+   "d": "coded",
+   "l": "offer-meal",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_meal",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 154,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 154,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 13,
+   "le": [
+    28
+   ],
+   "targets": [
+    144,
+    194
+   ]
+  },
+  {
+   "s": 155,
+   "c": "medikit",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 157,
+   "c": "ammo",
+   "d": "coded",
+   "l": "ignore-enemy-first-two-rounds",
+   "op": "ignore_enemy",
+   "rounds": 2
+  },
+  {
+   "s": 157,
+   "c": "ammo",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 157,
+   "c": "item",
+   "d": "coded",
+   "l": "give-leviathan-stealth",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_leviathan",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 158,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 158,
+   "c": "ammo",
+   "d": "coded",
+   "l": "ignore-first-two-rounds",
+   "op": "ignore_player",
+   "rounds": 2
+  },
+  {
+   "s": 158,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 159,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 159,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    7
+   ],
+   "targets": [
+    186,
+    282
+   ]
+  },
+  {
+   "s": 160,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 161,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 162,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 163,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 163,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 164,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 164,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    6
+   ],
+   "targets": [
+    278,
+    16
+   ]
+  },
+  {
+   "s": 165,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 2,
+   "le": [
+    8
+   ],
+   "targets": [
+    195,
+    309
+   ]
+  },
+  {
+   "s": 166,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 166,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 166,
+   "c": "temp-mods",
+   "d": "coded",
+   "l": "delayed-temp-mod-from-round3",
+   "op": "delayed_temp",
+   "mod": 2,
+   "start": 3
+  },
+  {
+   "s": 167,
+   "c": "skill",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 170,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 170,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 176,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 178,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 179,
+   "c": "ammo",
+   "d": "coded",
+   "l": "rounds-choice-pistol",
+   "op": "rounds_thresh",
+   "rounds": [
+    1,
+    4
+   ],
+   "ammo_kind": 1,
+   "expr": "fw_driving + fw_shooting + fw_p2_rounds",
+   "le": [
+    8
+   ],
+   "targets": [
+    318,
+    19
+   ]
+  },
+  {
+   "s": 179,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 181,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 181,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 181,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-end-stealth-total",
+   "op": "skill_rnt",
+   "kind": 13,
+   "le": [
+    15
+   ],
+   "targets": [
+    297,
+    197
+   ]
+  },
+  {
+   "s": 183,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 184,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-welding-oxyacetylene",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      11
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      12
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 186,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 187,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-contained-4-and-12",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     "fw_give_ammo",
+     [
+      1,
+      12
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 187,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-pistol-machinepistol-rope",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      1
+     ]
+    ],
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      9
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 187,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 187,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 191,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-24-if-kept",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      24
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 191,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-machine-pistol-if-kept",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 194,
+   "c": "ammo",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 197,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-from-predecessor"
+  },
+  {
+   "s": 198,
+   "c": "ammo",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 198,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 202,
+   "c": "medikit",
+   "d": "coded",
+   "l": "rnt-plus-medikit-count",
+   "op": "skill_rnt",
+   "kind": 14,
+   "le": [
+    10
+   ],
+   "targets": [
+    155,
+    44
+   ]
+  },
+  {
+   "s": 204,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 204,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 206,
+   "c": "skill",
+   "d": "coded",
+   "l": "skill-sum-threshold",
+   "op": "thresh",
+   "expr": "fw_perception + fw_stealth_eff()",
+   "le": [
+    5,
+    8
+   ],
+   "targets": [
+    25,
+    277,
+    341
+   ]
+  },
+  {
+   "s": 207,
+   "c": "item",
+   "d": "deferred",
+   "l": "erase-pack-items-2-3-unspecified"
+  },
+  {
+   "s": 207,
+   "c": "medikit",
+   "d": "deferred",
+   "l": "fallback-2-medikit-or-close-unspecified"
+  },
+  {
+   "s": 209,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-driving-perception-total",
+   "op": "skill_rnt",
+   "kind": 9,
+   "le": [
+    13
+   ],
+   "targets": [
+    43,
+    104
+   ]
+  },
+  {
+   "s": 212,
+   "c": "item",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 213,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 214,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-shooting-total",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    4
+   ],
+   "targets": [
+    292,
+    18
+   ]
+  },
+  {
+   "s": 216,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 217,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 217,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-end-stealth-total",
+   "op": "skill_rnt",
+   "kind": 13,
+   "le": [
+    32
+   ],
+   "targets": [
+    251,
+    307
+   ]
+  },
+  {
+   "s": 218,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_perception",
+   "le": [
+    22
+   ],
+   "targets": [
+    343,
+    259
+   ]
+  },
+  {
+   "s": 219,
+   "c": "ammo",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 219,
+   "c": "item",
+   "d": "coded",
+   "l": "take-signal-flare",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 219,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    5,
+    7
+   ],
+   "targets": [
+    198,
+    272,
+    244
+   ]
+  },
+  {
+   "s": 220,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 221,
+   "c": "item",
+   "d": "coded",
+   "l": "take-flexible-saw",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 222,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 223,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 224,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 224,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 9,
+   "le": [
+    13
+   ],
+   "targets": [
+    97,
+    32
+   ]
+  },
+  {
+   "s": 225,
+   "c": "nav-mech",
+   "d": "coded",
+   "l": "two-firings-sufficient",
+   "op": "nav_cond",
+   "cond": "(missile_weapons ? Pistol and ammo_9mm >= 2) or (missile_weapons ? MachinePistol and ammo_9mm >= 12) or (missile_weapons ? Shotgun and ammo_12g >= 2) or (missile_weapons ? Rifle and ammo_762 >= 2)",
+   "targets": [
+    53,
+    242
+   ]
+  },
+  {
+   "s": 227,
+   "c": "item",
+   "d": "deferred",
+   "l": "first-four-backpack-items-path"
+  },
+  {
+   "s": 227,
+   "c": "medikit",
+   "d": "deferred",
+   "l": "makeup-medikits-if-under-four-items"
+  },
+  {
+   "s": 228,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 228,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    5
+   ],
+   "targets": [
+    170,
+    286
+   ]
+  },
+  {
+   "s": 229,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "give-kate-last-bullets-count-unspecified"
+  },
+  {
+   "s": 229,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 230,
+   "c": "meal",
+   "d": "coded",
+   "l": "offer-meal",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_meal",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 231,
+   "c": "item",
+   "d": "inert",
+   "l": "no-listed-item"
+  },
+  {
+   "s": 231,
+   "c": "medikit",
+   "d": "coded",
+   "l": "spend-medikit",
+   "op": "top",
+   "calls": [
+    [
+     "fw_spend_medikit",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 232,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-cb-radio",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 232,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 232,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-6",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 233,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 234,
+   "c": "nav-mech",
+   "d": "coded",
+   "l": "welding-torch-and-oxyacetylene-gate",
+   "op": "gate_choice",
+   "choice": 0,
+   "cond": "backpack_items ? WeldingTorch and backpack_items ? Oxyacetylene",
+   "targets": [
+    90,
+    105
+   ]
+  },
+  {
+   "s": 235,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 235,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 236,
+   "c": "item",
+   "d": "coded",
+   "l": "take-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-12ga-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      3,
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-hunting-knife-and-flexible-saw",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_close",
+     [
+      1
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      7
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 237,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 239,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-6",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      6
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 239,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-8",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 239,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 240,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 241,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 242,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 243,
+   "c": "skill",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 244,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 244,
+   "c": "item",
+   "d": "coded",
+   "l": "take-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 245,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 246,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 246,
+   "c": "item",
+   "d": "inert",
+   "l": "no-listed-item"
+  },
+  {
+   "s": 247,
+   "c": "item",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 248,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-18",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      18
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 248,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-listed-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      7
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 248,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 248,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 248,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-5",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 251,
+   "c": "item",
+   "d": "coded",
+   "l": "erase-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_missile",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 253,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-12g-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      3,
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 253,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-shotgun",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 253,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 253,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 253,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_stealth_eff()",
+   "le": [
+    10,
+    16
+   ],
+   "targets": [
+    117,
+    295,
+    334
+   ]
+  },
+  {
+   "s": 254,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 2,
+   "le": [
+    8
+   ],
+   "targets": [
+    81,
+    243
+   ]
+  },
+  {
+   "s": 255,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 255,
+   "c": "ammo",
+   "d": "coded",
+   "l": "ignore-first-two-rounds",
+   "op": "ignore_player",
+   "rounds": 2
+  },
+  {
+   "s": 255,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 256,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 258,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 258,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 259,
+   "c": "skill",
+   "d": "coded",
+   "l": "skill-sum-threshold",
+   "op": "thresh",
+   "expr": "fw_fieldcraft + fw_perception",
+   "le": [
+    7
+   ],
+   "targets": [
+    37,
+    311
+   ]
+  },
+  {
+   "s": 260,
+   "c": "item",
+   "d": "inert",
+   "l": "scenery"
+  },
+  {
+   "s": 260,
+   "c": "water",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 260,
+   "c": "endurance",
+   "d": "coded",
+   "l": "restore-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_restore_end",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 261,
+   "c": "item",
+   "d": "inert",
+   "l": "no-listed-item"
+  },
+  {
+   "s": 263,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 264,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 265,
+   "c": "skill",
+   "d": "coded",
+   "l": "skill-sum-threshold",
+   "op": "thresh",
+   "expr": "fw_perception + fw_stealth_eff()",
+   "le": [
+    5,
+    8
+   ],
+   "targets": [
+    25,
+    277,
+    341
+   ]
+  },
+  {
+   "s": 266,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 266,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-4-12",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      4
+     ]
+    ],
+    [
+     "fw_give_ammo",
+     [
+      1,
+      12
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 266,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-listed-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      1
+     ]
+    ],
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      9
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 266,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-1",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 266,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 267,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 268,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 271,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 271,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 272,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 272,
+   "c": "item",
+   "d": "coded",
+   "l": "take-he-grenade",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 276,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 4,
+   "le": [
+    4
+   ],
+   "targets": [
+    74,
+    329
+   ]
+  },
+  {
+   "s": 279,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 279,
+   "c": "skill",
+   "d": "coded",
+   "l": "bursts-choice-machine-pistol",
+   "op": "rounds_thresh",
+   "rounds": [
+    1,
+    4
+   ],
+   "ammo_kind": 2,
+   "expr": "fw_driving + fw_shooting + fw_p2_rounds",
+   "le": [
+    6
+   ],
+   "targets": [
+    318,
+    19
+   ],
+   "round_word": "burst"
+  },
+  {
+   "s": 281,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 282,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 284,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 286,
+   "c": "ammo",
+   "d": "inert",
+   "l": "combat-generic"
+  },
+  {
+   "s": 286,
+   "c": "ammo",
+   "d": "coded",
+   "l": "ignore-first-two-rounds",
+   "op": "ignore_player",
+   "rounds": 2
+  },
+  {
+   "s": 286,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 287,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_stealth_eff()",
+   "le": [
+    12,
+    18
+   ],
+   "targets": [
+    174,
+    60,
+    193
+   ]
+  },
+  {
+   "s": 289,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 4,
+   "le": [
+    11
+   ],
+   "targets": [
+    159,
+    233
+   ]
+  },
+  {
+   "s": 291,
+   "c": "item",
+   "d": "inert",
+   "l": "map-mention"
+  },
+  {
+   "s": 292,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 292,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_stealth_eff()",
+   "le": [
+    17
+   ],
+   "targets": [
+    247,
+    71
+   ]
+  },
+  {
+   "s": 293,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 294,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 299,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    6
+   ],
+   "targets": [
+    115,
+    68
+   ]
+  },
+  {
+   "s": 300,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 301,
+   "c": "ammo",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 302,
+   "c": "ammo",
+   "d": "inert",
+   "l": "enemy-mention"
+  },
+  {
+   "s": 302,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 303,
+   "c": "water",
+   "d": "coded",
+   "l": "offer-drink",
+   "op": "replace_lose",
+   "lose": 3,
+   "calls": [
+    [
+     "fw_offer_drink",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 306,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 307,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 307,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-driving-shooting-total",
+   "op": "skill_rnt",
+   "kind": 17,
+   "le": [
+    12
+   ],
+   "targets": [
+    318,
+    19
+   ]
+  },
+  {
+   "s": 308,
+   "c": "ammo",
+   "d": "coded",
+   "l": "pick-one-weapon-ammunition",
+   "op": "pick_one",
+   "target": 129,
+   "choices": [
+    {
+     "label": "Take the Machine Pistol.",
+     "calls": [
+      [
+       "fw_give_missile",
+       [
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take the Pistol.",
+     "calls": [
+      [
+       "fw_give_missile",
+       [
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take 12 rounds of 9mm ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        1,
+        12
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take 2 rounds of 7.62mm ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        2,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take 5 rounds of 12-gauge ammunition.",
+     "calls": [
+      [
+       "fw_give_ammo",
+       [
+        3,
+        5
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take nothing.",
+     "calls": []
+    }
+   ]
+  },
+  {
+   "s": 308,
+   "c": "item",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 310,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 313,
+   "c": "item",
+   "d": "inert",
+   "l": "no-listed-item"
+  },
+  {
+   "s": 313,
+   "c": "water",
+   "d": "coded",
+   "l": "empty-canteen",
+   "op": "top",
+   "calls": [
+    [
+     "fw_empty_canteen",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 314,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-762-8",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      2,
+      8
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 314,
+   "c": "item",
+   "d": "coded",
+   "l": "take-grenade-keep-rifle",
+   "op": "top",
+   "calls": [
+    [
+     "fw_take_pack",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_missile",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 315,
+   "c": "nav-mech",
+   "d": "inert",
+   "l": "unlisted-item"
+  },
+  {
+   "s": 316,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 3,
+   "le": [
+    7
+   ],
+   "targets": [
+    139,
+    34
+   ]
+  },
+  {
+   "s": 318,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "relevant-rounds-kind-path"
+  },
+  {
+   "s": 318,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 319,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 319,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 320,
+   "c": "medikit",
+   "d": "coded",
+   "l": "heal-use-medikit",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_medikit",
+     []
+    ]
+   ],
+   "restore_after": 1
+  },
+  {
+   "s": 321,
+   "c": "water",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 321,
+   "c": "endurance",
+   "d": "coded",
+   "l": "restore-2",
+   "op": "top",
+   "calls": [
+    [
+     "fw_restore_end",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 323,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    6
+   ],
+   "targets": [
+    292,
+    18
+   ]
+  },
+  {
+   "s": 326,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 2,
+   "le": [
+    7
+   ],
+   "targets": [
+    39,
+    283
+   ]
+  },
+  {
+   "s": 328,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 328,
+   "c": "item",
+   "d": "coded",
+   "l": "give-leviathan-stealth",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_leviathan",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 331,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 332,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 332,
+   "c": "skill",
+   "d": "coded",
+   "l": "end-plus-skill-threshold",
+   "op": "thresh",
+   "expr": "fw_end + fw_shooting",
+   "le": [
+    22
+   ],
+   "targets": [
+    151,
+    187
+   ]
+  },
+  {
+   "s": 335,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 337,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 339,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  },
+  {
+   "s": 342,
+   "c": "meal",
+   "d": "coded",
+   "l": "offer-meal",
+   "op": "top",
+   "calls": [
+    [
+     "fw_offer_meal",
+     []
+    ]
+   ]
+  },
+  {
+   "s": 343,
+   "c": "item",
+   "d": "inert",
+   "l": "already-coded-gate"
+  },
+  {
+   "s": 345,
+   "c": "item",
+   "d": "inert",
+   "l": "gate-only"
+  },
+  {
+   "s": 345,
+   "c": "nav-mech",
+   "d": "coded",
+   "l": "leviathan-missile-gate",
+   "op": "gate_choice",
+   "choice": 0,
+   "cond": "backpack_items ? LeviathanMissile",
+   "targets": [
+    120,
+    219
+   ]
+  },
+  {
+   "s": 346,
+   "c": "nav-mech",
+   "d": "coded",
+   "l": "siren-and-missile-gate",
+   "op": "gate_choice",
+   "choice": 2,
+   "cond": "(backpack_items ? Siren) and missile_weapon_count() > 0",
+   "targets": [
+    9,
+    89,
+    163,
+    225
+   ]
+  },
+  {
+   "s": 347,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-skill-total",
+   "op": "skill_rnt",
+   "kind": 10,
+   "le": [
+    10
+   ],
+   "targets": [
+    257,
+    92
+   ]
+  },
+  {
+   "s": 348,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "fire-kind-unspecified"
+  },
+  {
+   "s": 348,
+   "c": "ammo",
+   "d": "coded",
+   "l": "loot-9mm-18",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_ammo",
+     [
+      1,
+      18
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 348,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-listed-items",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_missile",
+     [
+      2
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      7
+     ]
+    ],
+    [
+     "fw_give_pack",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 348,
+   "c": "medikit",
+   "d": "coded",
+   "l": "loot-medikit-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_medikit",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 348,
+   "c": "water",
+   "d": "coded",
+   "l": "loot-water-3",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_drinks",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 348,
+   "c": "meal",
+   "d": "coded",
+   "l": "loot-meal-5",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_meals",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 349,
+   "c": "item",
+   "d": "inert",
+   "l": "enemy"
+  },
+  {
+   "s": 349,
+   "c": "skill",
+   "d": "deferred",
+   "l": "weapon-modifier-unspecified"
+  },
+  {
+   "s": 350,
+   "c": "item",
+   "d": "inert",
+   "l": "mention"
+  }
+ ]
+}

@@ -88,6 +88,14 @@ VAR combat_win_at_limit = 0
 // Ignore-first-round for the next combat (1 = END lost in round 1 is
 // ignored). Set/cleared by enrich; cleared by combat() on return.
 VAR combat_ignore_first = 0
+// Ignore-first-N-rounds for the next combat (N rounds: player END
+// loss in rounds 1..N is ignored). Set/cleared by enrich; cleared
+// by combat() on return like the other flags.
+VAR fw_combat_ignore_rounds = 0
+// Ignore-first-N-rounds enemy-side for the next combat (N rounds:
+// enemy END loss in rounds 1..N is ignored). Set/cleared by enrich;
+// cleared by combat() on return like the other flags.
+VAR fw_combat_ignore_enemy_rounds = 0
 // Ignore-all-rounds END loss for the next combat (printed disregard
 // rules). The fw_ prefix keeps it in the BFS untracked-stat class.
 VAR fw_ignore_end_loss = 0
@@ -117,8 +125,12 @@ VAR last_rnt = 0
 // set before a combat tunnel call and cleared right after it returns.
 // temp_cs_mod_rounds = 0 applies it for the whole combat; a positive
 // value limits it to that many opening rounds.
+// temp_cs_mod_start_round = first round the modifier applies
+// (0 or 1 = from round 1; a delayed start applies it only from
+// that round on, and the combat header then excludes it).
 VAR temp_cs_mod = 0
 VAR temp_cs_mod_rounds = 0
+VAR temp_cs_mod_start_round = 0
 
 // Per-book item LISTs live in bookXX/rules.ink (BackpackItems,
 // CloseWeapons, MissileWeapons, ...). The helpers below that count
@@ -289,6 +301,9 @@ VAR temp_cs_mod_rounds = 0
 // Backpack load (counted by the per-book backpack_count() helper,
 // meals included at 1 space each): more than 3 carried -1, more
 // than 6 carried -2, a full Backpack of 10 carried -3.
+// fw_stealth_extra_penalty: caller-set flat penalty (0 = none),
+// e.g. a bulky carried item; set/cleared by per-book enrich code.
+VAR fw_stealth_extra_penalty = 0
 === function stealth_penalty_load() ===
 ~ temp load = backpack_count()
 { load >= 10:
@@ -311,7 +326,7 @@ VAR temp_cs_mod_rounds = 0
 ~ return 0
 
 === function fw_stealth_eff() ===
-~ return fw_stealth - stealth_penalty_load() - stealth_penalty_missiles()
+~ return fw_stealth - stealth_penalty_load() - stealth_penalty_missiles() - fw_stealth_extra_penalty
 
 // ---------- Close weapons ----------
 // Default carried close-combat bonus: Machete +3 when held, else
@@ -336,6 +351,8 @@ VAR temp_cs_mod_rounds = 0
 ~ combat_round_limit = 0
 ~ combat_win_at_limit = 0
 ~ combat_ignore_first = 0
+~ fw_combat_ignore_rounds = 0
+~ fw_combat_ignore_enemy_rounds = 0
 ~ fw_ignore_end_loss = 0
 ~ fw_combat_ignore_if_outdamaged = 0
 ~ fw_combat_ignore_if_player_outdamaged = 0
@@ -345,6 +362,7 @@ VAR temp_cs_mod_rounds = 0
 ~ fw_weapon_delay_rounds = 0
 ~ temp_cs_mod = 0
 ~ temp_cs_mod_rounds = 0
+~ temp_cs_mod_start_round = 0
 
 === combat(foe_name, enemy_cs, enemy_end, allow_evasion, after_rounds, weapon_bonus) ===
 // Tunnel knot. Call exactly as the draft emits (6 positional args):
@@ -400,7 +418,13 @@ VAR temp_cs_mod_rounds = 0
 // (temp_cs_mod_rounds <= 0, or round 1 is within a positive limit),
 // so the header matches the first round's printed Combat Skill used.
 // Under a weapon delay the header bonus is 0 (see header_bonus).
-{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + header_bonus + temp_cs_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
+// A delayed temp modifier (start round > 1) is excluded from the
+// header, matching the first round's printed Combat Skill used.
+~ temp header_mod = temp_cs_mod
+{ temp_cs_mod_start_round > 1:
+    ~ header_mod = 0
+}
+{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + header_bonus + header_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
 - (round_loop)
 // Dead takes precedence over a same-round win: check the player
 // first at the loop top.
@@ -422,7 +446,9 @@ VAR temp_cs_mod_rounds = 0
     ~ eff_base = fw_cs
 }
 { temp_cs_mod_rounds <= 0 or combat_round <= temp_cs_mod_rounds:
-    ~ eff_base = eff_base + temp_cs_mod
+    { combat_round >= temp_cs_mod_start_round:
+        ~ eff_base = eff_base + temp_cs_mod
+    }
 }
 ~ temp eff_cs = eff_base
 ~ temp evading = 0
@@ -449,6 +475,10 @@ VAR temp_cs_mod_rounds = 0
     ~ gloss_raw = 0
     {" "}**First-round ENDURANCE loss ignored.**
 }
+{ fw_combat_ignore_rounds >= combat_round and fw_combat_ignore_rounds > 0:
+    ~ gloss_raw = 0
+    {" "}**ENDURANCE loss ignored (opening rounds).**
+}
 { fw_ignore_end_loss != 0 and gloss_raw != 0:
     ~ gloss_raw = 0
 }
@@ -464,6 +494,10 @@ VAR temp_cs_mod_rounds = 0
     ~ fw_end = 0
 - else:
     ~ fw_end = fw_end - gloss_raw
+}
+{ fw_combat_ignore_enemy_rounds >= combat_round and fw_combat_ignore_enemy_rounds > 0:
+    ~ eloss = 0
+    {" "}**Enemy ENDURANCE loss ignored (opening rounds).**
 }
 { not evading:
     { eloss >= 999:

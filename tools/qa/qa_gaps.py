@@ -53,7 +53,7 @@ except Exception as exc:
 CODE_RE = {
     "ammo": re.compile(r"add_9mm\(|add_762\(|add_12g\(|fire_weapon\(|can_fire\(|ammo_9mm\s*=|ammo_762\s*=|ammo_12g\s*=|fw_give_ammo\(|fw_shoot\(|fw_shoot_n\("),
     "meal": re.compile(r"require_meal\(|\bmeals\s*=\s*meals\s*[+-]|fw_offer_meal|fw_give_meals\("),
-    "water": re.compile(r"require_drink\(|water_drinks\s*=\s*water_drinks\s*[+-]|fw_offer_drink|fw_refill_water|fw_give_drinks\("),
+    "water": re.compile(r"require_drink\(|water_drinks\s*=\s*water_drinks\s*[+-]|fw_offer_drink|fw_refill_water|fw_empty_canteen|fw_give_drinks\("),
     "medikit": re.compile(r"use_medikit\(|medikit_units\s*=\s*medikit_units\s*[+-]|fw_offer_medikit|fw_spend_medikit|fw_give_medikit\("),
     "rnt": re.compile(r"roll_rnt\(\)"),
 }

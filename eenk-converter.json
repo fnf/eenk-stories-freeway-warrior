@@ -43,6 +43,24 @@
           "dest": "01 - Highway Holocaust/cover.jpg"
         }
       ]
+    },
+    {
+      "id": "02",
+      "title": "Book 2: Slaughter Mountain Run",
+      "lastUpdateTime": "2026-12-14T00:00:00Z",
+      "outputInk": "book02/build/full/book02_full.ink",
+      "outputName": "freeway02",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/xhtml/fw/02smr/02smr.zip",
+          "dest": "02 - Slaughter Mountain Run/02smr.xhtml.zip",
+          "extractTo": "02 - Slaughter Mountain Run/xhtml"
+        },
+        {
+          "url": "https://gamebooks.org/gallery/freewar2a.jpg",
+          "dest": "02 - Slaughter Mountain Run/cover.jpg"
+        }
+      ]
     }
   ]
 }

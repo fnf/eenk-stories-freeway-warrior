@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stateful may-reach BFS over the Freeway Warrior ledger (Book 1 model).
+"""Stateful may-reach BFS over the Freeway Warrior ledger (per-book model).
 
 Vendored for this repo and retargeted to the Freeway Warrior model.
 The traversal discipline (may-reach widening, counts/section-numbers
@@ -20,11 +20,14 @@ censused (UNKNOWN_EFF) and widened; RNT picks are intervals 0..9;
 combat outcomes branch existentially over the CRT gloss range for the
 reachable ratio columns (win / dead, plus evaded / survived only when
 the sect's own flags allow).  Skill levels are the independent
-intervals [3,7] (the allocate-4 sum constraint is dropped, a widening
-that only adds branches).  ENDURANCE maximum is branched at the two
+intervals (Book 1 [3,7]; a per-book qa_config range otherwise - Book 2
+veteran entry is entered 0..12 plus the +4 allocation, i.e. [0,16];
+the allocate sum constraint is dropped, a widening that only adds
+branches).  ENDURANCE maximum is branched at the two
 printed extremes 20 and 29 (intermediate maxima produce END values
 inside the 29-branch envelope; the cap invariant is checked per
-branch).  Medi-kit units are an interval [3,12] at creation, shifted
+branch).  Medi-kit units are an interval at creation (Book 1 [3,12];
+Book 2 veteran-aware [0,12] via qa_config), shifted
 by gains/spends and saturated at 40 (above every threshold that reads
 the counter, so saturation cannot change any gate outcome; the
 the counter, so saturation cannot change any gate outcome; the
@@ -61,7 +64,7 @@ writes them (censused forms; see decisions.log (v)).
 TRANSITIONS: a small interpreter over the built section chunks
 (choices, conditional groups, gathers/stitches, literal assignments,
 roll_rnt picks as intervals) with the Phase 2 tunnels from
-book01/rules.ink modelled once each (give/take pack, close and
+the book's rules.ink modelled once each (give/take pack, close and
 missile weapons; counted gains; ammo give/shoot; meal/drink/medikit
 offers wrapping the toolkit consequences exactly; refill at one
 Medi-kit unit; skill-test totals by kind code, skills read-only).
@@ -96,16 +99,105 @@ import _common
 DEFAULT_CAP = 4000000
 MED_SAT = 40
 END_MAX_PRESETS = (20, 29)
-SKILL_LO, SKILL_HI = 3, 7
 CS_LO, CS_HI = 10, 19
-CREATION_MED = (3, 12)
 
-PACK_ITEMS = ["SolarTorch", "HEGrenade", "Binoculars", "Compass",
-              "CBRadio", "SignalFlare", "FlexibleSaw", "GeigerCounter",
-              "Rope", "Telescope"]
+# Per-book creation model. The module globals below hold the Book 1
+# creation model as defaults; _apply_book_model() retargets them
+# (item LIST order from the book's rules.ink, skill interval and
+# creation Medi-kit interval from qa_config) before any Branch is
+# built. The CLI runs exactly one book per process, so mutating
+# these globals in Model.__init__ is safe and keeps every internal
+# consumer (Branch, atom intervals, tunnel modelling) unchanged.
+# Book 1 has no qa_config overrides and its rules.ink LIST order
+# matches the defaults, so Book 1 behaviour is identical.
+DEFAULT_SKILL_RANGE = (3, 7)
+DEFAULT_CREATION_MED = (3, 12)
+DEFAULT_PACK_ITEMS = ["SolarTorch", "HEGrenade", "Binoculars", "Compass",
+                      "CBRadio", "SignalFlare", "FlexibleSaw", "GeigerCounter",
+                      "Rope", "Telescope"]
+DEFAULT_CLOSE_ITEMS = ["HuntingKnife", "Machete"]
+DEFAULT_MISSILE_ITEMS = ["Pistol", "MachinePistol", "Shotgun", "Rifle"]
+
+SKILL_LO, SKILL_HI = DEFAULT_SKILL_RANGE
+CREATION_MED = DEFAULT_CREATION_MED
+PACK_ITEMS = list(DEFAULT_PACK_ITEMS)
 PACK_CODE = {name: i + 1 for i, name in enumerate(PACK_ITEMS)}
-CLOSE_ITEMS = ["HuntingKnife", "Machete"]
-MISSILE_ITEMS = ["Pistol", "MachinePistol", "Shotgun", "Rifle"]
+CLOSE_ITEMS = list(DEFAULT_CLOSE_ITEMS)
+MISSILE_ITEMS = list(DEFAULT_MISSILE_ITEMS)
+
+
+def _pack_all_mask():
+    return (1 << len(PACK_ITEMS)) - 1
+
+
+def _apply_book_model(book_dir, cfg):
+    """Retarget the module globals above for one book (see notes).
+
+    Item LISTs are derived from the LIST BackpackItems /
+    CloseWeapons / MissileWeapons lines in the book's rules.ink
+    (codes are 1-based LIST positions, as in those tunnels);
+    explicit state_bfs_pack_items / state_bfs_close_items /
+    state_bfs_missile_items qa_config lists, when present, win
+    over the rules-derived order. Skill and creation Medi-kit
+    intervals come from state_bfs_skill_lo/hi and
+    state_bfs_creation_med when present. Returns the applied
+    parameters (stored on the Model for auditability).
+    """
+    global PACK_ITEMS, PACK_CODE, CLOSE_ITEMS, MISSILE_ITEMS
+    global SKILL_LO, SKILL_HI, CREATION_MED
+    PACK_ITEMS = list(DEFAULT_PACK_ITEMS)
+    CLOSE_ITEMS = list(DEFAULT_CLOSE_ITEMS)
+    MISSILE_ITEMS = list(DEFAULT_MISSILE_ITEMS)
+    SKILL_LO, SKILL_HI = DEFAULT_SKILL_RANGE
+    CREATION_MED = DEFAULT_CREATION_MED
+    rules = ""
+    try:
+        rules = (pathlib.Path(book_dir) / "rules.ink").read_text(
+            encoding="utf-8", errors="replace")
+    except Exception:
+        rules = ""
+    derived = {}
+    for m in re.finditer(
+            r"(?m)^LIST\s+(BackpackItems|CloseWeapons|MissileWeapons)"
+            r"\s*=\s*([^\r\n]+)$", rules):
+        body = m.group(2).split("//", 1)[0]
+        names = [n.strip() for n in body.split(",")
+                 if re.fullmatch(r"[A-Za-z_]\w*", n.strip())]
+        if names:
+            derived[m.group(1)] = names
+    if derived.get("BackpackItems"):
+        PACK_ITEMS = derived["BackpackItems"]
+    if derived.get("CloseWeapons"):
+        CLOSE_ITEMS = derived["CloseWeapons"]
+    if derived.get("MissileWeapons"):
+        MISSILE_ITEMS = derived["MissileWeapons"]
+    if cfg.get("state_bfs_pack_items"):
+        PACK_ITEMS = list(cfg["state_bfs_pack_items"])
+    if cfg.get("state_bfs_close_items"):
+        CLOSE_ITEMS = list(cfg["state_bfs_close_items"])
+    if cfg.get("state_bfs_missile_items"):
+        MISSILE_ITEMS = list(cfg["state_bfs_missile_items"])
+    PACK_CODE = {name: i + 1 for i, name in enumerate(PACK_ITEMS)}
+    try:
+        lo = int(cfg.get("state_bfs_skill_lo", SKILL_LO))
+        hi = int(cfg.get("state_bfs_skill_hi", SKILL_HI))
+        if lo <= hi:
+            SKILL_LO, SKILL_HI = lo, hi
+    except (TypeError, ValueError):
+        pass
+    med = cfg.get("state_bfs_creation_med")
+    if isinstance(med, (list, tuple)) and len(med) == 2:
+        try:
+            mlo, mhi = int(med[0]), int(med[1])
+            if mlo <= mhi:
+                CREATION_MED = (mlo, mhi)
+        except (TypeError, ValueError):
+            pass
+    return {"pack_items": list(PACK_ITEMS),
+            "close_items": list(CLOSE_ITEMS),
+            "missile_items": list(MISSILE_ITEMS),
+            "skill_range": (SKILL_LO, SKILL_HI),
+            "creation_med": CREATION_MED}
 SKILL_VARS = ("fw_driving", "fw_shooting", "fw_fieldcraft",
               "fw_stealth", "fw_perception")
 
@@ -499,7 +591,7 @@ class Branch:
         self.a9_lo = self.a9_hi = self.a7_lo = self.a7_hi = 0
         self.a12_lo = self.a12_hi = 0
         self.pack_must = 0
-        self.pack_may = (1 << 10) - 1
+        self.pack_may = _pack_all_mask()
         self.items_lo = self.items_hi = 0
         self.close_mask = self.missile_mask = 0
         self.knife = 0
@@ -555,7 +647,8 @@ class Branch:
             return 3 if load >= 10 else 2 if load > 6 else 1 if load > 3 else 0
         lpen_lo, lpen_hi = pen(plo), pen(phi)
         mpen = max(0, self.missile_count() - 1)
-        return (lo - lpen_hi - mpen, hi - lpen_lo - mpen)
+        elo, ehi = self.loc.get("fw_stealth_extra_penalty", (0, 0))
+        return (lo - lpen_hi - mpen - ehi, hi - lpen_lo - mpen - elo)
 
     def can_fire(self, kind):
         ct, cf = self.can_fire_iv(kind)
@@ -583,6 +676,10 @@ class Branch:
         b.loc["fw_skill_test_pick"] = (0, 0)
         b.loc["temp_cs_mod"] = (0, 0)
         b.loc["temp_cs_mod_rounds"] = (0, 0)
+        b.loc["temp_cs_mod_start_round"] = (0, 0)
+        b.loc["fw_combat_ignore_rounds"] = (0, 0)
+        b.loc["fw_combat_ignore_enemy_rounds"] = (0, 0)
+        b.loc["fw_stealth_extra_penalty"] = (0, 0)
         b.loc["combat_round_limit"] = (0, 0)
         b.loc["combat_rounds"] = (0, 0)
         b.loc["fw_combat_first_gloss"] = (0, 0)
@@ -604,6 +701,7 @@ class Model:
     def __init__(self, book_dir, cfg):
         self.book_dir = book_dir
         self.cfg = cfg
+        self.book_model = _apply_book_model(book_dir, cfg)
         self.unknown_cond = set()
         self.unknown_eff = set()
         self.unknown_target = set()
@@ -1043,6 +1141,23 @@ class Model:
                 bb.items_lo, bb.items_hi = b.items_lo + 1, top + 1
                 outs.append(("fall", None, bb))
             return outs
+        if name == "fw_give_leviathan":
+            outs = [("fall", None, b.copy())]
+            if b.items_lo + b.meals < 10:
+                bb = b.copy()
+                top = min(b.items_hi, 9 - b.meals)
+                bb.items_lo, bb.items_hi = b.items_lo + 1, top + 1
+                bb.loc["fw_stealth_extra_penalty"] = (2, 2)
+                outs.append(("fall", None, bb))
+            return outs
+        if name == "fw_drop_leviathan":
+            outs = [("fall", None, b.copy())]
+            if b.items_hi >= 1:
+                bb = b.copy()
+                bb.items_lo, bb.items_hi = max(b.items_lo, 1) - 1, b.items_hi - 1
+                bb.loc["fw_stealth_extra_penalty"] = (0, 0)
+                outs.append(("fall", None, bb))
+            return outs
         if name == "fw_take_pack" and lits[0] is not None:
             outs = [("fall", None, b.copy())]
             if b.items_hi >= 1:
@@ -1076,6 +1191,7 @@ class Model:
             return fall
         if name == "fw_take_all_pack":
             b.items_lo = b.items_hi = 0
+            b.loc["fw_stealth_extra_penalty"] = (0, 0)
             return fall
         if name == "fw_give_meals" and lits[0] is not None:
             n = lits[0]
@@ -1097,6 +1213,14 @@ class Model:
             return fall
         if name == "fw_give_drinks" and lits[0] is not None:
             b.drinks = min(4, b.drinks + lits[0])
+            return fall
+        if name == "fw_empty_canteen":
+            b.drinks = 0
+            return fall
+        if name == "fw_restore_end" and lits[0] is not None:
+            if not b.fw_dead:
+                b.end_lo = min(b.end_max, b.end_lo + lits[0])
+                b.end_hi = min(b.end_max, b.end_hi + lits[0])
             return fall
         if name == "fw_refill_water":
             b.drinks = 4
@@ -1219,6 +1343,7 @@ class Model:
             11: (sk("fw_shooting"), sk("fw_perception")),
             12: (sk("fw_fieldcraft"), eff),
             13: ((b.end_lo, b.end_hi), eff),
+            17: (sk("fw_driving"), sk("fw_shooting")),
         }
         if kind in combos:
             x, y = combos[kind]
@@ -1411,6 +1536,10 @@ class Model:
             outs = self._tunnel_outcomes("fw_offer_medikit", "", b)
             self.unknown_eff.discard("tunnel:fw_offer_medikit")
             return outs
+        if name == "restore_end":
+            outs = self._tunnel_outcomes("fw_restore_end", args_text, b)
+            self.unknown_eff.discard("tunnel:fw_restore_end")
+            return outs
         if name == "roll_rnt":
             return fall
         self.unknown_eff.add("call:" + name)
@@ -1525,7 +1654,7 @@ class Model:
         return outs
 
     def run_sect(self, sid, entry):
-        self._cur_future_mask = self.future_mask.get(sid, (1 << 10) - 1)
+        self._cur_future_mask = self.future_mask.get(sid, _pack_all_mask())
         prog = self.programs[sid]
         labels = self.labels[sid]
         init = Branch.from_entry(entry)
@@ -1592,7 +1721,8 @@ def _static_checks(book_dir, knots, order):
                      r"\s*===+\s*$", rules)
     for i in range(1, len(parts), 2):
         kname, body = parts[i], parts[i + 1] if i + 1 < len(parts) else ""
-        if kname in {"new_character", "fw_allocate_skills"}:
+        if kname in {"new_character", "new_character_new",
+                       "veteran_character", "fw_allocate_skills"}:
             continue
         for var in SKILL_VARS:
             skill_sites += len(re.findall(
@@ -1655,7 +1785,36 @@ def _invariant_violations(state, future_mask):
     return out
 
 
-def _initial_states():
+def _initial_states(cfg=None):
+    cfg = cfg or {}
+    if cfg.get("state_bfs_veteran_initial"):
+        # Veteran-aware sect-1 entry presets (Book 2 wizard): the
+        # entry-state key carries meals, drinks, close mask,
+        # missile mask, knife mirror and fw_dead exactly (the
+        # numeric intervals are saturated on enqueue), so enumerate
+        # every wizard-reachable exact combination: meals 0..10,
+        # drinks 0..4, any close subset (<= 2 by construction) and
+        # any missile subset of size <= 3 (zero allowed). This is
+        # a widening of the new-hero presets (a new hero is the
+        # meals 0/3, drinks 4, close-knife, one-missile case), so
+        # sect-entry reachability stays a sound over-approximation
+        # for both wizard paths. Skill and Medi-kit entry values
+        # ride the per-book intervals (CREATION_MED global; skills
+        # are Branch loc intervals from SKILL_LO/HI).
+        states = []
+        for meals in range(0, 11):
+            for drinks in range(0, 5):
+                for close_mask in range(0, 4):
+                    knife = 1 if close_mask & 1 else 0
+                    for mmask in range(0, 16):
+                        if _popcount(mmask) > 3:
+                            continue
+                        states.append(
+                            (1, 20, 29, meals, drinks, CREATION_MED[0],
+                             CREATION_MED[1], 0, 0, 0, 0, 0, 0, 0,
+                             _pack_all_mask(), 0, 10 - meals,
+                             close_mask, mmask, knife, 0, 0, 0))
+        return states
     states = []
     missile_opts = [(1, 8, 0, 0), (2, 30, 0, 0), (4, 0, 0, 4), (8, 0, 4, 0)]
     for mmask, a9, a7, a12 in missile_opts:
@@ -1743,7 +1902,7 @@ def main():
     def _mfull(key, iv):
         return (key[0], iv[0], iv[1], key[1], key[2], iv[2], iv[3],
                 iv[4], iv[5], iv[6], iv[7], iv[8], iv[9], 0,
-                (1 << 10) - 1, iv[10], iv[11], key[3], key[4], key[5],
+                _pack_all_mask(), iv[10], iv[11], key[3], key[4], key[5],
                 iv[12], iv[13], key[6])
 
     _end_grid = (1, 2, 3, 4, 6, 9, 13, 18, 19, 20, 24, 29)
@@ -1776,7 +1935,7 @@ def main():
             first_violation = (sorted(bad), _sect_path(full, parent))
 
     def enqueue(state, prev):
-        state = _project(state, model.future_mask.get(state[0], (1 << 10) - 1))
+        state = _project(state, model.future_mask.get(state[0], _pack_all_mask()))
         k = _mkey(state)
         iv = _saturate([state[1], state[2], state[5], state[6], state[7],
                         state[8], state[9], state[10], state[11],
@@ -1806,7 +1965,7 @@ def main():
             queue.append(full)
             _record(full, k, prev)
 
-    for st in _initial_states():
+    for st in _initial_states(cfg):
         enqueue(st, None)
 
     expansions = 0

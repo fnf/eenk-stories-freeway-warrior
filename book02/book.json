@@ -1,0 +1,166 @@
+{
+  "id": "02",
+  "code": "02smr",
+  "number": 2,
+  "title": "Slaughter Mountain Run",
+  "author": "Joe Dever",
+  "materials_dir": "02 - Slaughter Mountain Run",
+  "source_subdir": "xhtml/en/xhtml/fw/02smr",
+  "cover_src": "cover.jpg",
+  "cover_epub": null,
+  "cover_name": "cover.jpg",
+  "tssf_file": "tssf.htm",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo",
+    "qa_exploit_cycles",
+    "qa_gaps",
+    "qa_unvisited",
+    "qa_detail",
+    "qa_signals",
+    "qa_state_bfs",
+    "qa_ink_harness"
+  ],
+  "summary_title": "Book 2",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "death",
+      "keywords": [
+        "death",
+        "you die",
+        "you are dead"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "endurance",
+      "keywords": [
+        "endurance"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "skill",
+      "keywords": [
+        "skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "driving",
+      "keywords": [
+        "driving"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "shooting",
+      "keywords": [
+        "shooting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "fieldcraft",
+      "keywords": [
+        "field craft"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "stealth",
+      "keywords": [
+        "stealth"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "perception",
+      "keywords": [
+        "perception"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "water",
+      "keywords": [
+        "water",
+        "drink"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "medikit",
+      "keywords": [
+        "medi-kit"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "ammo",
+      "keywords": [
+        "ammunition",
+        "rounds of"
+      ],
+      "word_boundary": false
+    }
+  ],
+  "build_notes": [
+    "Shipped: book02 mirrors book01 (shared engine/toolkit and tools); enrich_p1/enrich_p2 implemented (TODOs 0), all 10 QA gates pass on measured pins (see decisions.log (g)/(h)).",
+    "Book 2 deltas: tssf.htm story file; new-hero starting list swaps Geiger Counter out and Rope in; veteran entry is manual re-entry of the final Book 1 chart with +4 Survival Skill points (see decisions.log).",
+    "Census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical to Book 1 (decisions.log (a)). Book-2-only Backpack items Welding Torch, Oxyacetylene, Siren and Leviathan Missile (codes 11-14, decisions.log (f))."
+  ]
+}
