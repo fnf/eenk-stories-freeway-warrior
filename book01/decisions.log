@@ -932,3 +932,21 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     builds 10/10 PASS, qa_state_bfs visited/expansions 49083
     identical, deterministic double builds byte-identical
     (bin 457776 bytes).
+
+(ad) Shared draft/QA changes from the Book 2 second review round
+    Driven by book02/decisions.log (j); Book 1 mechanics and
+    state are unchanged. tools/draft.py now drops prose
+    sentences carrying a printed section reference (here: the
+    sect20/98 answer-key sentences and the sect97 footnote
+    turn-to sentence, whose medikit gate is coded separately
+    below it); qa_full gains the prose_section_ref gate and
+    stale-exact-match for the mech_untodoed, choice_many and
+    readability allows (all exact, stale empty); the toolkit
+    fw_weapon_bonus comment now states the implemented
+    contract (no behaviour change). Book 1's own take tunnels
+    still return silently when the item is not carried; the
+    loud guards landed in Book 2's rules in round 2 and Book 1
+    parity is left to its next review round. Verification:
+    book01 builds 10/10 PASS, qa_state_bfs 49083 identical,
+    deterministic double builds byte-identical (bin 457504
+    bytes).

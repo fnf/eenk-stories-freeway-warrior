@@ -4672,6 +4672,33 @@
    "op": "gate_choice",
    "choice": 0,
    "cond": "backpack_items ? FireExtinguisher"
+  },
+  {
+   "s": 183,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-box-of-matches",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      17
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 201,
+   "c": "nav-mech",
+   "d": "coded",
+   "l": "possess-light-source",
+   "op": "nav_cond",
+   "cond": "(backpack_items ? SolarTorch) or (backpack_items ? BoxOfMatches)",
+   "targets": [
+    109,
+    238
+   ]
   }
  ]
 }

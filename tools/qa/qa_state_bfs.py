@@ -2054,6 +2054,9 @@ def main():
                        or stale
                        or dead_end_sects or deadend_sects
                        or model.unknown_lines or model.unknown_target)
+    if cfg.get("state_bfs_strict_unknowns"):
+        strict_fail = strict_fail or bool(model.unknown_cond
+                                          or model.unknown_eff)
     strict = args.strict or cfg.get("state_bfs_strict")
     status = "FAIL" if (strict and strict_fail) else "PASS"
     print("QA_STATE_BFS book=%s %s visited=%d expansions=%d capped=%d "

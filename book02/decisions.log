@@ -548,3 +548,87 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     double plain builds byte-identical; book01 regression
     10/10 PASS with qa_state_bfs visited/expansions 49083
     identical and deterministic double builds identical.
+
+(j) Second post-ship review round [Review-2]
+    Baseline HEAD 854db05 (round (i)) re-audited by three
+    parallel read-only audits (enrich verdicts vs print,
+    engine/rules latent paths, QA vacuity/presentation);
+    every candidate was verified against the generated code
+    before coding. Confirmed defects are coded in the
+    generators only (verdicts_p2.json now 412 rows: coded 214,
+    inert 179, deferred 19):
+    Sect201 possess-either conditional + missed LIST item:
+    print diverts by possession of a Solar Torch OR a Box of
+    Matches; the Matches (loot in sect183's keep-any list) met
+    the (f)/(i) criterion (kept item + pickup print +
+    possession gate) but had no code. Added as BackpackItems
+    code 17 (LIST, backpack_count, fw_chart_items, give/take/
+    take-all enumeration, sect139 erase menu; no veteran
+    toggle - found-in-play per (f)); coded loot give at
+    sect183 (top op) and the either-item nav divert at sect201
+    (nav_cond op, targets 109/238). Sect349 adjustment credited
+    on refused shots: legs set fw_p2_weapon_adj unconditionally
+    after fw_shoot, so a possession-only leg with no chargeable
+    firing still received +2/-1; the menu now zeroes the
+    adjustment at its head and sets it inside a can_fire(kind)
+    block evaluated before the shot (a refused shot leaves 0;
+    possession gating unchanged, so no leg-less state).
+    Loud-feedback gaps of the (i) classes: fw_take_pack /
+    fw_take_close / fw_take_missile print a loud not-carried
+    line per code/kind instead of returning silently at
+    unconditional callsites; fw_restore_end prints the amount
+    actually restored (fw_end - before; capped/dead calls
+    overstated before); fw_offer_medikit branches both loud
+    lines on use_medikit()'s spent return and adds the dead
+    parity condition; veteran Water and Medi-kit +1/+5 raises
+    print only-X-fit lines via fw_vet_before (the Meals pattern
+    from (i)); both creation reset blocks also zero
+    fw_stealth_extra_penalty, fw_p2_rounds, fw_p2_weapon_adj,
+    the skill-test pick/total and fw_rounds_total, and call
+    clear_combat_flags() (latent only: shipped flow enters
+    creation once). Presentation: sect52's answer-key sentence
+    carrying a printed section reference is stripped by a new
+    draft prose strip (tools/draft.py drops whole sentences
+    bearing a section/sect number reference; shared, see
+    book01 (ad)); the toolkit fw_weapon_bonus comment now
+    states the implemented -1-only consultation contract (no
+    behaviour change, no setter exists today).
+    QA hardening: qa_full gains a prose_section_ref gate
+    (player-visible prose lines scanned book-wide); a
+    config-gated raw-'+' gate (raw_choice_many_max 8, allow
+    [139] - the erase-one menu, 18 legs with code 17, measured
+    the only >8 raw knot); stale-allow exact-match for
+    mech_untodoed, choice_many and readability (exact today,
+    stale empty for both books); qa_state_bfs strict mode can
+    fail on unknown conditions/effects (state_bfs_strict_unknowns
+    True here, baseline UNKNOWN_* all 0). Pins: sect183/201,
+    the sect349 reset + can_fire ordered pins, sect139 per-code
+    pins 1-17, the sect52 absent pin, the 9 previously unpinned
+    skill-test thresholds (singles 65/202/217/307, second
+    thresholds at 20/43/70/219/310), the full LIST line binding
+    codes to names, and code-17/take-guard/restore/medikit/
+    veteran/reset tunnel needles; entry-loss and silent-hand
+    pins re-anchored from marker comments to the loss
+    assignments / skill-test calls (the ordered pins anchor on
+    the assignments, so loss-before-roll is actually pinned).
+    Adjudicated no-change: rnt_mix_skip sects 246/272 stay
+    skipped (pure hand picks with no skill total, covered by
+    their loss/kind pins); harness probe wiring for the new
+    tunnels not added - the executed-Ink runtime lane was
+    exercised on scratch variants instead (below) and body pins
+    cover the static side; latent invalid-code/kind no-op
+    guards deferred (all callsites verified in-range, no live
+    trigger). Verification: book02 ship build exits 0 with all
+    10 QA gates PASS (bin 544592 bytes, media 715356 bytes /
+    33 entries, hash unchanged e2164b25, eenk 631450 bytes);
+    BFS visited/expansions 1292021, UNKNOWN_* all 0 under
+    strict-unknowns; deterministic double plain builds
+    byte-identical for both books (book02 bin sha256 e2322fac,
+    book01 bin f8d0011f); book01 regression 10/10 PASS with BFS
+    49083 identical. Runtime scratch plays on compiled variant
+    copies (intro-head presets): sect201 three cells
+    (Matches/Solar Torch/neither divert to 109/109/238), the
+    sect183 taken line at Backpack 1 of 10, sect150
+    restored-by-0 at maximum ENDURANCE, the sect9 not-carried
+    loud line, and the sect349 refused-shot Cannot-fire line
+    vs the chargeable Fired line with its post-use count.

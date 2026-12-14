@@ -161,6 +161,6 @@
   "build_notes": [
     "Shipped: book02 mirrors book01 (shared engine/toolkit and tools); enrich_p1/enrich_p2 implemented (TODOs 0), all 10 QA gates pass on measured pins (see decisions.log (g)/(h)).",
     "Book 2 deltas: tssf.htm story file; new-hero starting list swaps Geiger Counter out and Rope in; veteran entry is manual re-entry of the final Book 1 chart with +4 Survival Skill points (see decisions.log).",
-    "Census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical to Book 1 (decisions.log (a)). Book-2-only Backpack items Welding Torch, Oxyacetylene, Siren and Leviathan Missile (codes 11-14, decisions.log (f))."
+    "Census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical to Book 1 (decisions.log (a)). Book-2-only Backpack items Welding Torch, Oxyacetylene, Siren and Leviathan Missile (codes 11-14 decisions (f), 15-16 review (i), 17 review round 2 (j))."
   ]
 }

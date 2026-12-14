@@ -47,7 +47,11 @@ menu kept as printed). Review-round additions (decisions.log
 bodies, sect176 fire-again bodies, sect197 else legs, sect307
 pre-roll), the sect349 weapon-kind skill menu, the sect139
 erase-one-item menu, the sect229 give-all-9mm deduction, and
-the sect65 rounds-wished running count.
+the sect65 rounds-wished running count. Second review round:
+the sect201 possess-either light-source divert, the sect183
+Box of Matches loot (Backpack code 17), and the sect349
+weapon adjustment credited only when the firing is chargeable
+(adjustment zeroed at the menu head, set under can_fire).
 
 Idempotent: knots carrying a // P2: marker are skipped untouched
 (the Phase 1 pass skips them too), so running this pass twice is
@@ -438,15 +442,22 @@ def apply_weapon_skill_menu(lines, ent, sid):
     ridx, bend = roll_block_span(lines, sid)
     if block_targets(lines, ridx + 1, bend) != ent["targets"]:
         raise PatchError("sect%d: weapon-menu targets drifted" % sid)
-    new = ["// P2: weapon-menu sect%d" % sid]
+    new = ["// P2: weapon-menu sect%d" % sid,
+           "~ fw_p2_weapon_adj = 0 // P2: sect%d weapon-adj reset" % sid]
     for leg in ent["legs"]:
         lab = leg["label"]
         new.append("+ {missile_weapons ? %s} [%s] **%s**<br>"
                    % (leg["weapon"], lab, lab))
+        # Credit the printed adjustment only when the chosen
+        # firing is chargeable (can_fire evaluated before the
+        # shot charges); a refused shot leaves the zeroed
+        # adjustment, never a free bonus (round-1 principle).
+        new.append("    { can_fire(%d):" % leg["kind"])
+        new.append("        ~ fw_p2_weapon_adj = %d // P2: sect%d weapon-adj"
+                   % (leg["adj"], sid))
+        new.append("    }")
         new.append("    %s" % call_line(["fw_shoot", [leg["kind"]]],
                                         sid, ent["c"]))
-        new.append("    ~ fw_p2_weapon_adj = %d // P2: sect%d weapon-adj"
-                   % (leg["adj"], sid))
         new.append("    -> p2_w%d" % sid)
     new.append("- (p2_w%d)" % sid)
     new.append("-> fw_skill_test(roll, %d) -> // P2: skill-test sect%d"
@@ -463,13 +474,13 @@ ERASE_ITEMS = [(1, "Solar Torch"), (2, "HE Grenade"), (3, "Binoculars"),
                (10, "Telescope"), (11, "Welding Torch"),
                (12, "Oxyacetylene"), (13, "Siren"),
                (14, "Leviathan Missile"), (15, "Bolt Cutters"),
-               (16, "Fire Extinguisher")]
+               (16, "Fire Extinguisher"), (17, "Box of Matches")]
 ERASE_IDS = {1: "SolarTorch", 2: "HEGrenade", 3: "Binoculars",
              4: "Compass", 5: "CBRadio", 6: "SignalFlare",
              7: "FlexibleSaw", 8: "GeigerCounter", 9: "Rope",
              10: "Telescope", 11: "WeldingTorch", 12: "Oxyacetylene",
              13: "Siren", 14: "LeviathanMissile", 15: "BoltCutters",
-             16: "FireExtinguisher"}
+             16: "FireExtinguisher", 17: "BoxOfMatches"}
 
 
 def apply_erase_one(lines, ent, sid):

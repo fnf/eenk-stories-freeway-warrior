@@ -16,7 +16,7 @@
 // taking three spaces - see decisions.log). Item codes are the
 // series codes 1..10 in LIST order, unchanged from Book 1.
 
-LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope, WeldingTorch, Oxyacetylene, Siren, LeviathanMissile, BoltCutters, FireExtinguisher
+LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope, WeldingTorch, Oxyacetylene, Siren, LeviathanMissile, BoltCutters, FireExtinguisher, BoxOfMatches
 VAR backpack_items = ()
 
 LIST CloseWeapons = HuntingKnife, Machete
@@ -101,6 +101,9 @@ VAR fw_start_picks = 0
 {backpack_items ? FireExtinguisher:
     ~ bp_count = bp_count + 1
 }
+{backpack_items ? BoxOfMatches:
+    ~ bp_count = bp_count + 1
+}
 ~ return bp_count
 
 === function close_weapon_count() ===
@@ -154,6 +157,13 @@ VAR fw_start_picks = 0
 ~ close_weapons = ()
 ~ missile_weapons = ()
 ~ standard_kit = ()
+~ fw_stealth_extra_penalty = 0
+~ fw_p2_rounds = 0
+~ fw_p2_weapon_adj = 0
+~ fw_skill_test_pick = 0
+~ fw_skill_test_total = 0
+~ fw_rounds_total = 0
+~ clear_combat_flags()
 ~ temp rnt_cs = roll_rnt()
 ~ fw_cs = rnt_cs + 10
 {" "}**Close Combat Skill: {fw_cs}.**
@@ -307,6 +317,13 @@ Choose up to four Backpack items.
 ~ close_weapons = ()
 ~ missile_weapons = ()
 ~ standard_kit = ()
+~ fw_stealth_extra_penalty = 0
+~ fw_p2_rounds = 0
+~ fw_p2_weapon_adj = 0
+~ fw_skill_test_pick = 0
+~ fw_skill_test_total = 0
+~ fw_rounds_total = 0
+~ clear_combat_flags()
 ~ temp vet_add = 0
 ~ standard_kit += Map
 {" "}**Map taken.**
@@ -885,6 +902,7 @@ Choose up to four Backpack items.
 - (vet_water)
 {" "}**Water drinks (0 to 4): {water_drinks}.**
 + [Water +1.] **Water +1.**<br>
+    ~ fw_vet_before = water_drinks
     ~ water_drinks = water_drinks + 1
     {water_drinks > 4:
         ~ water_drinks = 4
@@ -892,15 +910,22 @@ Choose up to four Backpack items.
     {water_drinks < 0:
         ~ water_drinks = 0
     }
+    {water_drinks - fw_vet_before < 1:
+        {" "}**Only {water_drinks - fw_vet_before} more Water drinks fit in the Canteen. Water: {water_drinks} drinks.**
+    }
     {" "}**Water: {water_drinks} drinks.**
     -> vet_water
 + [Water +5.] **Water +5.**<br>
+    ~ fw_vet_before = water_drinks
     ~ water_drinks = water_drinks + 5
     {water_drinks > 4:
         ~ water_drinks = 4
     }
     {water_drinks < 0:
         ~ water_drinks = 0
+    }
+    {water_drinks - fw_vet_before < 5:
+        {" "}**Only {water_drinks - fw_vet_before} more Water drinks fit in the Canteen. Water: {water_drinks} drinks.**
     }
     {" "}**Water: {water_drinks} drinks.**
     -> vet_water
@@ -930,6 +955,7 @@ Choose up to four Backpack items.
 - (vet_medikit)
 {" "}**Medi-kit units (0 to 12): {medikit_units}.**
 + [Medi-kit +1.] **Medi-kit +1.**<br>
+    ~ fw_vet_before = medikit_units
     ~ medikit_units = medikit_units + 1
     {medikit_units > 12:
         ~ medikit_units = 12
@@ -937,15 +963,22 @@ Choose up to four Backpack items.
     {medikit_units < 0:
         ~ medikit_units = 0
     }
+    {medikit_units - fw_vet_before < 1:
+        {" "}**Only {medikit_units - fw_vet_before} more Medi-kit units fit. Medi-kit units: {medikit_units}.**
+    }
     {" "}**Medi-kit units: {medikit_units}.**
     -> vet_medikit
 + [Medi-kit +5.] **Medi-kit +5.**<br>
+    ~ fw_vet_before = medikit_units
     ~ medikit_units = medikit_units + 5
     {medikit_units > 12:
         ~ medikit_units = 12
     }
     {medikit_units < 0:
         ~ medikit_units = 0
+    }
+    {medikit_units - fw_vet_before < 5:
+        {" "}**Only {medikit_units - fw_vet_before} more Medi-kit units fit. Medi-kit units: {medikit_units}.**
     }
     {" "}**Medi-kit units: {medikit_units}.**
     -> vet_medikit
@@ -1324,6 +1357,10 @@ Choose up to four Backpack items.
     ~ chart_any = 1
     {" "}**Backpack item: Fire Extinguisher.**
 }
+{backpack_items ? BoxOfMatches:
+    ~ chart_any = 1
+    {" "}**Backpack item: Box of Matches.**
+}
 {close_weapons ? HuntingKnife:
     ~ chart_any = 1
     {" "}**Close-combat weapon: Hunting Knife (+2).**
@@ -1348,7 +1385,7 @@ Choose up to four Backpack items.
 // Item codes: Backpack 1 SolarTorch, 2 HEGrenade, 3 Binoculars,
 // 4 Compass, 5 CBRadio, 6 SignalFlare, 7 FlexibleSaw, 8 GeigerCounter,
 // 9 Rope, 10 Telescope, 11 WeldingTorch, 12 Oxyacetylene, 13 Siren,
-// 14 LeviathanMissile, 15 BoltCutters, 16 FireExtinguisher
+// 14 LeviathanMissile, 15 BoltCutters, 16 FireExtinguisher, 17 BoxOfMatches
 // (Book 2 review additions: kept items with pickup + gate print).
 // Close 1 HuntingKnife, 2 Machete. Missile and
 // weapon kinds 1 Pistol, 2 MachinePistol, 3 Shotgun, 4 Rifle.
@@ -1542,6 +1579,17 @@ VAR fw_rounds_total = 0
         {" "}**Fire Extinguisher taken. Backpack: {backpack_count()} of 10.**
     }
 }
+{ code == 17:
+    {
+    - backpack_items ? BoxOfMatches:
+        {" "}**Box of Matches already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Box of Matches not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += BoxOfMatches
+        {" "}**Box of Matches taken. Backpack: {backpack_count()} of 10.**
+    }
+}
 ->->
 
 === fw_take_pack(code) ===
@@ -1610,6 +1658,61 @@ VAR fw_rounds_total = 0
     ~ backpack_items -= FireExtinguisher
     {" "}**Fire Extinguisher removed. Backpack: {backpack_count()} of 10.**
 }
+{ code == 17 and (backpack_items ? BoxOfMatches):
+    ~ backpack_items -= BoxOfMatches
+    {" "}**Box of Matches removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 1 and not (backpack_items ? SolarTorch):
+    {" "}**Solar Torch not carried: nothing removed.**
+}
+{ code == 2 and not (backpack_items ? HEGrenade):
+    {" "}**HE Grenade not carried: nothing removed.**
+}
+{ code == 3 and not (backpack_items ? Binoculars):
+    {" "}**Binoculars not carried: nothing removed.**
+}
+{ code == 4 and not (backpack_items ? Compass):
+    {" "}**Compass not carried: nothing removed.**
+}
+{ code == 5 and not (backpack_items ? CBRadio):
+    {" "}**CB Radio not carried: nothing removed.**
+}
+{ code == 6 and not (backpack_items ? SignalFlare):
+    {" "}**Signal Flare not carried: nothing removed.**
+}
+{ code == 7 and not (backpack_items ? FlexibleSaw):
+    {" "}**Flexible Saw not carried: nothing removed.**
+}
+{ code == 8 and not (backpack_items ? GeigerCounter):
+    {" "}**Geiger Counter not carried: nothing removed.**
+}
+{ code == 9 and not (backpack_items ? Rope):
+    {" "}**Rope not carried: nothing removed.**
+}
+{ code == 10 and not (backpack_items ? Telescope):
+    {" "}**Telescope not carried: nothing removed.**
+}
+{ code == 11 and not (backpack_items ? WeldingTorch):
+    {" "}**Welding Torch not carried: nothing removed.**
+}
+{ code == 12 and not (backpack_items ? Oxyacetylene):
+    {" "}**Oxyacetylene not carried: nothing removed.**
+}
+{ code == 13 and not (backpack_items ? Siren):
+    {" "}**Siren not carried: nothing removed.**
+}
+{ code == 14 and not (backpack_items ? LeviathanMissile):
+    {" "}**Leviathan Missile not carried: nothing removed.**
+}
+{ code == 15 and not (backpack_items ? BoltCutters):
+    {" "}**Bolt Cutters not carried: nothing removed.**
+}
+{ code == 16 and not (backpack_items ? FireExtinguisher):
+    {" "}**Fire Extinguisher not carried: nothing removed.**
+}
+{ code == 17 and not (backpack_items ? BoxOfMatches):
+    {" "}**Box of Matches not carried: nothing removed.**
+}
 ->->
 
 === fw_give_close(code) ===
@@ -1649,6 +1752,12 @@ VAR fw_rounds_total = 0
     ~ close_weapons -= Machete
     ~ fw_has_machete = 0
     {" "}**Machete removed.**
+}
+{ code == 1 and not (close_weapons ? HuntingKnife):
+    {" "}**Hunting Knife not carried: nothing removed.**
+}
+{ code == 2 and not (close_weapons ? Machete):
+    {" "}**Machete not carried: nothing removed.**
 }
 ->->
 
@@ -1716,6 +1825,18 @@ VAR fw_rounds_total = 0
     ~ missile_weapons -= Rifle
     {" "}**Rifle removed.**
 }
+{ kind == 1 and not (missile_weapons ? Pistol):
+    {" "}**Pistol not carried: nothing removed.**
+}
+{ kind == 2 and not (missile_weapons ? MachinePistol):
+    {" "}**Machine Pistol not carried: nothing removed.**
+}
+{ kind == 3 and not (missile_weapons ? Shotgun):
+    {" "}**Shotgun not carried: nothing removed.**
+}
+{ kind == 4 and not (missile_weapons ? Rifle):
+    {" "}**Rifle not carried: nothing removed.**
+}
 ->->
 
 === fw_take_all_weapons ===
@@ -1749,6 +1870,7 @@ VAR fw_rounds_total = 0
 ~ backpack_items -= LeviathanMissile
 ~ backpack_items -= BoltCutters
 ~ backpack_items -= FireExtinguisher
+~ backpack_items -= BoxOfMatches
 ~ fw_stealth_extra_penalty = 0
 {" "}**All Backpack items removed: {p2_pack_removed} removed. Backpack: {backpack_count()} of 10.**
 ->->
@@ -1815,9 +1937,11 @@ VAR fw_rounds_total = 0
 
 === fw_restore_end(n) ===
 // Printed ENDURANCE restore (sects 150/260/321): toolkit
-// restore_end caps at the ENDURANCE maximum; loud post-total.
+// restore_end caps at the ENDURANCE maximum (and no-ops when
+// dead); the loud line reports the amount actually restored.
+~ temp p2_before = fw_end
 ~ restore_end(n)
-{" "}**ENDURANCE restored by {n}. (ENDURANCE: {fw_end})**
+{" "}**ENDURANCE restored by {fw_end - p2_before}. (ENDURANCE: {fw_end})**
 ->->
 
 === fw_refill_water ===
@@ -1978,9 +2102,13 @@ VAR fw_rounds_total = 0
 // Instructed Medi-kit use: wrap toolkit use_medikit() exactly
 // (spend 1 unit, restore 3 ENDURANCE capped at the initial score;
 // nothing charged when no unit is held or ENDURANCE is full).
-{ medikit_units > 0 and fw_end < fw_end_max:
+{ medikit_units > 0 and fw_dead == 0 and fw_end < fw_end_max:
     ~ temp p2_spent = use_medikit()
-    {" "}**Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
+    { p2_spent == 1:
+        {" "}**Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
+    - else:
+        {" "}**No Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
+    }
 - else:
     {" "}**No Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
 }

@@ -342,13 +342,14 @@ def main():
     # "choice_many_allow"; default [] preserves prior behaviour.
     choice_many_allow = set(cfg.get("choice_many_allow", []))
     viol_many_eff = sorted(set(viol_many) - choice_many_allow)
-    print(f"CHOICE_AUDIT viol_many(>8)={viol_many} allow={sorted(choice_many_allow)} effective={viol_many_eff}")
+    viol_many_stale = sorted(choice_many_allow - set(viol_many))
+    print(f"CHOICE_AUDIT viol_many(>8)={viol_many} allow={sorted(choice_many_allow)} effective={viol_many_eff} stale={viol_many_stale}")
     print(f"CHOICE_AUDIT viol_dup(distinct)={viol_dup}")
     print(f"CHOICE_AUDIT viol_long(>85)={viol_long}")
     print(f"CHOICE_AUDIT viol_digits(section-nums)={viol_digits}")
     mx = max(choice_counts.values())
     print(f"CHOICE max_per_knot={mx} at={[s for s, c in choice_counts.items() if c == mx]}")
-    for nm, lst in (("choice_many", viol_many_eff), ("choice_dup", viol_dup),
+    for nm, lst in (("choice_many", viol_many_eff + viol_many_stale), ("choice_dup", viol_dup),
                     ("choice_long", viol_long), ("choice_digits", viol_digits)):
         print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
     # CHOICE_ANY audit: CHOICE_AUDIT above only sees same-line
@@ -377,6 +378,20 @@ def main():
     for nm, lst in (("choice_any_long", _viol_any_long),
                     ("choice_any_digits", _viol_any_digits)):
         print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
+    # PROSE_SECTION_REF: player-visible prose lines must never
+    # carry a printed section reference (series hard rule).
+    _SECT_REF_RE = re.compile(r"(?i)\bsection\s*\d+\b|\bsect\.?\s*\d+\b")
+    _sect_ref_viol = []
+    for sid, lines in knots.items():
+        for ln in lines:
+            s = ln.strip()
+            if not s or s[0] in "~{}/-+->#=":
+                continue
+            if _SECT_REF_RE.search(s):
+                _sect_ref_viol.append(sid)
+                break
+    print(f"PROSE_SECTION_REF viol={_sect_ref_viol}")
+    print(f"GATE prose_section_ref {fail_tag('prose_section_ref', bool(_sect_ref_viol))} list={_sect_ref_viol}")
     # LOOP_STATIC (INFO): raw '+' counts incl stitch targets (shops/gambles
     # divert to shop/... not sectNN, so CHOICE_RE misses them).
     # The choice_many gate above cannot enforce the loop-rule on stitch
@@ -391,6 +406,22 @@ def main():
     print(f"LOOP_STATIC max_raw_plus={loop_mx} "
           f"at={sorted([s for s, c in loop_counts.items() if c == loop_mx])} "
           f"(info only; includes stitch targets)")
+    # CHOICE_RAW (config-gated): raw '+' lines per knot, counting
+    # stitch-target choices the CHOICE_AUDIT above cannot see.
+    # Config keys absent = no-op (Book 1 behaviour unchanged).
+    _raw_max = cfg.get("raw_choice_many_max")
+    if _raw_max:
+        _raw_allow = set(cfg.get("raw_choice_many_allow", []))
+        _raw_viol = sorted(s for s, c in loop_counts.items()
+                           if c > int(_raw_max))
+        _raw_eff = sorted(set(_raw_viol) - _raw_allow)
+        _raw_stale = sorted(_raw_allow - set(_raw_viol))
+        print(f"CHOICE_RAW max={_raw_max} viol={_raw_viol} "
+              f"allow={sorted(_raw_allow)} effective={_raw_eff} "
+              f"stale={_raw_stale}")
+        print(f"GATE choice_raw_many "
+              f"{fail_tag('choice_raw_many', bool(_raw_eff or _raw_stale))} "
+              f"list={_raw_eff} stale={_raw_stale}")
     # Book02 P13 stepper guard: sect266 must keep the Top/Buy/Sell stepper
     # (re-flattening to an 18-choice loop recompiles to a 12MB .bin).
     # Config opt-out (Phase 4, Freeway Warrior Book 2): that sect-266 shop
@@ -750,14 +781,19 @@ def main():
         return chars / 60.0, chars, 1
 
     long_knots = []
+    read_viol_set = set()
     for sid, lines in knots.items():
         wrapped, chars, npages = knot_wrapped(lines)
+        if wrapped > 40:
+            read_viol_set.add(sid)
         if wrapped > 40 and sid not in read_allow:
             long_knots.append((sid, round(wrapped, 1), chars))
     long_knots.sort(key=lambda x: -x[1])
     if read_fail:
         print(f"READABILITY knots>40wrapped excl {sorted(read_allow)} count={len(long_knots)} list={long_knots[:30]} (want [])")
-        print(f"GATE readability {fail_tag('readability', bool(long_knots))}")
+        read_stale = sorted(read_allow - read_viol_set)
+        print(f"READABILITY stale_allow={read_stale}")
+        print(f"GATE readability {fail_tag('readability', bool(long_knots or read_stale))} stale={read_stale}")
     else:
         print(f"READABILITY knots>40wrapped count={len(long_knots)} list={long_knots[:30]} (info only)")
     all_wrapped = []
@@ -794,8 +830,11 @@ def main():
         elif hit and not has_todo and has_mechcode:
             suppressed_by_mechcode.append(sid)
     flag_eff = sorted(set(flag) - mech_allow)
+    mech_stale = ([] if args.allow_mech is not None
+                  else sorted(mech_allow - set(flag)))
     print(f"MECH_UNTODOED digit+keyword without TODO nor mech-code: count={len(flag)} list={sorted(flag)} allow={sorted(mech_allow)} effective={flag_eff}")
-    print(f"GATE mech_untodoed {fail_tag('mech_untodoed', bool(flag_eff))}")
+    print(f"MECH_UNTODOED stale_allow={mech_stale}")
+    print(f"GATE mech_untodoed {fail_tag('mech_untodoed', bool(flag_eff or mech_stale))} stale={mech_stale}")
     print(f"MECH_SUPPRESSED (no TODO but mech-code present, not flagged): count={len(suppressed_by_mechcode)} list={sorted(suppressed_by_mechcode)} (info only)")
     all_hits = []
     for sid, lines in knots.items():

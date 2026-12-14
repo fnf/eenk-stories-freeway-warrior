@@ -379,8 +379,10 @@ VAR fw_stealth_extra_penalty = 0
 //     held, else Hunting Knife +2 when held, else 0); a value >= 0
 //     is the printed bonus of the weapon this fight specifies
 //     (close weapons appear in the text with their bonus, e.g. a
-//     weapon shown as (3) contributes +3). fw_weapon_bonus, when
-//     set by enrich, takes precedence over the carried default.
+//     weapon shown as (3) contributes +3). When weapon_bonus < 0,
+//     a nonzero fw_weapon_bonus set by enrich takes precedence
+//     over fw_default_close_bonus(); with weapon_bonus >= 0 the
+//     global is not consulted.
 //   Temporary modifiers: eff_base = fw_cs + weapon bonus +
 //   temp_cs_mod (whole combat, or opening temp_cs_mod_rounds rounds
 //   when > 0). Enrich sets and clears temp_cs_mod around the call.

@@ -510,6 +510,23 @@ def upper_smallcaps(h):
     return SMALLCAPS_RE.sub(_up, h)
 
 
+SECTION_REF_RE = re.compile(r"(?i)\b(?:section|sect\.?)\s*\d+\b")
+SENTENCE_RE = re.compile(r"[^.!?]+(?:[.!?]+|$)")
+
+
+def strip_section_ref_sentences(h):
+    # Series hard rule: section numbers never print. A prose
+    # sentence carrying a printed section reference (puzzle
+    # answer-key notes, footnote turn-to instructions whose
+    # gate is coded separately) is dropped whole; sentences
+    # without a reference are untouched.
+    if not SECTION_REF_RE.search(h):
+        return h
+    kept = [s.strip() for s in SENTENCE_RE.findall(h)
+            if s.strip() and not SECTION_REF_RE.search(s)]
+    return WS_RE.sub(" ", " ".join(kept)).strip()
+
+
 def to_text(h):
     h = SUP_RE.sub("", h)
     h = upper_smallcaps(h)
@@ -522,7 +539,7 @@ def to_text(h):
     h = re.sub(r"\(\s+", "(", h)
     h = re.sub(r"\s+\)", ")", h)
     h = WS_RE.sub(" ", h).strip()
-    return h
+    return strip_section_ref_sentences(h)
 
 
 def ink_escape_body(s):

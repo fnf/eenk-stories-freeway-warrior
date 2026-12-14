@@ -35,6 +35,11 @@ QA = {
     "expected_combat_params": {"21": [[18, 26, 0, 0, -1]], "119": [[16, 25, 0, 0, -1]], "136": [[15, 24, 0, 0, -1]], "140": [[7, 19, 0, 0, -1]], "157": [[15, 25, 0, 0, -1]], "158": [[11, 16, 0, 0, -1]], "163": [[18, 27, 0, 0, -1]], "166": [[16, 27, 0, 0, -1]], "186": [[15, 24, 0, 0, -1]], "212": [[16, 25, 0, 0, -1]], "240": [[15, 23, 0, 0, -1]], "242": [[18, 27, 0, 0, -1]], "255": [[11, 16, 0, 0, -1]], "256": [[16, 24, 0, 0, -1]], "264": [[16, 25, 0, 0, -1]], "286": [[11, 23, 0, 0, -1]], "302": [[12, 25, 1, 0, -1]], "335": [[19, 26, 0, 0, -1]], "337": [[15, 24, 0, 0, -1]], "339": [[15, 26, 0, 0, -1]]},
     "expected_crt_sha256": "c26ff5d7b233436e7c6b667863952738152e355315a0bb3fa9d7d382618ce18e",
     "expected_gated_count": 26,  # review round: +349 weapon menu, +139 erase-one menu, +267/+150 item gates
+    # Round-2 raw-choice gate (qa_full CHOICE_RAW): sect139's
+    # erase-one menu is the one pinned >8 raw '+' knot (17 legs
+    # at round-1 codes 1-16 + take-nothing; 18 with code 17).
+    "raw_choice_many_max": 8,
+    "raw_choice_many_allow": [139],
     # Graph-orphan cluster measured in the draft graph: sect52 is
     # the sect129 puzzle-answer confirmation sect (entered in
     # print by answer number, no incoming divert) and sect300 is
@@ -148,16 +153,32 @@ QA = {
         "backpack_items ? WeldingTorch",
         "backpack_items ? BoltCutters",
         "backpack_items ? FireExtinguisher",
+        # Round 2: code 17 Box of Matches (LIST binding code<->name,
+        # give/take/take-all enumeration), loud take guards,
+        # restore actual-delta line, medikit spent branch, veteran
+        # Water/Medi-kit only-X-fit lines, creation combat-flag reset.
+        "backpack_items ? BoxOfMatches",
+        "LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope, WeldingTorch, Oxyacetylene, Siren, LeviathanMissile, BoltCutters, FireExtinguisher, BoxOfMatches",
+        "code == 17:",
+        "Box of Matches taken. Backpack:",
+        "Box of Matches not carried: nothing removed.",
+        "Hunting Knife not carried: nothing removed.",
+        "Pistol not carried: nothing removed.",
+        "ENDURANCE restored by {fw_end - p2_before}",
+        "p2_spent == 1",
+        "Only {water_drinks - fw_vet_before} more Water drinks fit",
+        "Only {medikit_units - fw_vet_before} more Medi-kit units fit",
+        "~ clear_combat_flags()",
     ],
     "knot_asserts": [
         [350, "fw_victory_chart"],
         # P1 entry losses (before the roll or the combat).
-        [55, "P1: entry-loss sect55"],
-        [86, "P1: entry-loss sect86"],
-        [209, "P1: entry-loss sect209"],
-        [119, "P1: entry-loss sect119"],
-        [186, "P1: entry-loss sect186"],
-        [256, "P1: entry-loss sect256"],
+        [55, "~ fw_end = fw_end - 6"],
+        [86, "~ fw_end = fw_end - 3"],
+        [209, "~ fw_end = fw_end - 2"],
+        [119, "~ fw_end = fw_end - 1"],
+        [186, "~ fw_end = fw_end - 3"],
+        [256, "~ fw_end = fw_end - 2"],
         # P1 round-count win gates.
         [140, "combat_rounds <= 4"],
         [158, "combat_rounds <= 4"],
@@ -180,11 +201,11 @@ QA = {
         [225, "ammo_9mm >= 12"],
         [301, "ammo_12g >= 1"],
         # P1 silent hand-RNT sects (negative pins below).
-        [20, "hand-rnt sect20 silent"],
-        [43, "hand-rnt sect43 silent"],
-        [95, "hand-rnt sect95 silent"],
-        [306, "hand-rnt sect306 silent"],
-        [310, "hand-rnt sect310 silent"],
+        [20, "fw_skill_test(roll, 9)"],
+        [43, "fw_skill_test(roll, 6)"],
+        [95, "fw_skill_test(roll, 13)"],
+        [306, "fw_skill_test(roll, 9)"],
+        [310, "fw_skill_test(roll, 2)"],
         # P1 loud hand-RNT loss sects (pick prints, 0 counts as 10).
         [246, "You pick {roll}"],
         [246, "p1_loss = p1_loss + 1"],
@@ -364,8 +385,47 @@ QA = {
         [349, "fw_p2_weapon_adj = 2"],
         [349, "fw_skill_test(roll, 18)"],
         [349, "fw_skill_test_total <= 6"],
+        # Round 2: adjustment zeroed at the menu head and set
+        # only under can_fire (no free bonus on a refused shot).
+        [349, "fw_p2_weapon_adj = 0"],
+        [349, "can_fire(1)"],
+        [349, "can_fire(2)"],
+        [349, "can_fire(3)"],
+        [349, "can_fire(4)"],
+        # Round 2: sect183 Box of Matches loot, sect201
+        # possess-either light-source divert.
+        [183, "fw_give_pack(17)"],
+        [201, "(backpack_items ? SolarTorch) or (backpack_items ? BoxOfMatches)"],
+        [201, "-> sect109"],
+        [201, "-> sect238"],
+        # Round 2: remaining skill-test thresholds (second
+        # thresholds and the previously unpinned singles).
+        [65, "fw_skill_test_total <= 9"],
+        [202, "fw_skill_test_total <= 10"],
+        [217, "fw_skill_test_total <= 32"],
+        [307, "fw_skill_test_total <= 12"],
+        [20, "fw_skill_test_total <= 15"],
+        [43, "fw_skill_test_total <= 12"],
+        [70, "fw_skill_test_total <= 7"],
+        [219, "fw_skill_test_total <= 7"],
+        [310, "fw_skill_test_total <= 12"],
         [139, "fw_take_pack(1)"],
+        [139, "fw_take_pack(2)"],
+        [139, "fw_take_pack(3)"],
+        [139, "fw_take_pack(4)"],
+        [139, "fw_take_pack(5)"],
+        [139, "fw_take_pack(6)"],
+        [139, "fw_take_pack(7)"],
+        [139, "fw_take_pack(8)"],
+        [139, "fw_take_pack(9)"],
+        [139, "fw_take_pack(10)"],
+        [139, "fw_take_pack(11)"],
+        [139, "fw_take_pack(12)"],
+        [139, "fw_take_pack(13)"],
+        [139, "fw_take_pack(14)"],
+        [139, "fw_take_pack(15)"],
         [139, "fw_take_pack(16)"],
+        [139, "fw_take_pack(17)"],
         [139, "backpack_count() - meals == 0"],
         [229, "ammo_9mm = 0"],
         [229, "p2_given_9mm"],
@@ -375,12 +435,12 @@ QA = {
         [65, "Rounds wished: {fw_p2_rounds}"],
     ],
     "knot_asserts_ordered": [
-        [55, "P1: entry-loss sect55", "fw_skill_test(roll, 4)"],
-        [86, "P1: entry-loss sect86", "fw_skill_test(roll, 10)"],
-        [209, "P1: entry-loss sect209", "fw_skill_test(roll, 9)"],
-        [119, "P1: entry-loss sect119", "-> combat("],
-        [186, "P1: entry-loss sect186", "-> combat("],
-        [256, "P1: entry-loss sect256", "-> combat("],
+        [55, "~ fw_end = fw_end - 6", "fw_skill_test(roll, 4)"],
+        [86, "~ fw_end = fw_end - 3", "fw_skill_test(roll, 10)"],
+        [209, "~ fw_end = fw_end - 2", "fw_skill_test(roll, 9)"],
+        [119, "~ fw_end = fw_end - 1", "-> combat("],
+        [186, "~ fw_end = fw_end - 3", "-> combat("],
+        [256, "~ fw_end = fw_end - 2", "-> combat("],
         [119, "fw_weapon_delay_rounds = 2", "-> combat("],
         [166, "temp_cs_mod_start_round = 3", "-> combat("],
         # Review round: ignore-rounds set before combat, delayed
@@ -398,6 +458,11 @@ QA = {
         [40, "fw_skill_test(roll, 13)", "fw_shoot(1) -> // P2: sect40 ammo\n    -> sect197"],
         [95, "fw_skill_test(roll, 13)", "fw_shoot(4) -> // P2: sect95 ammo\n    -> sect197"],
         [181, "fw_skill_test(roll, 13)", "fw_shoot(3) -> // P2: sect181 ammo\n    -> sect197"],
+        # Round 2: sect349 adjustment reset before the roll and
+        # set under can_fire; sect201 condition before its divert.
+        [349, "fw_p2_weapon_adj = 0", "fw_skill_test(roll, 18)"],
+        [349, "can_fire(2)", "fw_p2_weapon_adj = 2"],
+        [201, "BoxOfMatches):", "-> sect109"],
     ],
     # Quiet hand-RNT negative pins: in the silent hand sects
     # neither the loud pick line nor any bold branch label may
@@ -412,6 +477,10 @@ QA = {
         # draft silent pattern; sect349 pure pick replaced.
         [154, "Now add the combined figure"],
         [349, "{roll <= 6:"],
+        # Round 2: sect52 printed section reference stripped
+        # by the draft prose strip (qa_full prose gate is the
+        # book-wide pin; this is the sect-level negative cell).
+        [52, "Section 129"],
     ],
     "choice_asserts": [
         # P1 calibre-fire gates (fire-again choices).
@@ -458,6 +527,9 @@ QA = {
     # diagnostic run; visited equals expansions) with headroom for
     # deliberate model changes.
     "state_bfs_strict": True,
+    # Round 2: strict BFS also fails on unknown conditions/effects
+    # (baseline UNKNOWN_* = 0; Book 1 config leaves this off).
+    "state_bfs_strict_unknowns": True,
     "state_bfs_max_expansions": 2000000,
     # Per-book BFS creation model: Book 2 veteran entry can hold
     # any entered skill 0..12, then +4 allocated, so the skill
