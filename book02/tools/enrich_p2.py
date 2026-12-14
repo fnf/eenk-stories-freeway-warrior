@@ -250,6 +250,10 @@ def apply_skill_rnt(lines, ent, sid):
 
 def rounds_menu_lines(ent, sid):
     lo, hi = ent["rounds"]
+    if not (1 <= lo <= hi <= 6):
+        raise PatchError(
+            "sect%d: rounds menu %d..%d outside fw_shoot_n 1..6 "
+            "charging bound" % (sid, lo, hi))
     word = ent.get("round_word", "round")
     new = ["// P2: rounds-choice sect%d" % sid, "~ fw_p2_rounds = 0",
            "- (p2_r%d)" % sid]
@@ -697,10 +701,7 @@ def process_knot(sid, text, entries):
             calls.extend(call_line(c, sid, ent["c"]) for c in ent["calls"])
             if ent.get("restore_after"):
                 n = ent["restore_after"]
-                calls.append("~ restore_end(%d)" % n)
-                calls.append(
-                    '{" "}**ENDURANCE restored by %d. '
-                    '(ENDURANCE: {fw_end})**' % n)
+                calls.append("-> fw_restore_end(%d) ->" % n)
                 calls.append("~ check_death()")
                 calls.append("{fw_dead:")
                 calls.append("    -> game_over")

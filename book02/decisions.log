@@ -632,3 +632,84 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     restored-by-0 at maximum ENDURANCE, the sect9 not-carried
     loud line, and the sect349 refused-shot Cannot-fire line
     vs the chargeable Fired line with its post-use count.
+
+(k) Third post-ship review round [Review-3]
+    Baseline HEAD 2fe25bc (rounds (i)/(j)) re-audited by three
+    parallel read-only audits (verdicts vs print/generated,
+    engine/rules latent paths, QA vacuity/presentation); every
+    candidate verified against generated code before coding.
+    Behaviour fixes (generators only; verdicts_p2.json stays 412
+    rows: coded 214, inert 179, deferred 19):
+    Sect320's restore_after (+1 after the Medi-kit offer) called
+    toolkit restore_end(1) directly with a hardcoded loud line,
+    overstating the gain at the ENDURANCE maximum (the (j)
+    actual-delta fix bypassed); enrich_p2 now emits the
+    fw_restore_end(1) tunnel (actual-delta line) before the
+    existing check_death divert. fw_shoot_n's refusal branch
+    silently zeroed fw_p2_rounds (read immediately after at
+    sects 38/179/279); the refusal line now states rounds
+    credited: 0 (book01 parity, see book01 (ae)). Both Leviathan
+    already-carried branches (fw_give_pack(14) and
+    fw_give_leviathan) re-assert fw_stealth_extra_penalty = 2
+    (the held-implies-penalty invariant already held on live
+    paths; latent hardening). rounds_menu_lines now raises
+    unless 1 <= lo <= hi <= 6 (the fw_shoot_n sequential
+    charging bound; live menus are 1..4, no behaviour change).
+    Verdict hygiene: sects 132/167 (skill) and 294 (item)
+    relabelled already-coded-gate -> mention (generated knots
+    carry no gate/mechanic tokens; raw structure corroborates
+    inert). Sect149 stays scenery (structurally ambiguous;
+    needs a print read to overturn, none taken).
+    QA hardening: qa_full ordered pins gain nth-occurrence
+    support ([sect, first, second, occ2-after-first, occ1]);
+    the 7 comment-anchored pins replaced with code needles
+    (second charges at sects 10/27/142/319 and snap shots at
+    40/95/181 pinned as repeat firings, sect349 per-leg
+    can_fire->adjustment and adjustment->shot chains incl.
+    occ2 for leg 4, sect21 temp-mod before combat).
+    rules_asserts_counts pins multi-site needles
+    (clear_combat_flags() x2 creation resets, stealth penalty
+    =2 x4 / =0 x5, weapon-adj reset x2); fw_skill_test kind
+    blocks 1-16 pinned as two-line needles (13/17/18 already
+    single-line). ~183 new knot pins (416 total): all 28
+    entry-loss amounts (+sect272 variable), loot give
+    pack/close/missile/ammo/medikit exact args, fw_shoot kind
+    charges, pure/hand RNT thresholds (13 sects), temp_cs_mod=2
+    sets (6 sects), rounds-menu assignments at sects 38/179 +
+    sect65 loop increment/reset, compound-gate subconditions
+    (sects 225/301/346), verdict-hygiene targets + absent
+    fw_skill_test/fw_ pins, sect320 absent direct-restore pin.
+    Gates: silent_rnt also fails on bold If branch labels in
+    silent knots (live 0); CHOICE_NEWLINE covers multiline
+    bracket-only choices (rules entry chooser echo line);
+    presentation_audit_extra extends CHOICE_ANY and
+    prose_section_ref to rules/toolkit/main (live clean);
+    nodigit_scan armed (0 hits). Harness ledger gains
+    book-config extra fields (weapon_adj, p2_rounds,
+    stealth_extra, Leviathan carriage) with range + carriage
+    invariants. BFS: generic fw_give_pack(14) success sets the
+    stealth penalty and fw_take_pack(14) success clears it
+    (sect139 path precise; pack identity otherwise still
+    count-abstracted, now census-pinned per sect above).
+    Adjudicated no-change: sect139 visible >8 arithmetic is a
+    one-shot non-looping possession-gated gather (<=10 by the
+    backpack cap; 18 static legs compile-proven) - paginate
+    only if a harness seed/policy change trips choices_over8;
+    latent invalid code/kind/calibre and negative-n tunnel
+    guards remain deferred ((j) deferral reaffirmed - no live
+    trigger; the rounds-menu generator bound is the cheap
+    guard); toolkit fw_ignore_end_loss silent void latent (no
+    setter in either book); all 19 deferred verdicts
+    re-verified uncoded-for-cause (amount/kind unstated or
+    history-dependent).
+    Verification: book02 ship build 10/10 PASS (bin 544512
+    bytes, media 715356 bytes hash e2164b25 unchanged, eenk
+    631406 bytes); BFS 1292021 expansions, UNKNOWN_* 0 strict;
+    book01 regression 10/10 PASS, BFS 49083 identical;
+    deterministic double plain builds byte-identical both
+    books (book02 bin sha256 132af996, book01 5e29cc3b at HEAD
+    SDE). Runtime scratch plays (intro-head presets, compiled
+    variants): sect320 at maximum ENDURANCE prints
+    restored-by-0, sect320 END 10 + Medi-kit prints
+    restored-by-1 to 14, sect38 4-rounds refusal prints rounds
+    credited 0, sect349 refused Pistol shot prints Cannot fire.

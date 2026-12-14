@@ -285,11 +285,20 @@ def main():
         except FileNotFoundError:
             pass
     for _origin, _lines in _choice_sources:
-        for _ln in _lines:
+        for _li, _ln in enumerate(_lines):
             _em = _CHOICE_ECHO_RE.match(_strip(_ln))
             if _em:
                 _choice_total += 1
                 if not _em.group(1):
+                    _choice_bad.append(_origin)
+    _CHOICE_ML_RE = re.compile(r"^\s*\+ (?:\{[^{}]*\} )?\[[^\]]*\]\s*$")
+    _CHOICE_ML_ECHO_RE = re.compile(r"\*\*[^*]+\*\*<br>")
+    for _origin, _lines in _choice_sources:
+        for _li, _ln in enumerate(_lines):
+            if _CHOICE_ML_RE.match(_strip(_ln)):
+                _choice_total += 1
+                _next = _strip(_lines[_li + 1]) if _li + 1 < len(_lines) else ""
+                if not _CHOICE_ML_ECHO_RE.search(_next):
                     _choice_bad.append(_origin)
     print(f"CHOICE_NEWLINE choices={_choice_total} no_br={sorted(set(_choice_bad), key=str)} (want [])")
     print(f"GATE choice_newline {fail_tag('choice_newline', bool(_choice_bad))}")
@@ -374,6 +383,22 @@ def main():
                 _viol_any_digits.add(sid)
     _viol_any_long = sorted(_viol_any_long)
     _viol_any_digits = sorted(_viol_any_digits)
+    if cfg.get("presentation_audit_extra"):
+        for _origin, _lines in _choice_sources:
+            if _origin.startswith("sect"):
+                continue
+            for _ln in _lines:
+                _cs = _strip(_ln)
+                if not _cs.strip().startswith("+"):
+                    continue
+                _bm = _BOLD_RE.search(_cs)
+                if not _bm:
+                    continue
+                _lab = _bm.group(1)
+                if len(_lab) > 85:
+                    _viol_any_long = sorted(set(_viol_any_long) | {_origin}, key=str)
+                if LABEL_DIGIT_RE.search(_lab):
+                    _viol_any_digits = sorted(set(_viol_any_digits) | {_origin}, key=str)
     print(f"CHOICE_ANY viol_long(>85)={_viol_any_long} viol_digits={_viol_any_digits}")
     for nm, lst in (("choice_any_long", _viol_any_long),
                     ("choice_any_digits", _viol_any_digits)):
@@ -390,6 +415,17 @@ def main():
             if _SECT_REF_RE.search(s):
                 _sect_ref_viol.append(sid)
                 break
+    if cfg.get("presentation_audit_extra"):
+        for _origin, _lines in _choice_sources:
+            if _origin.startswith("sect"):
+                continue
+            for _ln in _lines:
+                s = _ln.strip()
+                if not s or s[0] in "~{}/-+->#=":
+                    continue
+                if _SECT_REF_RE.search(s):
+                    _sect_ref_viol.append(_origin)
+                    break
     print(f"PROSE_SECTION_REF viol={_sect_ref_viol}")
     print(f"GATE prose_section_ref {fail_tag('prose_section_ref', bool(_sect_ref_viol))} list={_sect_ref_viol}")
     # LOOP_STATIC (INFO): raw '+' counts incl stitch targets (shops/gambles
@@ -613,6 +649,7 @@ def main():
         _silent = any("silent" in _ln and ("RNT" in _ln or "hand-rnt" in _ln)
                       for _ln in _klines)
         if _silent and any("**You pick" in _ln or "**RNT pick" in _ln
+                           or "**If" in _ln
                            for _ln in _klines):
             silent_rnt_viol.append(s)
     _rules_for_silent = book_dir / "rules.ink"
@@ -707,7 +744,7 @@ def main():
     # leave bug was invisible to every chunk-based gate). Ordered
     # pairs pass only when the second needle occurs after the
     # first. Absent keys = no-op (Books 1-2 behaviour unchanged).
-    if cfg.get("rules_asserts") or cfg.get("rules_asserts_ordered"):
+    if cfg.get("rules_asserts") or cfg.get("rules_asserts_ordered") or cfg.get("rules_asserts_counts"):
         _rules_p = book_dir / "rules.ink"
         _rules_text = ""
         if _rules_p.exists():
@@ -721,6 +758,10 @@ def main():
             _ib = _rules_text.find(_b, _ia + len(_a)) if _ia >= 0 else -1
             if _ia < 0 or _ib < 0:
                 bad_asserts.append(f"rules.ink lacks order {_a!r} before {_b!r}")
+        for _needle, _want in cfg.get("rules_asserts_counts", {}).items():
+            _got = _rules_text.count(str(_needle))
+            if _got != int(_want):
+                bad_asserts.append(f"rules.ink {str(_needle)!r} count={_got} != {_want}")
     # Ordered knot asserts (optional config key): [sect, first, second]
     # passes only when `first` occurs before `second` in the knot text.
     # Pins ordering the substring asserts above cannot express (e.g. a
@@ -728,10 +769,22 @@ def main():
     # before its combat tunnel). Absent key = no-op (Book 1 config).
     for _entry in cfg.get("knot_asserts_ordered", []):
         _sid, _first, _second = int(_entry[0]), str(_entry[1]), str(_entry[2])
+        _occ2 = int(_entry[3]) if len(_entry) > 3 else 1
+        _occ1 = int(_entry[4]) if len(_entry) > 4 else 1
         _text = chr(10).join(knots[_sid]) if _sid in knots else ""
-        _ia, _ib = _text.find(_first), _text.find(_second)
-        if _ia < 0 or _ib < 0 or _ia >= _ib:
-            bad_asserts.append(f"sect{_sid} lacks order {_first!r} before {_second!r}")
+        def _find_nth(_hay, _ndl, _n, _start):
+            _pos, _found = _start, -1
+            for _ in range(_n):
+                _found = _hay.find(_ndl, _pos)
+                if _found < 0:
+                    return -1
+                _pos = _found + max(len(_ndl), 1)
+            return _found
+        _ia = _find_nth(_text, _first, _occ1, 0)
+        _ib = _find_nth(_text, _second, _occ2,
+                        _ia + len(_first)) if _ia >= 0 else -1
+        if _ia < 0 or _ib < 0:
+            bad_asserts.append(f"sect{_sid} lacks order {_first!r} (occ {_occ1}) before {_second!r} (occ {_occ2} after)")
     print(f"GATE directed_asserts {fail_tag('directed_asserts', bool(bad_asserts))} {bad_asserts if bad_asserts else ''}".rstrip())
 
     todos = collections.defaultdict(list)

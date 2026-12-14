@@ -25,7 +25,8 @@ alongside it (Phases 1–4 complete; see `book02/decisions.log`
 (g)/(h)) — enrich passes implemented (TODOs 0), all 10 wired QA
 gates pass (plus a post-ship review round — predecessor-
 charged firings, sect349 weapon-kind totals, LIST codes
-15–16, QA pin hardening; see `book02/decisions.log` (i)),
+15–17, sect320 actual-delta restore, QA pin hardening; see
+`book02/decisions.log` (i)/(j)/(k)),
 and the ship build produces `.bin`/`.media`/`.eenk`
 under `book01/build/full/` and `book02/build/full/`
 (gitignored) for SD `/stories/freeway01/` and

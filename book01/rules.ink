@@ -825,7 +825,7 @@ VAR fw_rounds_total = 0
     }
 - else:
     ~ fw_p2_rounds = 0
-    {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used.**
+    {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used; rounds credited: 0.**
 }
 ->->
 

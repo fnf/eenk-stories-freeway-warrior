@@ -1798,7 +1798,7 @@
    "s": 132,
    "c": "skill",
    "d": "inert",
-   "l": "already-coded-gate"
+   "l": "mention"
   },
   {
    "s": 133,
@@ -2335,7 +2335,7 @@
    "s": 167,
    "c": "skill",
    "d": "inert",
-   "l": "already-coded-gate"
+   "l": "mention"
   },
   {
    "s": 170,
@@ -3791,7 +3791,7 @@
    "s": 294,
    "c": "item",
    "d": "inert",
-   "l": "already-coded-gate"
+   "l": "mention"
   },
   {
    "s": 299,

@@ -94,10 +94,14 @@ def _probe_line(tag):
     return '{" "}FWPROBE;%s;%s;ENDSNAP' % (tag, body)
 
 
-_SNAP_RE = re.compile(
-    r"(FWLEDGER|FWPROBE)(?:;(\w+))?;"
-    + ";".join(r"%s(-?\d+|true|false|True|False)" % f for f in _FIELDS)
-    + r";ENDSNAP")
+def _make_snap_re():
+    return re.compile(
+        r"(FWLEDGER|FWPROBE)(?:;(\w+))?;"
+        + ";".join(r"%s(-?\d+|true|false|True|False)" % f for f in _FIELDS)
+        + r";ENDSNAP")
+
+
+_SNAP_RE = _make_snap_re()
 
 
 def _parse_snaps(stdout_bytes):
@@ -154,6 +158,16 @@ def check_ledger(obs):
             v["missile_weapons_over"] += 1
         if o["knife"] != o["has_knife"]:
             v["knife_mirror_mismatch"] += 1
+        if "weapon_adj" in o and o["weapon_adj"] not in (-1, 0, 2):
+            v["weapon_adj_out_of_range"] += 1
+        if "p2_rounds" in o and o["p2_rounds"] < 0:
+            v["p2_rounds_negative"] += 1
+        if "stealth_extra" in o and o["stealth_extra"] not in (0, 2):
+            v["stealth_extra_out_of_range"] += 1
+        if o.get("stealth_extra") == 2 and "leviathan" in o and not o["leviathan"]:
+            v["leviathan_penalty_without_leviathan"] += 1
+        if o.get("leviathan") and "stealth_extra" in o and o["stealth_extra"] != 2:
+            v["leviathan_without_penalty"] += 1
     if not obs:
         v["no_observations"] += 1
         return v, {}
@@ -617,6 +631,13 @@ def main(argv=None):
         print("ERROR: --rnt wants 0..9", file=sys.stderr)
         return 2
     cfg = _load_cfg(args.book)
+    global _FIELDS, _SNAP_RE
+    for _short, _expr, _name in cfg.get("harness_ledger_extra_fields", []):
+        if _short not in _INK_VARS:
+            _FIELDS = _FIELDS + (_short,)
+            _INK_VARS[_short] = _expr
+            _FIELD_NAMES[_short] = _name
+    _SNAP_RE = _make_snap_re()
     if args.seed is None:
         args.seed = int(cfg.get("harness_seed", 1))
     wired = not any([args.ledger, args.probes, args.rnt is not None,

@@ -1139,6 +1139,8 @@ class Model:
                 bb = b.copy()
                 top = min(b.items_hi, 9 - b.meals)
                 bb.items_lo, bb.items_hi = b.items_lo + 1, top + 1
+                if lits[0] == 14:
+                    bb.loc["fw_stealth_extra_penalty"] = (2, 2)
                 outs.append(("fall", None, bb))
             return outs
         if name == "fw_give_leviathan":
@@ -1163,6 +1165,8 @@ class Model:
             if b.items_hi >= 1:
                 bb = b.copy()
                 bb.items_lo, bb.items_hi = max(b.items_lo, 1) - 1, b.items_hi - 1
+                if lits[0] == 14:
+                    bb.loc["fw_stealth_extra_penalty"] = (0, 0)
                 outs.append(("fall", None, bb))
             return outs
         if name == "fw_give_close" and lits[0] is not None:

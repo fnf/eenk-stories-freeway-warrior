@@ -950,3 +950,18 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     book01 builds 10/10 PASS, qa_state_bfs 49083 identical,
     deterministic double builds byte-identical (bin 457504
     bytes).
+
+(ae) Shared changes from the Book 2 third review round
+    Driven by book02/decisions.log (k); Book 1 mechanics and
+    state are unchanged. tools/qa/qa_full.py: nth-occurrence
+    ordered pins, rules occurrence-count pins, silent_rnt also
+    scans bold If labels, CHOICE_NEWLINE covers multiline
+    bracket-only choices (all live-clean for Book 1 config);
+    qa_ink_harness extra ledger fields are book-config driven
+    (Book 1 sets none); qa_state_bfs pack-code-14 penalty
+    modelling has no Book 1 callsite (BFS unchanged). Book 1
+    rules parity: fw_shoot_n refusal line now states rounds
+    credited: 0 (presentation-only on the refusal path, bin
+    457504 -> 457520 bytes). Verification: book01 builds 10/10
+    PASS, BFS 49083 identical, deterministic double builds
+    byte-identical (bin sha256 5e29cc3b).

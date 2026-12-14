@@ -1548,6 +1548,7 @@ VAR fw_rounds_total = 0
 { code == 14:
     {
     - backpack_items ? LeviathanMissile:
+        ~ fw_stealth_extra_penalty = 2
         {" "}**Leviathan Missile already carried. Backpack: {backpack_count()} of 10.**
     - backpack_count() >= 10:
         {" "}**Backpack is full: Leviathan Missile not taken. Backpack: {backpack_count()} of 10.**
@@ -1936,7 +1937,7 @@ VAR fw_rounds_total = 0
 ->->
 
 === fw_restore_end(n) ===
-// Printed ENDURANCE restore (sects 150/260/321): toolkit
+// Printed ENDURANCE restore (sects 150/260/320/321): toolkit
 // restore_end caps at the ENDURANCE maximum (and no-ops when
 // dead); the loud line reports the amount actually restored.
 ~ temp p2_before = fw_end
@@ -2064,7 +2065,7 @@ VAR fw_rounds_total = 0
     }
 - else:
     ~ fw_p2_rounds = 0
-    {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used.**
+    {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used; rounds credited: 0.**
 }
 ->->
 
@@ -2197,6 +2198,7 @@ VAR fw_rounds_total = 0
 // penalty is charged only on a successful take.
 {
 - backpack_items ? LeviathanMissile:
+    ~ fw_stealth_extra_penalty = 2
     {" "}**Leviathan Missile already carried. Backpack: {backpack_count()} of 10.**
 - backpack_count() >= 10:
     {" "}**Backpack is full: Leviathan Missile not taken. Backpack: {backpack_count()} of 10.**
