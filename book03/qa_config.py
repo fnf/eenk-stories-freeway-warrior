@@ -79,9 +79,9 @@ QA = {
     # optional-refill menu spending one unit, 223/282 deferred
     # fallback erasures).
     'signal_nocode_allow': {'ammo': [30, 35, 107, 315, 341, 345],
-     'meal': [190, 214, 234],
+     'meal': [214, 234],
      'water': [8, 23, 79, 103, 109, 202, 252, 283, 294, 302, 311],
-     'medikit': [23, 79, 180, 223, 282]},
+     'medikit': [79, 223, 282]},
     # Measured digit+keyword prose with no chart instruction:
     # 44 Highway 54 + around, 75 Highway 80 + around, 116
     # driving mirror + Highway 80, 324 time 0225 + around
@@ -222,9 +222,7 @@ QA = {
      [348, '~ fw_end = fw_end - 2'],
      [349, '~ fw_end = fw_end - 1'],
      [13, 'combat_rounds <= 4'],
-     [88, 'combat_rounds <= 5'],
      [162, 'combat_rounds <= 4'],
-     [176, 'combat_rounds <= 4'],
      [315, 'combat_rounds <= 4'],
      [7, 'fw_weapon_delay_rounds = 1'],
      [13, 'fw_weapon_delay_rounds = 1'],
@@ -510,7 +508,7 @@ QA = {
     'nodigit_scan': True,
     'mech_nodigit_allow': [],
     'presentation_audit_extra': True,
-    'harness_ledger_extra_fields': [['PR', 'fw_p2_rounds', 'p2_rounds']],
+    'harness_ledger_extra_fields': [['PR', 'fw_p2_rounds', 'p2_rounds'], ['LK', 'fw_last_fired_kind', 'last_kind'], ['CIF', 'combat_ignore_first', 'combat_ignore_first'], ['CIR', 'fw_combat_ignore_rounds', 'combat_ignore_rounds'], ['ELR', 'fw_combat_evasion_last_round', 'evasion_last'], ['WDL', 'fw_weapon_delay_rounds', 'weapon_delay'], ['CRL', 'combat_round_limit', 'round_limit'], ['CWL', 'combat_win_at_limit', 'win_at_limit']],
     'harness_skill_probe_kinds': [19, 20],
 }
 # --- Review round (decisions.log (i)): pin families backported
@@ -534,5 +532,19 @@ QA['knot_asserts_ordered'] += [[2, 'fw_end + fw_stealth_eff() <= 21', '-> sect17
 QA['knot_asserts_absent'] += [[32, '**You pick'],[32, '**If'],[128, '**You pick'],[128, '**If'],[147, '**You pick'],[147, '**If'],[169, '**You pick'],[169, '**If'],[196, '**You pick'],[196, '**If'],[202, '**You pick'],[202, '**If'],[240, '**You pick'],[240, '**If'],[241, '**You pick'],[241, '**If'],[275, '**You pick'],[275, '**If'],[287, '**You pick'],[287, '**If'],[342, '**You pick'],[342, '**If'],[349, '**You pick'],[349, '**If']]
 QA['rules_asserts'] += ['VAR fw_last_fired_kind = 0', '~ fw_last_fired_kind = kind']
 QA['rules_asserts_counts'].update({'fw_driving > 12': 4, 'fw_driving < 0': 4, 'fw_shooting > 12': 4, 'fw_shooting < 0': 4, 'fw_fieldcraft > 12': 4, 'fw_fieldcraft < 0': 4, 'fw_stealth > 12': 4, 'fw_stealth < 0': 4, 'fw_perception > 12': 4, 'fw_perception < 0': 4, '~ fw_last_fired_kind = 0': 2})
-QA['harness_probe_extras'] = ['restore_end', 'spend_medikit', 'take_pack', 'give_medikit', 'refill_water', 'shoot_n_kinds', 'shoot_n_rounds', 'skill_kinds', 'last_fired_kind']
+QA['harness_probe_extras'] = ['restore_end', 'spend_medikit', 'take_pack', 'give_medikit', 'refill_water', 'shoot_n_kinds', 'shoot_n_rounds', 'skill_kinds', 'last_fired_kind', 'shoot_n_max', 'combat_flags']
 QA['harness_veteran_play'] = True
+
+# --- Review round (decisions.log (k)): sect88/176 immediate
+# round-limit legs (superseding the (e) post-combat reading),
+# print-order fixes at sects 8/27/107, sect54 item<->code pairing
+# needles, the remaining list-query cond pins, the fw_shoot_n
+# charging guard, and harness probe/ledger extensions.
+QA['knot_asserts'] += [[88, 'combat_round_limit = 5'],[88, 'combat_win_at_limit = 1'],[88, 'combat_round_limit = 0'],[176, 'combat_round_limit = 4'],[176, 'combat_win_at_limit = 1'],[176, 'combat_round_limit = 0'],[80, 'backpack_items ? Telescope'],[289, 'backpack_items ? Telescope'],[332, 'backpack_items ? Telescope'],[261, 'backpack_items ? SignalFlare'],[26, 'backpack_items ? Rope'],[54, '+ {backpack_items ? SolarTorch} [Erase the Solar Torch.] **Erase the Solar Torch.**<br>\n    -> fw_take_pack(1) -> // P2: sect54 item'], [54, '+ {backpack_items ? HEGrenade} [Erase the HE Grenade.] **Erase the HE Grenade.**<br>\n    -> fw_take_pack(2) -> // P2: sect54 item'], [54, '+ {backpack_items ? Binoculars} [Erase the Binoculars.] **Erase the Binoculars.**<br>\n    -> fw_take_pack(3) -> // P2: sect54 item'], [54, '+ {backpack_items ? Compass} [Erase the Compass.] **Erase the Compass.**<br>\n    -> fw_take_pack(4) -> // P2: sect54 item'], [54, '+ {backpack_items ? CBRadio} [Erase the CB Radio.] **Erase the CB Radio.**<br>\n    -> fw_take_pack(5) -> // P2: sect54 item'], [54, '+ {backpack_items ? SignalFlare} [Erase the Signal Flare.] **Erase the Signal Flare.**<br>\n    -> fw_take_pack(6) -> // P2: sect54 item'], [54, '+ {backpack_items ? FlexibleSaw} [Erase the Flexible Saw.] **Erase the Flexible Saw.**<br>\n    -> fw_take_pack(7) -> // P2: sect54 item'], [54, '+ {backpack_items ? GeigerCounter} [Erase the Geiger Counter.] **Erase the Geiger Counter.**<br>\n    -> fw_take_pack(8) -> // P2: sect54 item'], [54, '+ {backpack_items ? Rope} [Erase the Rope.] **Erase the Rope.**<br>\n    -> fw_take_pack(9) -> // P2: sect54 item'], [54, '+ {backpack_items ? Telescope} [Erase the Telescope.] **Erase the Telescope.**<br>\n    -> fw_take_pack(10) -> // P2: sect54 item'], [54, '+ {backpack_items ? WeldingTorch} [Erase the Welding Torch.] **Erase the Welding Torch.**<br>\n    -> fw_take_pack(11) -> // P2: sect54 item'], [54, '+ {backpack_items ? Oxyacetylene} [Erase the Oxyacetylene.] **Erase the Oxyacetylene.**<br>\n    -> fw_take_pack(12) -> // P2: sect54 item'], [54, '+ {backpack_items ? Siren} [Erase the Siren.] **Erase the Siren.**<br>\n    -> fw_take_pack(13) -> // P2: sect54 item'], [54, '+ {backpack_items ? LeviathanMissile} [Erase the Leviathan Missile.] **Erase the Leviathan Missile.**<br>\n    -> fw_take_pack(14) -> // P2: sect54 item'], [54, '+ {backpack_items ? BoltCutters} [Erase the Bolt Cutters.] **Erase the Bolt Cutters.**<br>\n    -> fw_take_pack(15) -> // P2: sect54 item'], [54, '+ {backpack_items ? FireExtinguisher} [Erase the Fire Extinguisher.] **Erase the Fire Extinguisher.**<br>\n    -> fw_take_pack(16) -> // P2: sect54 item'], [54, '+ {backpack_items ? BoxOfMatches} [Erase the Box of Matches.] **Erase the Box of Matches.**<br>\n    -> fw_take_pack(17) -> // P2: sect54 item']]
+QA['knot_asserts_ordered'] += [[88, 'combat_round_limit = 5', '-> combat('],[176, 'combat_round_limit = 4', '-> combat('],[88, 'combat_result == "win"', '-> sect192'],[88, 'combat_result == "win"', '-> sect11'],[176, 'combat_result == "win"', '-> sect320'],[176, 'combat_result == "win"', '-> sect217'],[8, '~ fw_end = fw_end - 2', 'fw_offer_meal'],[27, '~ fw_end = fw_end - 3', 'fw_spend_medikit'],[27, 'fw_spend_medikit', 'fw_shoot(fw_last_fired_kind)'],[107, '~ fw_end = fw_end - 2', 'fw_spend_medikit']]
+QA['knot_asserts_absent'] += [[88, 'combat_rounds <= 5'],[176, 'combat_rounds <= 4']]
+QA['rules_asserts'] += ['n <= 8 and can_fire(kind) and p2_have >= p2_cost']
+QA['fw_shoot_n_max'] = 8
+
+QA['harness_min_obs'] = 12
+QA['harness_veteran_min_obs'] = 12

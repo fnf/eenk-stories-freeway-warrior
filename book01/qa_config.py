@@ -43,13 +43,13 @@ QA = {
         "ammo": [1, 15, 51, 68, 70, 112, 116, 163, 175, 203, 211, 262, 275, 290, 318, 341],
         "meal": [232, 305],
         "water": [1, 48, 50, 52, 94, 127, 139, 144, 149, 181, 185, 207, 246, 258, 280, 283, 284, 294, 297, 319, 335],
-        "medikit": [27, 48, 97, 106, 157, 207, 220, 234, 270, 274, 283, 328, 330],
+        "medikit": [27, 48, 106, 157, 207, 220, 234, 274, 283, 328, 330],
     },
     # Skill-sum / skill-compare RNT sects (decisions.log (m)/(q)):
     # the static 0-9 enumeration in qa_fuzz/qa_full cannot model
     # thresholds on RNT+skill totals, so these are manually
     # verified against the printed ranges and skipped by design.
-    "rnt_mix_skip": [2, 26, 34, 40, 41, 42, 43, 55, 60, 63, 72, 87, 88, 89, 93, 101, 102, 108, 118, 124, 126, 131, 145, 150, 155, 157, 159, 161, 166, 172, 177, 178, 207, 211, 214, 227, 233, 242, 252, 254, 261, 263, 268, 274, 284, 298, 308, 319, 333, 335, 336, 337, 338, 343, 349],  # Phase 1 sects plus Phase 2 skill-test tunnel sects
+    "rnt_mix_skip": [2, 26, 34, 40, 41, 42, 43, 55, 60, 63, 72, 87, 88, 89, 93, 101, 102, 108, 118, 124, 126, 131, 145, 150, 155, 157, 159, 161, 166, 172, 177, 178, 207, 211, 214, 227, 230, 233, 242, 252, 254, 261, 263, 268, 274, 284, 298, 308, 319, 333, 335, 336, 337, 338, 343, 349],  # Phase 1 sects plus Phase 2 skill-test tunnel sects
     # (decisions.log (t)): totals are RNT+skill / rounds / medikit
     # counts, not modelled by the static 0-9 pick enumeration.
     "mech_untodoed_allow": [342, 1, 22, 174, 205, 209],  # 342 false-positive + Phase 2 inert/deferred digit-keyword sects (t); 209 footnote digit+keyword hit; sect90 covered by fw_spend_medikit mech-code token
@@ -213,3 +213,10 @@ QA = {
     # probe families for tunnels this book carries.
     "harness_probe_extras": ["spend_medikit", "give_medikit", "refill_water", "shoot_n_kinds", "skill_kinds"],
 }
+
+# Review round (book03 (k) shared QA hardening): fw_shoot_n
+# charges through at most six fire_weapon blocks in this book.
+QA['fw_shoot_n_max'] = 6
+QA.setdefault('rules_asserts', []).append('n <= 6 and can_fire(kind) and p2_have >= p2_cost')
+
+QA['harness_min_obs'] = 49

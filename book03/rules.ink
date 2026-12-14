@@ -2111,7 +2111,7 @@ VAR fw_rounds_total = 0
 { kind == 4:
     ~ p2_have = ammo_762
 }
-{ can_fire(kind) and p2_have >= p2_cost:
+{ n <= 8 and can_fire(kind) and p2_have >= p2_cost:
     { p2_left >= 1:
         ~ p2_one = fire_weapon(kind)
     }

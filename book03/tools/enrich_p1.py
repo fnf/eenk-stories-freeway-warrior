@@ -110,10 +110,22 @@ EXTRA_LOSS = {103: [3, 2]}
 # round-count gates on combat_rounds.
 ROUND_GATES = {
     13: (4, [206, 120]),
-    88: (5, [192, 11]),
     162: (4, [206, 120]),
-    176: (4, [320, 217]),
     315: (4, [17, 253]),
+}
+
+# Sect -> (round limit, [win target, survived target]) immediate
+# round-limit legs: the fight ends when the limit round resolves
+# (combat_round_limit + combat_win_at_limit, so a kill in the
+# limit round still wins) and the survived leg diverts at once,
+# instead of fighting on to a decision. Sects 88/176 print the
+# immediate-exit form (reaching the sixth round / do-not-continue
+# wording), unlike the plain post-combat duration gates above
+# (review round, decisions.log (k); supersedes the (e) post-combat
+# reading for sect176).
+ROUND_LIMITS = {
+    88: (5, [192, 11]),
+    176: (4, [320, 217]),
 }
 
 # Hand-RNT skill-total sects: the printed roll is coded through
@@ -757,6 +769,36 @@ def apply_round_gate(lines, sid):
     return True
 
 
+def apply_round_limit(lines, sid):
+    """Immediate round-limit leg: round-limit flags around the
+    combat call and a combat_result gate replacing the win/lose
+    menu (win in the limit round still wins via win-at-limit)."""
+    entry = ROUND_LIMITS.get(sid)
+    if entry is None:
+        return False
+    if any("P1: round-limit sect%d" % sid in ln for ln in lines):
+        return False
+    limit, targets = entry
+    _combat_flag_wrap(lines, sid, {sid: limit}, "combat_round_limit",
+                      "round-limit")
+    _combat_flag_wrap(lines, sid, {sid: 1}, "combat_win_at_limit",
+                      "win-at-limit")
+    idxs = find_choice_lines(lines)
+    choice_range_check(lines, idxs, sid)
+    if choice_targets(lines, idxs) != targets:
+        raise PatchError("sect%d: round-limit menu targets drifted" % sid)
+    indent = CHOICE_RE.match(lines[idxs[0]]).group(1)
+    out = _moved_bold_labels(lines, idxs, sid, indent)
+    out.append("%s// P1: round-limit-gate sect%d" % (indent, sid))
+    out.append('%s{combat_result == "win":' % indent)
+    out.append("%s    -> sect%d" % (indent, targets[0]))
+    out.append("%s- else:" % indent)
+    out.append("%s    -> sect%d" % (indent, targets[1]))
+    out.append("%s}" % indent)
+    lines[idxs[0]:idxs[-1] + 1] = out
+    return True
+
+
 def process_knot(sid, text):
     """Return (new_text, applied_counts) for one knot. Raises PatchError."""
     lines = text.split("\n")
@@ -800,6 +842,8 @@ def process_knot(sid, text):
         if apply_hand_loss(lines, sid):
             counts["hand-rnt-loss"] += 1
             remove_todo(lines, "hand-rnt", sid, expect=True)
+    if apply_round_limit(lines, sid):
+        counts["round-limit"] += 1
     if apply_round_gate(lines, sid):
         counts["round-gate"] += 1
     if apply_nav_divert(lines, sid):

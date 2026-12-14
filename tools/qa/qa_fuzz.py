@@ -104,16 +104,33 @@ def main():
         return default
 
     cs_off = _mode_off_var("fw_cs", 10)
-    end_off = _mode_off_var("fw_end", 20)
-    if end_off == 20:
-        end_off = _mode_off(r"fw_end_max\s*=\s*roll_rnt\(\)\s*\+\s*(\d+)", 20)
     def _fixed_val(var):
-        vals = [int(x) for x in re.findall(r"\b%s\s*=\s*(\d+)\s*$" % re.escape(var), _rules_txt, re.M)]
-        vals = [v for v in vals if v > 0]
+        # Only unindented assignments count: wizard stepper clamps
+        # (indented, guarded by the variable's own lower-bound
+        # condition) must not masquerade as a creation-fixed value
+        # (review round (k): the fw_end=1 clamps outvoted the
+        # rolled creation offset and crippled the walk at END 1).
+        vals = []
+        _prev = ""
+        for _ln in _rules_txt.splitlines():
+            if _ln[:1] not in (" ", "\t"):
+                _m = re.match(r"~?\s*\b%s\s*=\s*(\d+)\s*(?://.*)?$" % re.escape(var), _ln)
+                if _m and int(_m.group(1)) > 0 \
+                        and not re.search(r"\{\s*%s\s*<" % re.escape(var), _prev):
+                    vals.append(int(_m.group(1)))
+            _prev = _ln
         return collections.Counter(vals).most_common(1)[0][0] if vals else None
-    end_fixed = _fixed_val("fw_end")
-    if end_fixed is not None:
-        end_off = end_fixed
+    _end_rolled = _mode_off_var("fw_end", None)
+    if _end_rolled is not None:
+        # Rolled creation form found: a fixed literal elsewhere
+        # (veteran entry default) must not override the roll.
+        end_off = _end_rolled
+        end_fixed = None
+    else:
+        end_off = _mode_off(r"fw_end_max\s*=\s*roll_rnt\(\)\s*\+\s*(\d+)", 20)
+        end_fixed = _fixed_val("fw_end")
+        if end_fixed is not None:
+            end_off = end_fixed
     # (No third rolled stat and no currency in this series.)
     # --- CRT tables parsed from engine/crt.ink; ratio bands are a
     # hardcoded mirror of crt.ink ratio_to_col (keep in sync;
@@ -294,14 +311,88 @@ def main():
         drinks_req = re.findall(r"require_drink\s*\(\s*\)", _stxt)
         fire_calls = [int(x) for x in re.findall(r"fire_weapon\s*\(\s*(\d+)\s*\)", _stxt)]
         meals_req = re.findall(r"require_meal\s*\(\s*\)", _stxt)
+        # Freeway effect tunnels (review round (k)): offers fold
+        # into the require_* consumption model; charges, spends,
+        # refills, restores and gives are applied in _apply_entry.
+        meals_req = meals_req + re.findall(r"fw_offer_meal\b", _stxt)
+        drinks_req = drinks_req + re.findall(r"fw_offer_drink\b", _stxt)
+        shoot_calls = [int(x) for x in re.findall(r"fw_shoot\(\s*(\d+)\s*\)", _stxt)]
+        shoot_var = len(re.findall(r"fw_shoot\(\s*fw_last_fired_kind\s*\)", _stxt))
+        shoot_n_calls = [(int(k), int(n)) for k, n in
+                         re.findall(r"fw_shoot_n\(\s*(\d+)\s*,\s*(\d+)\s*\)", _stxt)]
+        shoot_n_var = [int(k) for k in
+                       re.findall(r"fw_shoot_n\(\s*(\d+)\s*,\s*fw_p2_rounds\s*\)", _stxt)]
+        spend_med = len(re.findall(r"fw_spend_medikit\b", _stxt))
+        refill = bool(re.search(r"fw_refill_water(?:_cost1)?\b", _stxt))
+        refill_cost1 = bool(re.search(r"fw_refill_water_cost1\b", _stxt))
+        restore_amt = sum(int(x) for x in
+                          re.findall(r"fw_restore_end\(\s*(\d+)\s*\)", _stxt))
+        give_meals = sum(int(x) for x in
+                         re.findall(r"fw_give_meals\(\s*(\d+)\s*\)", _stxt))
+        give_drinks = sum(int(x) for x in
+                          re.findall(r"fw_give_drinks\(\s*(\d+)\s*\)", _stxt))
+        give_medikit = sum(int(x) for x in
+                           re.findall(r"fw_give_medikit\(\s*(\d+)\s*\)", _stxt))
+        give_ammo = [(int(c), int(n)) for c, n in
+                     re.findall(r"fw_give_ammo\(\s*(\d+)\s*,\s*(\d+)\s*\)", _stxt)]
+        skill_calls = [int(k) for k in
+                       re.findall(r"fw_skill_test\(\s*\w+\s*,\s*(\d+)\s*\)", _stxt)]
+        skill_adj_const = sum(int(x) for x in re.findall(
+            r"fw_skill_test_total\s*=\s*fw_skill_test_total\s*\+\s*(\d+)", _stxt))
+        _adj_rm = re.search(
+            r"fw_skill_test_total\s*=\s*fw_skill_test_total\s*\+\s*fw_p2_rounds\s*\*\s*(\d+)", _stxt)
+        skill_adj_rounds_mult = int(_adj_rm.group(1)) if _adj_rm else 0
+        rounds_menu_vals = [int(x) for x in re.findall(
+            r"fw_p2_rounds\s*=\s*(\d+)", _stxt) if int(x) > 0]
+        p1_pick_roll = bool(re.search(r"p1_pick\s*=\s*roll_rnt\(\)", _stxt))
+        p1_loss_roll = bool(re.search(r"p1_loss\s*=\s*roll_rnt\(\)", _stxt))
+        counted_dec = {}
+        for _cv in ("meals", "medikit_units", "water_drinks"):
+            _n = len(re.findall(r"\b%s\s*=\s*%s\s*-\s*1\b" % (_cv, _cv), _stxt))
+            if _n:
+                counted_dec[_cv] = _n
+        # Ordered conditional-divert tiers ({cond: -> A - cond2: -> B
+        # - else: -> C} blocks) for mandatory routing in the walk.
+        tiers = []
+        tiers_else = None
+        _tl = _stxt.split("\n")
+        for _i, _ln in enumerate(_tl):
+            _s = _ln.strip()
+            _cm = re.match(r"^-?\s*\{([^{}]+):\s*$", _s) or \
+                re.match(r"^-\s+([^{}:\n]+):\s*$", _s)
+            if not _cm:
+                continue
+            _cond = _cm.group(1).strip()
+            for _j in range(_i + 1, min(len(_tl), _i + 4)):
+                _dm = re.search(r"->\s*sect(\d+)", _tl[_j])
+                if _dm and _cond != "else":
+                    tiers.append((_cond, int(_dm.group(1))))
+                    break
+                if _tl[_j].strip().startswith(("-", "+", "}")):
+                    break
+            if _cond == "else" and tiers_else is None:
+                for _j in range(_i + 1, min(len(_tl), _i + 4)):
+                    _dm = re.search(r"->\s*sect(\d+)", _tl[_j])
+                    if _dm:
+                        tiers_else = int(_dm.group(1))
+                        break
+                    if _tl[_j].strip().startswith(("-", "+", "}")):
+                        break
+        tiers_route = bool(tiers) and tiers_else is not None and (
+            "fw_skill_test(" in _stxt or has_mandatory
+            or any(not re.fullmatch(r"roll\d*\s*(<=|>=|>|<|==)\s*\d+",
+                                    _c.strip()) for _c, _ in tiers))
         heal0 = False
         combats = _parse_combat_calls(_stxt)
         _cm = re.search(r"->\s*combat\w*\s*\(", _stxt)
         _pfx = _stxt[:_cm.start()] if _cm else ""
         _ig = re.findall(r"fw_ignore_end_loss\s*=\s*(\d+)", _pfx)
-        _lm = re.findall(r"combat_round_limit\s*=\s*(\d+)(?=\s*(?:\r?\n|$))", _pfx)
+        _lm = re.findall(r"combat_round_limit\s*=\s*(\d+)", _pfx)
         _wl = re.findall(r"combat_win_at_limit\s*=\s*(\d+)", _pfx)
         _if = re.findall(r"combat_ignore_first\s*=\s*(\d+)", _pfx)
+        _dl = re.findall(r"fw_weapon_delay_rounds\s*=\s*(\d+)", _pfx)
+        _ir = re.findall(r"fw_combat_ignore_rounds\s*=\s*(\d+)", _pfx)
+        _el = re.findall(r"fw_combat_evasion_last_round\s*=\s*(\d+)", _pfx)
         _wb = re.findall(r"fw_weapon_bonus\s*=\s*(-?\d+)", _pfx)
         _tm = re.findall(r"temp_cs_mod\s*=\s*(-?\d+)(?!\w)", _pfx)
         _tr = re.findall(r"temp_cs_mod_rounds\s*=\s*(\d+)", _pfx)
@@ -310,6 +401,9 @@ def main():
             _cb["round_limit"] = int(_lm[-1]) if _lm else 0
             _cb["win_at_limit"] = bool(_wl and _wl[-1] == "1")
             _cb["ignore_first"] = bool(_if and _if[-1] == "1")
+            _cb["weapon_delay"] = int(_dl[-1]) if _dl else 0
+            _cb["ignore_rounds"] = int(_ir[-1]) if _ir else 0
+            _cb["evasion_last"] = int(_el[-1]) if _el else 0
             _cb["weapon_bonus_pre"] = int(_wb[-1]) if _wb else 0
             _cb["temp_cs_mod"] = int(_tm[-1]) if _tm else 0
             _cb["temp_cs_mod_rounds"] = int(_tr[-1]) if _tr else 0
@@ -338,6 +432,20 @@ def main():
                 "end_full": end_full, "end_var": end_var,
                 "drinks_req": drinks_req, "fire_calls": fire_calls,
                 "meals_req": meals_req,
+                "shoot_calls": shoot_calls, "shoot_var": shoot_var,
+                "shoot_n_calls": shoot_n_calls, "shoot_n_var": shoot_n_var,
+                "spend_med": spend_med, "refill": refill,
+                "refill_cost1": refill_cost1, "restore_amt": restore_amt,
+                "give_meals": give_meals, "give_drinks": give_drinks,
+                "give_medikit": give_medikit, "give_ammo": give_ammo,
+                "skill_calls": skill_calls,
+                "skill_adj_const": skill_adj_const,
+                "skill_adj_rounds_mult": skill_adj_rounds_mult,
+                "rounds_menu_vals": rounds_menu_vals,
+                "p1_pick_roll": p1_pick_roll, "p1_loss_roll": p1_loss_roll,
+                "counted_dec": counted_dec,
+                "tiers": tiers, "tiers_else": tiers_else,
+                "tiers_route": tiers_route,
                 "heal0": heal0, "combats": combats, "route": route}
 
     info = {s: parse_knot(s) for s in knots}
@@ -382,9 +490,33 @@ def main():
             return st.get("end_max", 0)
         if var == "fw_stealth_eff()":
             return st.get("fw_stealth", 3)
+        if var == "fw_stealth_eff":
+            return st.get("fw_stealth", 3)
         if var in st:
             return st[var]
         return None
+
+    def _skill_add(kind, st):
+        # Mirror of rules.ink fw_skill_test kind adds (review round
+        # (k)); effective Stealth uses base Stealth (the walk does
+        # not track Backpack load), an info-only approximation.
+        _sv = lambda _n: st.get(_n, 0)
+        _eff = st.get("fw_stealth", 3)
+        _end = st.get("end", 0)
+        return {
+            1: _sv("fw_shooting"), 2: _sv("fw_driving"), 3: _eff,
+            4: _sv("fw_perception"), 5: _sv("fw_fieldcraft"),
+            6: _sv("fw_shooting") + _eff, 7: _sv("fw_driving") + _eff,
+            8: _sv("fw_fieldcraft") + _sv("fw_perception"),
+            9: _sv("fw_driving") + _sv("fw_perception"),
+            10: _eff + _sv("fw_perception"),
+            11: _sv("fw_shooting") + _sv("fw_perception"),
+            12: _sv("fw_fieldcraft") + _eff,
+            13: _end + _eff, 14: _sv("medikit_units"),
+            15: _sv("fw_shooting") + _sv("fw_p2_rounds"),
+            16: 1 if _eff >= 4 else 0,
+            19: _end + _sv("fw_driving"), 20: _end + _sv("fw_stealth"),
+        }.get(kind, 0)
 
     def _eval_cond(cond, st):
         # Unknown/unparseable atoms widen to traversable (True), the
@@ -396,13 +528,22 @@ def main():
         if c.startswith("not "):
             neg = True
             c = c[4:].strip().strip("()").strip()
-        m = re.fullmatch(r"([A-Za-z_]\w*(?:\(\))?)\s*(>=|<=|>|<|==)\s*(-?\d+)", c)
+        m = re.fullmatch(r"(.+?)\s*(>=|<=|>|<|==)\s*(-?\d+|[A-Za-z_]\w*(?:\(\))?)", c)
         if not m:
             return True
-        val = _cond_val(m.group(1), st)
-        if val is None:
-            return True
-        num = int(m.group(3))
+        val = 0
+        for _term in m.group(1).split("+"):
+            _tv = _cond_val(_term.strip(), st)
+            if _tv is None:
+                return True
+            val += _tv
+        _rhs = m.group(3)
+        if re.fullmatch(r"-?\d+", _rhs):
+            num = int(_rhs)
+        else:
+            num = _cond_val(_rhs.strip(), st)
+            if num is None:
+                return True
         op = m.group(2)
         res = {">=": val >= num, "<=": val <= num, ">": val > num,
                "<": val < num, "==": val == num}[op]
@@ -428,8 +569,9 @@ def main():
         for rnd in range(1, 201):
             evading = (bool(cb["allow_evade"])
                        and (cb.get("after_rounds", 0) <= 0 or rnd > cb["after_rounds"])
+                       and (cb.get("evasion_last", 0) <= 0 or rnd <= cb.get("evasion_last", 0))
                        and rng.random() < 0.5)
-            eff = st["cs"] + bonus
+            eff = st["cs"] + (0 if rnd <= cb.get("weapon_delay", 0) else bonus)
             if cb.get("temp_cs_mod_rounds", 0) <= 0 or rnd <= cb.get("temp_cs_mod_rounds", 0):
                 eff += cb.get("temp_cs_mod", 0)
             col = _ratio_to_col(eff - cb["ecs"])
@@ -439,6 +581,8 @@ def main():
             if cb.get("fw_ignore_end_loss"):
                 ll = 0
             if cb.get("ignore_first") and rnd == 1:
+                ll = 0
+            if cb.get("ignore_rounds") and rnd <= cb["ignore_rounds"]:
                 ll = 0
             if ll >= 999:
                 st["end"] = 0
@@ -468,6 +612,20 @@ def main():
             st["end"] -= v["end_loss"]
         if st["end"] <= 0:
             return True, None
+        if v.get("rounds_menu_vals"):
+            st["fw_p2_rounds"] = rng.choice(v["rounds_menu_vals"])
+        if v.get("p1_pick_roll"):
+            st["p1_pick"] = rng.randint(0, 9)
+        if v.get("p1_loss_roll"):
+            st["p1_loss"] = rng.randint(0, 9)
+        for _kind in v.get("skill_calls", []):
+            _pick = rng.randint(0, 9)
+            st["fw_skill_test_pick"] = _pick
+            st["fw_skill_test_total"] = _pick + _skill_add(_kind, st)
+        if v.get("skill_calls"):
+            st["fw_skill_test_total"] = st.get("fw_skill_test_total", 0) \
+                + v.get("skill_adj_const", 0) \
+                + st.get("fw_p2_rounds", 0) * v.get("skill_adj_rounds_mult", 0)
         for _req in v["meals_req"]:
             if st.get("meals", 0) > 0:
                 st["meals"] -= 1
@@ -475,6 +633,13 @@ def main():
                 st["end"] -= 3
             if st["end"] <= 0:
                 return True, None
+        if v.get("refill"):
+            if v.get("refill_cost1"):
+                if st.get("medikit_units", 0) > 0:
+                    st["medikit_units"] -= 1
+                    st["water_drinks"] = 4
+            else:
+                st["water_drinks"] = 4
         for _req in v.get("drinks_req", []):
             if st.get("water_drinks", 0) > 0:
                 st["water_drinks"] -= 1
@@ -482,15 +647,53 @@ def main():
                 st["end"] -= 3
             if st["end"] <= 0:
                 return True, None
+        if v.get("give_meals"):
+            st["meals"] = st.get("meals", 0) + v["give_meals"]
+        if v.get("give_drinks"):
+            st["water_drinks"] = min(4, st.get("water_drinks", 0) + v["give_drinks"])
+        if v.get("give_medikit"):
+            st["medikit_units"] = min(12, st.get("medikit_units", 0) + v["give_medikit"])
+        for _cal, _n in v.get("give_ammo", []):
+            _ak = {1: "ammo_9mm", 2: "ammo_762", 3: "ammo_12g"}.get(_cal)
+            if _ak:
+                st[_ak] = st.get(_ak, 0) + _n
+        if v.get("restore_amt"):
+            st["end"] = min(st["end_max"], st["end"] + v["restore_amt"])
+        for _cv, _n in v.get("counted_dec", {}).items():
+            st[_cv] = max(0, st.get(_cv, 0) - _n)
+        for _ in range(v.get("spend_med", 0)):
+            if st.get("medikit_units", 0) > 0:
+                st["medikit_units"] -= 1
+        def _charge(_k, _n=1):
+            _cost = (6 if _k == 2 else 1) * _n
+            if _k in (1, 2):
+                st["ammo_9mm"] = max(0, st.get("ammo_9mm", 0) - _cost)
+            elif _k == 3:
+                st["ammo_12g"] = max(0, st.get("ammo_12g", 0) - _cost)
+            elif _k == 4:
+                st["ammo_762"] = max(0, st.get("ammo_762", 0) - _cost)
+            else:
+                return
+            st["fw_last_fired_kind"] = _k
         for _kind in v.get("fire_calls", []):
-            if _kind == 1:
-                st["ammo_9mm"] = max(0, st.get("ammo_9mm", 0) - 1)
-            elif _kind == 2:
-                st["ammo_9mm"] = max(0, st.get("ammo_9mm", 0) - 6)
-            elif _kind == 3:
-                st["ammo_12g"] = max(0, st.get("ammo_12g", 0) - 1)
-            elif _kind == 4:
-                st["ammo_762"] = max(0, st.get("ammo_762", 0) - 1)
+            _charge(_kind)
+        for _kind in v.get("shoot_calls", []):
+            _charge(_kind)
+        for _ in range(v.get("shoot_var", 0)):
+            if st.get("fw_last_fired_kind") in (1, 2, 3, 4):
+                _charge(st["fw_last_fired_kind"])
+        for _k, _n in v.get("shoot_n_calls", []):
+            _charge(_k, _n)
+        for _k in v.get("shoot_n_var", []):
+            _n = st.get("fw_p2_rounds", 0)
+            _cost = (6 if _k == 2 else 1) * _n
+            _have = (st.get("ammo_9mm", 0) if _k in (1, 2)
+                     else st.get("ammo_12g", 0) if _k == 3
+                     else st.get("ammo_762", 0))
+            if _n > 0 and _have >= _cost:
+                _charge(_k, _n)
+            elif _n > 0:
+                st["fw_p2_rounds"] = 0
         route_cur = None
         for cb in v["combats"]:
             outcome = _sim_combat(cb, preset, rng, st)
@@ -511,7 +714,10 @@ def main():
                   "end_max": (end_fixed if end_fixed is not None
                               else end_off + rng.randint(0, 9)),
                   "meals": 3, "water_drinks": 4, "medikit_units": 0,
-                  "ammo_9mm": 30, "ammo_762": 0, "ammo_12g": 0}
+                  "ammo_9mm": 30, "ammo_762": 0, "ammo_12g": 0,
+                  "fw_last_fired_kind": 0, "fw_p2_rounds": 0,
+                  "fw_skill_test_total": 0, "fw_skill_test_pick": 0,
+                  "p1_pick": 0, "p1_loss": 0}
             for _sk in ("fw_driving", "fw_shooting", "fw_fieldcraft",
                         "fw_stealth", "fw_perception"):
                 st[_sk] = int(_preset.get(_sk, 3))
@@ -519,7 +725,10 @@ def main():
         else:
             st = {"cs": 0, "end_max": 0, "end": 0, "meals": 0,
                   "water_drinks": 0, "medikit_units": 0,
-                  "ammo_9mm": 0, "ammo_762": 0, "ammo_12g": 0}
+                  "ammo_9mm": 0, "ammo_762": 0, "ammo_12g": 0,
+                  "fw_last_fired_kind": 0, "fw_p2_rounds": 0,
+                  "fw_skill_test_total": 0, "fw_skill_test_pick": 0,
+                  "p1_pick": 0, "p1_loss": 0}
             for _sk in ("fw_driving", "fw_shooting", "fw_fieldcraft",
                         "fw_stealth", "fw_perception"):
                 st[_sk] = int(_preset.get(_sk, 3))
@@ -558,6 +767,16 @@ def main():
                 cur = rng.choice(avail)
                 path.append(cur)
                 continue
+            if v.get("tiers_route"):
+                _tgt = v.get("tiers_else")
+                for _cond, _t in v["tiers"]:
+                    if _eval_cond(_cond, st):
+                        _tgt = _t
+                        break
+                if _tgt is not None:
+                    cur = _tgt
+                    path.append(cur)
+                    continue
             if v["has_rnt"]:
                 divs = v["divs"]
                 conds = v["rnt_conds"]
@@ -785,12 +1004,14 @@ def main():
         rnt_sids = sorted([x for x in knots if info[x]['has_rnt']])
         print("RNT_UNIT static 0-9 enumeration (deterministic, not walk-based):")
         passed = 0
+        skipped = 0
         for sid in rnt_sids:
             txt = chr(10).join(knots[sid])
             nroll = txt.count('roll_rnt()')
             if sid in mix_skip:
                 print(f"  sect{sid} mixed 1-gated+2-way RNT (manually verified) OK (by-design skip)")
                 passed += 1
+                skipped += 1
                 continue
             divs, conds = _scoped_rnt(knots[sid])
             if len(divs) == 1:
@@ -854,6 +1075,7 @@ def main():
             if sid in loop_skip:
                 print(f"  sect{sid} loop (RNT for outcome not branch, verified) OK (by-design skip)")
                 passed += 1
+                skipped += 1
                 continue
             if len(divs) >= 4 and len(conds) == len(divs) - 1 and all(op == '<=' for op, _ in conds):
                 try:
@@ -879,7 +1101,7 @@ def main():
                 print(f"  sect{sid} N-way {len(divs)}-way <=thrs{thrs}: divs={divs} hit={sorted(hit)} {'OK' if ok else 'MISS'}")
                 continue
             print(f"  sect{sid}: UNHANDLED conds={conds} divs={divs} MISS")
-        print(f"RNT_UNIT summary: {passed}/{len(rnt_sids)} both/all-outcomes OK (static 0-9)")
+        print(f"RNT_UNIT summary: {passed}/{len(rnt_sids)} both/all-outcomes OK (static 0-9; enforced={passed - skipped} skipped={skipped})")
         return passed, len(rnt_sids)
 
     rnt_pass, rnt_total = rnt_unit_test()

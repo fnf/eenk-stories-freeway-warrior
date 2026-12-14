@@ -59,14 +59,15 @@ SECT_HEADER_RE = re.compile(r"^===+\s*sect(\d+)\s*===+\s*$")
 
 _FIELDS = ("E", "EM", "CS", "D", "S", "F", "T", "P", "M", "W", "K",
            "A9", "A7", "A12", "PU", "PN", "CN", "MN", "KN", "HK",
-           "TC", "DE", "ST", "SPR")
+           "HM", "TC", "DE", "ST", "SPR")
 _FIELD_NAMES = {"E": "end", "EM": "end_max", "CS": "cs", "D": "driving",
                 "S": "shooting", "F": "fieldcraft", "T": "stealth",
                 "P": "perception", "M": "meals", "W": "drinks",
                 "K": "medikits", "A9": "ammo9", "A7": "ammo762",
                 "A12": "ammo12g", "PU": "pack_used", "PN": "pack_n",
                 "CN": "close_n", "MN": "missile_n", "KN": "knife",
-                "HK": "has_knife", "TC": "temp_cs_mod", "DE": "dead",
+                "HK": "has_knife", "HM": "has_machete",
+                "TC": "temp_cs_mod", "DE": "dead",
                 "ST": "skill_total", "SPR": "skill_pick"}
 
 
@@ -79,6 +80,7 @@ _INK_VARS = {
     "PN": "LIST_COUNT(backpack_items)",
     "CN": "close_weapon_count()", "MN": "missile_weapon_count()",
     "KN": "fw_has_knife", "HK": "close_weapons ? HuntingKnife",
+    "HM": "fw_has_machete",
     "TC": "temp_cs_mod", "DE": "fw_dead",
     "ST": "fw_skill_test_total", "SPR": "fw_skill_test_pick",
 }
@@ -158,6 +160,14 @@ def check_ledger(obs):
             v["missile_weapons_over"] += 1
         if o["knife"] != o["has_knife"]:
             v["knife_mirror_mismatch"] += 1
+        if o.get("has_machete", 0) not in (0, 1) \
+                or (o.get("has_machete", 0) == 1 and o["close_n"] == 0):
+            v["machete_mirror_mismatch"] += 1
+        for _cf in ("combat_ignore_first", "combat_ignore_rounds",
+                    "evasion_last", "weapon_delay", "round_limit",
+                    "win_at_limit"):
+            if o.get(_cf):
+                v["combat_flag_leak"] += 1
         if "weapon_adj" in o and o["weapon_adj"] not in (-1, 0, 2):
             v["weapon_adj_out_of_range"] += 1
         if "p2_rounds" in o and o["p2_rounds"] < 0:
@@ -205,7 +215,12 @@ _RESET = ["~ fw_dead = 0", "~ temp_cs_mod = 0", "~ fw_end_max = 20",
           "~ medikit_units = 0", "~ ammo_9mm = 0", "~ ammo_762 = 0",
           "~ ammo_12g = 0", "~ backpack_items = ()",
           "~ close_weapons = ()", "~ missile_weapons = ()",
-          "~ fw_has_knife = 0", "~ fw_skill_test_total = 0",
+          "~ fw_has_knife = 0", "~ fw_has_machete = 0",
+          "~ combat_ignore_first = 0", "~ fw_combat_ignore_rounds = 0",
+          "~ fw_combat_evasion_last_round = 0",
+          "~ fw_weapon_delay_rounds = 0", "~ combat_round_limit = 0",
+          "~ combat_win_at_limit = 0",
+          "~ fw_skill_test_total = 0",
           "~ fw_skill_test_pick = 0", "~ fw_p2_rounds = 0"]
 
 
@@ -301,11 +316,21 @@ def _scenarios(extra_kinds=(), extras=()):
     grp(["~ missile_weapons = (Pistol, MachinePistol, Shotgun)"],
         ["-> fw_give_missile(4) ->"], "P28", {"missile_n": 3})
     grp(["~ close_weapons = (HuntingKnife, Machete)",
-         "~ fw_has_knife = 1", "~ missile_weapons = (Rifle)"],
+         "~ fw_has_knife = 1", "~ fw_has_machete = 1",
+         "~ missile_weapons = (Rifle)"],
         ["-> fw_take_all_weapons ->"], "P29",
-        {"close_n": 0, "missile_n": 0, "knife": 0, "has_knife": 0})
+        {"close_n": 0, "missile_n": 0, "knife": 0, "has_knife": 0,
+         "has_machete": 0})
     grp([], ["-> fw_give_pack(9) ->"], "P30",
         {"pack_n": 1, "pack_used": 1})
+    grp([], ["-> fw_give_missile(4) ->"], "P57", {"missile_n": 1})
+    grp(["~ missile_weapons = (Pistol, Shotgun)"],
+        ["-> fw_take_missile(3) ->"], "P58", {"missile_n": 1})
+    grp(["~ backpack_items = (Rope, Binoculars)"],
+        ["-> fw_take_all_pack ->"], "P59",
+        {"pack_n": 0, "pack_used": 0})
+    grp(["~ meals = 2"], ["-> fw_take_all_meals ->"], "P60",
+        {"meals": 0})
     # Book-gated extra probe families (qa_config harness_probe_extras;
     # each token names tunnels the book's rules.ink actually carries).
     # Review round (j): executed coverage for tunnels the chunks call.
@@ -341,6 +366,8 @@ def _scenarios(extra_kinds=(), extras=()):
             ["-> fw_shoot_n(2, 2) ->"], "P44", {"ammo9": 0})
         grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 1"],
             ["-> fw_shoot_n(3, 2) ->"], "P45", {"ammo12g": 1})
+        grp(["~ missile_weapons = (Rifle)", "~ ammo_762 = 2"],
+            ["-> fw_shoot_n(4, 2) ->"], "P54", {"ammo762": 0})
     if "shoot_n_rounds" in extras:
         grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 1",
              "~ fw_p2_rounds = 5"],
@@ -358,7 +385,31 @@ def _scenarios(extra_kinds=(), extras=()):
         grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 2",
              "~ fw_last_fired_kind = 3"],
             ["-> fw_shoot(fw_last_fired_kind) ->"], "P53",
-            {"ammo12g": 1})
+            {"ammo12g": 1, "last_kind": 3})
+    if "shoot_n_max" in extras:
+        # Book 3 only: fw_shoot_n fires through eight sequential
+        # fire_weapon blocks; n=8 charges fully, n=9 refuses loud
+        # with rounds credited 0 (review round (k) guard).
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 8",
+             "~ fw_p2_rounds = 8"],
+            ["-> fw_shoot_n(3, 8) ->"], "P55",
+            {"ammo12g": 0, "p2_rounds": 8})
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 9",
+             "~ fw_p2_rounds = 9"],
+            ["-> fw_shoot_n(3, 9) ->"], "P56",
+            {"ammo12g": 9, "p2_rounds": 0})
+    if "combat_flags" in extras:
+        # Book 3 only (ledger extra fields carry the flag values):
+        # clear_combat_flags() zeroes every caller-set combat flag.
+        grp(["~ temp_cs_mod = -2", "~ combat_ignore_first = 1",
+             "~ fw_combat_ignore_rounds = 2",
+             "~ fw_combat_evasion_last_round = 1",
+             "~ fw_weapon_delay_rounds = 2",
+             "~ combat_round_limit = 3", "~ combat_win_at_limit = 1"],
+            ["~ clear_combat_flags()"], "P61",
+            {"temp_cs_mod": 0, "combat_ignore_first": 0,
+             "combat_ignore_rounds": 0, "evasion_last": 0,
+             "weapon_delay": 0, "round_limit": 0, "win_at_limit": 0})
     # restore a sane loadout so the story play after the probes runs
     # armed (the probe block must not cripple the ledger playthrough)
     grp(["~ close_weapons = (HuntingKnife)", "~ fw_has_knife = 1",
@@ -832,6 +883,9 @@ def main(argv=None):
                 print("LEDGER obs=0 violations=%s" % (vtxt,))
             for kname in sorted(viol):
                 fails.append("ledger_%s=%d" % (kname, viol[kname]))
+            _min_obs = int(cfg.get("harness_min_obs", 0) or 0)
+            if _min_obs and len(obs) < _min_obs:
+                fails.append("obs_below_min=%d<%d" % (len(obs), _min_obs))
         if cfg.get("harness_veteran_play"):
             vet_dir = scratch / "veteran"
             vet_dir.mkdir(exist_ok=True)
@@ -856,11 +910,14 @@ def main(argv=None):
                 v_viol, _vsumm = check_ledger(vobs)
             over8_v = sum(n for size, n in res_v.choice_hist.items()
                           if size > 8)
-            print("VETERAN prompts=%d rc=%s stderr=%d probe_mismatches=%d "
+            print("VETERAN prompts=%d obs=%d rc=%s stderr=%d probe_mismatches=%d "
                   "ledger_violations=%s over8=%d ended_early=%s"
-                  % (res_v.prompts, res_v.rc, err_v, v_mism,
+                  % (res_v.prompts, len(vobs), res_v.rc, err_v, v_mism,
                      dict(sorted(v_viol.items())) if v_viol else 0,
                      over8_v, res_v.ended_early))
+            _min_vobs = int(cfg.get("harness_veteran_min_obs", 0) or 0)
+            if _min_vobs and len(vobs) < _min_vobs:
+                fails.append("veteran_obs_below_min")
             if (res_v.timed_out or res_v.rc != 0 or err_v
                     or res_v.prompts == 0 or over8_v or v_mism or v_viol):
                 fails.append("veteran_play")

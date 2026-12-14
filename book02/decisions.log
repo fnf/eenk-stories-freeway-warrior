@@ -713,3 +713,18 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     restored-by-0, sect320 END 10 + Medi-kit prints
     restored-by-1 to 14, sect38 4-rounds refusal prints rounds
     credited 0, sect349 refused Pistol shot prints Cannot fire.
+(l) Shared QA hardening from the Book 3 third review round
+    Recorded in full at book03/decisions.log (k); Book 2 deltas:
+    fw_shoot_n success now requires n <= 6 (loud refusal above,
+    was a latent undercharge vs the printed line); fuzz walk
+    fixed (creation END clamp lines no longer pin END at 1;
+    Freeway tunnel/skill-tier modelling, visited 256
+    info-only); Monte Carlo models weapon-delay/
+    ignore-rounds/evasion-last combat flags; qa_full
+    digit-boundary directed asserts and the measured
+    rnt_mix_skip assertion (enforced 11, unchanged set);
+    signal/gap medikit allow loses sects 83/333 (now covered by
+    the bare medikit_units token); harness HM machete field,
+    combat-flag RESET hygiene, probes P54/P57-P60 (tags
+    52 -> 57) and harness_min_obs/veteran floors 30/30. Book 2
+    build 10/10 PASS, BFS visited 1292021 identical.

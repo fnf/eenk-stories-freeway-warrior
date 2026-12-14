@@ -413,6 +413,17 @@ def apply_top(lines, calls, sid):
     return True
 
 
+def apply_after_lose(lines, calls, sid, lose_n):
+    """Insert calls immediately after the draft lose-N block, so a
+    sect whose printed order is lose-first, effect-second executes
+    in print order (sects 8/27/107; the sect103 pattern generalised
+    from a replaced lose block to a following top call)."""
+    start = find_lose_start(lines, lose_n, sid)
+    end = lose_block_end(lines, start, sid)
+    lines[end + 1:end + 1] = calls
+    return True
+
+
 def apply_before_roll(lines, ent, sid):
     idxs = [i for i, ln in enumerate(lines) if ln.strip() == ROLL_LINE]
     if len(idxs) != 1:
@@ -692,6 +703,18 @@ def process_knot(sid, text, entries):
                 calls.append("}")
         apply_top(lines, calls, sid)
         counts["top-calls"] += len(top_groups)
+    after_lose_groups = [e for e in entries if e.get("op") == "after_lose"]
+    if after_lose_groups:
+        after_lose_groups.sort(key=lambda e: e.get("seq", 10))
+        loses = {e.get("lose") for e in after_lose_groups}
+        if len(loses) != 1 or None in loses:
+            raise PatchError("sect%d: after-lose group lose amounts %s"
+                             % (sid, sorted(str(x) for x in loses)))
+        calls = []
+        for ent in after_lose_groups:
+            calls.extend(call_line(c, sid, ent["c"]) for c in ent["calls"])
+        apply_after_lose(lines, calls, sid, loses.pop())
+        counts["after-lose-calls"] += len(after_lose_groups)
     for ent in entries:
         if ent.get("op") == "predivert":
             apply_predivert(lines, ent, sid)

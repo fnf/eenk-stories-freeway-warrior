@@ -828,3 +828,141 @@ Plain-text rulings for the Book 3 port. Short rule facts only; no book prose.
     artifacts are gitignored build outputs. Still pending:
     manual device/SD sanity-play (any book), stealth floor
     uninvented.
+(k) Third post-ship review round [Review-3]
+    Baseline HEAD 6a5d42a (review round (j)) re-audited by
+    three parallel read-only audits (tunnel/BFS/harness parity,
+    print mechanics for combats/skill sects/conditional resource
+    phrases plus a verdict-vs-chunk cross-check, QA vacuity);
+    every candidate verified parent-side against generated code
+    and print mechanic facts before coding. Lanes re-confirmed
+    clean: all 15 combats' params/flags (except below), 68 skill
+    sects' kinds/thresholds/directions/targets, conditional
+    eat/drink/medikit/ammo phrases, 124/124 coded verdict rows
+    present in their knots, 25 deferred rows still unresolvable,
+    354 knot pins all matching on comment-stripped text. Two
+    verified print deviations fixed, the rest model/gate fixes:
+    Sects 88/176 immediate round-limit legs were coded as
+    post-combat duration gates, so a fight still unresolved at
+    the limit fought on (extra END loss, possible death) instead
+    of exiting at once. Print gives the immediate-exit form at
+    both (sect88 reaching a sixth round; sect176 do-not-continue
+    wording), unlike the plain duration wording at sects
+    13/162/315 whose post-combat gates stand. This supersedes
+    the (e) post-combat reading for sect176. Fix in enrich_p1:
+    ROUND_LIMITS {88: (5, [192, 11]), 176: (4, [320, 217])} sets
+    combat_round_limit + combat_win_at_limit around the combat
+    call (a kill in the limit round still wins) and gates on
+    combat_result (win -> fast target, survived -> slow target);
+    Monte Carlo under the limit: sect88 win 52% / survived 48%,
+    sect176 win 36% / survived 64%, dead 0% at both (was win
+    96%/100% with no limit). Pins: sect88/176 combat_rounds pins
+    removed, limit/win-at-limit/result-gate pins added, absent
+    pins for the two old gate lines.
+    Print order at sects 8/27/107 was reversed: the P2 top calls
+    (meal offer; medikit spend + sect27 firing charge; two
+    medikit spends) executed before the sect's literal END loss
+    because the draft lose block sits after the top-call anchor.
+    Fix in enrich_p2: new grouped op after_lose inserts the calls
+    immediately after the lose block (the sect103 pattern
+    generalised); verdict rows for sects 8 (lose 2), 27 (lose 3)
+    and 107 (lose 2) recoded top -> after_lose; ordered pins bind
+    loss before effect (and spend before the sect27 charge).
+    Adjudicated no-change: sects 4/346 keep can_fire(any) per
+    (e) (a round of fire is kind-coded from a carried weapon);
+    fw_p2_rounds persisting across section exits is inert (every
+    consumer resets or overwrites it first); qa_detail stays a
+    TODO-census gate (the wired 10-gate set stands).
+    fw_shoot_n overcharge guard (latent bug, all books): the Ink
+    tunnel computed cost for any n but fired through at most
+    8 (Book 3) / 6 (Books 1-2) sequential blocks while printing
+    the full-n charge; no call site exceeded the bound. The
+    success condition now requires n <= bound (loud refusal with
+    rounds credited 0 above it), mirrored in BFS via the new
+    fw_shoot_n_max cfg key (8/6/6) and pinned in rules_asserts.
+    Mutation-proven by harness probe P56 (n=9 refused; with the
+    guard removed it charged 8 and the probe failed).
+    BFS model (tools/qa/qa_state_bfs.py): variable-kind fw_shoot
+    (sect27) now widens to kinds 1-4 when the tracked kind loc is
+    absent at the section boundary (entry state carries no loc;
+    the round-2 handler resolved to no charge) - visited pins
+    unchanged (entry saturation absorbs the widening); combat
+    outcomes keep a 0 loss floor under combat_ignore_first /
+    fw_combat_ignore_rounds (and enemy-symmetric) instead of the
+    raw per-round table range; loc defaults added for
+    combat_win_at_limit, combat_ignore_first,
+    fw_combat_evasion_last_round, fw_ignore_end_loss.
+    Fuzz revival (tools/qa/qa_fuzz.py): _fixed_val counted only
+    unindented assignments and the rolled creation form now
+    takes precedence over a fixed literal, so the veteran-entry
+    clamp lines (fw_end = 1) no longer pin the walk at END 1
+    (Book 3 visited 124 -> 313 sects; Books 1-2 PASS at 75/256,
+    info only). parse_knot now reads the Freeway tunnels it
+    previously modelled as zero (fw_offer_meal/drink folded into
+    the require_* consumption model, fw_shoot literal/variable,
+    fw_shoot_n literal/menu, fw_spend_medikit, refill (+cost1),
+    fw_restore_end, give_meals/drinks/medikit/ammo, direct
+    counted-var decrements, fw_p2_rounds menus, p1 rolls);
+    fw_skill_test calls set fw_skill_test_total/pick from the
+    preset skills (kind adds mirror rules.ink; effective Stealth
+    approximated by base), honouring the sect26/109 post-call
+    adjustments, and ordered conditional tiers route on the
+    evaluated total (compound-sum and var-RHS conditions now
+    evaluate instead of widening). Combat sims model weapon
+    delay (bonus suppressed), ignore-rounds and the
+    evasion-last window; the round_limit parse no longer
+    requires end-of-line (flag lines carry // P1: comments).
+    RNT_UNIT summary now reports enforced vs skipped counts
+    (Book 3: enforced 12, skipped 46). Monte Carlo sims model
+    the same three combat flags (delay/ignore-rounds/
+    evasion-last) with the same parse fix.
+    qa_full hardening: directed asserts match digit-ending
+    needles with a (?!\d) boundary (162/354 Book 3 pins ended in
+    a bare digit; a magnitude mutation such as <= 21 -> <= 210
+    now fails - mutation-proven), and rnt_partition asserts the
+    measured mix set (sects whose scoped conds are not all pure
+    roll comparisons, free of hand-roll markers) equals
+    rnt_mix_skip exactly (enforced 13/11/12 in Books 1/2/3;
+    Book 1 sect230, a skill-adjusted roll, joins its skip list;
+    mutation-proven by exempting a pure sect). Signal/gap
+    CODE_RE gains the meal comparison token and the medikit
+    bare-read + refill-cost1 tokens (shared qa_signals/qa_gaps);
+    allows shrink to the measured sets (Book 3 meal 3 -> 2,
+    medikit 5 -> 3; Book 1 medikit loses sects 97/270, Book 2
+    loses 83/333 - all now code-covered).
+    Harness (tools/qa/qa_ink_harness.py): base ledger field HM
+    tracks fw_has_machete with setup/reset/mirror checks
+    (Book 1 P29 previously set Machete in the LIST only);
+    _RESET zeroes the combat flags; new probes P54 (fw_shoot_n
+    kind 4), P57-P60 (give_missile success, take_missile,
+    take_all_pack, take_all_meals), Book-3-gated P55/P56
+    (shoot_n n=8 charge / n=9 refusal) and P61 (clear_combat_
+    flags zeroes every flag) with Book 3 ledger extra fields
+    LK/CIF/CIR/ELR/WDL/CRL/CWL plus combat_flag_leak and
+    machete-mirror ledger checks; P53 now asserts the recorded
+    last-fired kind. Probe tags: Book 1 47 -> 52, Book 2
+    52 -> 57, Book 3 55 -> 63. Optional cfg floors
+    harness_min_obs / harness_veteran_min_obs pin story and
+    veteran ledger observation counts (Book 1: 49; Book 2:
+    30/30; Book 3: 12/12) so a playthrough regression cannot
+    pass on probes alone.
+    Book 3 pins: knot_asserts 354 -> 380 (sect54 item<->code
+    pairing needles spanning cond to take call x17, Telescope
+    legs at sects 80/289/332, SignalFlare leg at sect261, Rope
+    bonus leg at sect26, round-limit lines), ordered 94 -> 104,
+    absent +2 (old duration-gate lines), rules +1 (shoot_n
+    guard). Verification: full builds 10/10 QA gates PASS in
+    all three books; BFS strict with visited/expansions
+    unchanged (49083 / 1292021 / 1342342), Book 3 dead
+    terminals 268350 -> 256050 under the limit legs;
+    deterministic double ship builds byte-identical (bin
+    568256 B md5 45ee1b38d4faed70ddfa7e5d312ae4a1, media
+    741418 B md5 94ec62ebcde54734995beb630d47a0a5 unchanged,
+    eenk 618496 B md5 f559f11732b6c6daf5f80408e40722cb;
+    /stories/freeway03/); enrich rerun idempotent; mutations
+    FAIL-then-PASS (digit-boundary via sect12 <= 21 -> <= 210,
+    measured-mix via exempting pure sect32, shoot_n guard via
+    guard removal failing P56). Shared QA changes are recorded
+    for Books 1-2 in their decisions logs ((af)/(l)). Ship
+    artifacts are gitignored build outputs. Still pending:
+    manual device/SD sanity-play (any book), stealth floor
+    uninvented.

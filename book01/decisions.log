@@ -965,3 +965,18 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     457504 -> 457520 bytes). Verification: book01 builds 10/10
     PASS, BFS 49083 identical, deterministic double builds
     byte-identical (bin sha256 5e29cc3b).
+(af) Shared QA hardening from the Book 3 third review round
+    Recorded in full at book03/decisions.log (k); Book 1 deltas:
+    fw_shoot_n success now requires n <= 6 (loud refusal above,
+    was a latent undercharge vs the printed line); fuzz walk
+    fixed (creation END clamp lines no longer pin END at 1;
+    Freeway tunnel/skill-tier modelling, visited 75 info-only);
+    Monte Carlo models weapon-delay/ignore-rounds/evasion-last
+    combat flags; qa_full digit-boundary directed asserts and
+    the measured rnt_mix_skip assertion (sect230, a
+    skill-adjusted roll, joins the skip list; enforced 13);
+    signal/gap medikit allow loses sects 97/270 (now covered by
+    the bare medikit_units token); harness HM machete field,
+    combat-flag RESET hygiene, probes P54/P57-P60 (tags
+    47 -> 52) and harness_min_obs = 49. Book 1 build 10/10 PASS,
+    BFS visited 49083 identical.

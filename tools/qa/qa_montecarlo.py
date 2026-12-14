@@ -186,10 +186,13 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
                 return int(vals[-1]) if vals else None
 
             _ignore = _last_int(r"fw_ignore_end_loss\s*=\s*(\d+)") == 1
-            _lm = re.findall(r"combat_round_limit\s*=\s*(\d+)(?=\s*(?:\r?\n|$))", _pfx)
+            _lm = re.findall(r"combat_round_limit\s*=\s*(\d+)", _pfx)
             _limit = int(_lm[-1]) if _lm else 0
             _winat = _last_int(r"combat_win_at_limit\s*=\s*(\d+)") == 1
             _first = _last_int(r"combat_ignore_first\s*=\s*(\d+)") == 1
+            _delay = _last_int(r"fw_weapon_delay_rounds\s*=\s*(\d+)") or 0
+            _ignr = _last_int(r"fw_combat_ignore_rounds\s*=\s*(\d+)") or 0
+            _evlast = _last_int(r"fw_combat_evasion_last_round\s*=\s*(\d+)") or 0
             _bonus_pre = _last_int(r"fw_weapon_bonus\s*=\s*(-?\d+)")
             _temp = _last_int(r"temp_cs_mod\s*=\s*(-?\d+)") or 0
             _temp_rounds = _last_int(r"temp_cs_mod_rounds\s*=\s*(\d+)") or 0
@@ -200,13 +203,14 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
             else:
                 bonus = 2  # carried Hunting Knife (creation grant)
             cells.append((sid, idx, ecs, eend, allow, after, bonus,
-                          _ignore, _limit, _winat, _first, _temp, _temp_rounds))
+                          _ignore, _limit, _winat, _first, _temp, _temp_rounds,
+                          _delay, _ignr, _evlast))
             idx += 1
     exp_blocks = cfg.get("expected_combat_blocks")
     exp_knots = cfg.get("expected_combat_knots")
     got_knots = len({c[0] for c in cells})
     print(f"BOOK {book} FW-MONTECARLO N={n} cells={len(cells)} knots={got_knots} parse_fail={parse_fail} cs_off={cs_off} end_off={end_off}")
-    print("STRATEGY ratio-unscaled,weapon-carried-default,evade-earliest,limit+ignore+first+temp-modelled")
+    print("STRATEGY ratio-unscaled,weapon-carried-default,evade-earliest,limit+ignore+first+temp+delay+ignr+evlast-modelled")
     fails = []
     if parse_fail:
         fails.append(f"parse_fail={parse_fail}")
@@ -220,7 +224,7 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
     tot_w = tot_t = 0
     zero_sects = []
     zero_evaded_sects = []
-    for sid, idx, ecs, eend, allow, after, bonus, _ignore, _limit, _winat, _first, _temp, _temp_rounds in cells:
+    for sid, idx, ecs, eend, allow, after, bonus, _ignore, _limit, _winat, _first, _temp, _temp_rounds, _delay, _ignr, _evlast in cells:
         rng = random.Random(_common.stable_seed(f"sect{sid}#{idx}", salt="qa-montecarlo-fw-v1"))
         counts = {"win": 0, "dead": 0, "evaded": 0, "timeout": 0, "survived": 0}
         rounds_sum = 0
@@ -230,8 +234,9 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
             foe = eend
             outcome = "timeout"
             for rnd in range(1, 501):
-                evading = bool(allow) and (after <= 0 or rnd > after)
-                eff = cs + bonus
+                evading = (bool(allow) and (after <= 0 or rnd > after)
+                           and (_evlast <= 0 or rnd <= _evlast))
+                eff = cs + (0 if rnd <= _delay else bonus)
                 if _temp_rounds <= 0 or rnd <= _temp_rounds:
                     eff += _temp
                 col = ratio_to_col(eff - ecs)
@@ -241,6 +246,8 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
                 if _ignore:
                     ll = 0
                 if _first and rnd == 1:
+                    ll = 0
+                if _ignr and rnd <= _ignr:
                     ll = 0
                 if ll >= 999:
                     end = 0

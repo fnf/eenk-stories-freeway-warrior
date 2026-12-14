@@ -572,7 +572,61 @@ def main():
     mix_skip = set(cfg.get("rnt_mix_skip", []))
     skip21 = bool(cfg.get("rnt_skip_21", False))
     expect21 = cfg.get("rnt_expect_21_divs", None)
+    # Measured-mix assertion (review round (k)): the skip set must
+    # equal the RNT sects whose branches are not pure roll*<cmp>N
+    # enumerations (hand skill totals, skill-adjusted rolls,
+    # compound/parity conditions, rounds menus). Adding a sect to
+    # rnt_mix_skip now fails unless its chunk really is mixed, and
+    # a sect becoming pure fails until the skip is removed.
+    _MIX_MARK = re.compile(
+        r"fw_skill_test\(|fw_shoot_n\(|fw_p2_rounds|p1_pick|p1_loss"
+        r"|fw_rounds_total|roll\d*\s*=\s*roll_rnt\(\)\s*\+"
+        r"|\{[^{}]*\bor\b[^{}]*:")
+    _ROLLVAR_RE = re.compile(
+        r"\b(roll\d*|fw_skill_test_total)\s*(<=|>=|>|<|==)\s*(\d+)")
+
+    def _roll_block_var_conds(_lines):
+        _text = "\n".join(_strip(_ln) for _ln in _lines)
+        _blocks = []
+        _depth = 0
+        _start = None
+        _instr = False
+        for _idx, _ch in enumerate(_text):
+            if _instr:
+                if _ch == '"':
+                    _instr = False
+            elif _ch == '"':
+                _instr = True
+            elif _ch == "{":
+                if _depth == 0:
+                    _start = _idx
+                _depth += 1
+            elif _ch == "}":
+                if _depth > 0:
+                    _depth -= 1
+                    if _depth == 0 and _start is not None:
+                        _blocks.append(_text[_start:_idx + 1])
+                        _start = None
+        _conds = []
+        for _blk in _blocks:
+            _conds.extend(_ROLLVAR_RE.findall(_blk))
+        return _conds
+
+    _measured_mixed = set()
+    for _s in rnt_knots:
+        _conds = _roll_block_var_conds(knots[_s])
+        _txt = "\n".join(_strip(_ln) for _ln in knots[_s])
+        _pure = bool(_conds) and all(_v.startswith("roll") for _v, _, _ in _conds) \
+            and not _MIX_MARK.search(_txt)
+        if not _pure:
+            _measured_mixed.add(_s)
+    _expected_skip = _measured_mixed - bespoke - ({21} if skip21 else set())
+    if mix_skip != _expected_skip:
+        print(f"RNT_MIX symdiff cfg-vs-measured={sorted(mix_skip ^ _expected_skip)}")
+    print(f"RNT_MIX measured_mixed={len(_measured_mixed)} enforced={len(rnt_knots) - len(mix_skip) - len(bespoke)} skipped={len(mix_skip)}")
     rnt_part_viol = []
+    if mix_skip != _expected_skip:
+        rnt_part_viol.append(("mix_skip", f"cfg-vs-measured symdiff={sorted(mix_skip ^ _expected_skip)}"))
     for s in rnt_knots:
         if s in bespoke:
             continue
@@ -732,9 +786,22 @@ def main():
     print(f"GATE crt_hash {fail_tag('crt_hash', bool(bad_crt))} {bad_crt if bad_crt else ''}".rstrip())
 
     bad_asserts = []
+    # Digit-boundary matching (review round (k)): a needle ending
+    # in a digit must not match as a prefix of a longer number
+    # (e.g. pin "- 2" passing on a mutated "- 20"). Only needles
+    # whose last character is a digit are tightened.
+    def _findb(_hay, _ndl, _start=0):
+        if _ndl and _ndl[-1].isdigit():
+            _m = re.compile(re.escape(_ndl) + r"(?!\d)").search(_hay, _start)
+            return _m.start() if _m else -1
+        return _hay.find(_ndl, _start)
+
+    def _hasb(_hay, _ndl):
+        return _findb(_hay, _ndl) >= 0
+
     for _entry in cfg.get("knot_asserts", []):
         _sid, _needle = int(_entry[0]), str(_entry[1])
-        if _sid not in knots or _needle not in "\n".join(knots[_sid]):
+        if _sid not in knots or not _hasb("\n".join(knots[_sid]), _needle):
             bad_asserts.append(f"sect{_sid} lacks {_needle!r}")
     # Absent knot asserts (optional config key): [sect, needle] fails
     # when the needle IS present in the knot text. Pins the negative
@@ -753,7 +820,7 @@ def main():
             for _i, _ln in enumerate(_lines):
                 if re.search(r"-> sect%d\b" % _tgt, _ln):
                     _win = "\n".join(_lines[max(0, _i - 16):_i + 1])
-                    if _needle in _win:
+                    if _hasb(_win, _needle):
                         _ok = True
                         break
         if not _ok:
@@ -771,12 +838,12 @@ def main():
         if _rules_p.exists():
             _rules_text = _rules_p.read_text(encoding="utf-8", errors="replace")
         for _needle in cfg.get("rules_asserts", []):
-            if str(_needle) not in _rules_text:
+            if not _hasb(_rules_text, str(_needle)):
                 bad_asserts.append(f"rules.ink lacks {str(_needle)!r}")
         for _entry in cfg.get("rules_asserts_ordered", []):
             _a, _b = str(_entry[0]), str(_entry[1])
-            _ia = _rules_text.find(_a)
-            _ib = _rules_text.find(_b, _ia + len(_a)) if _ia >= 0 else -1
+            _ia = _findb(_rules_text, _a)
+            _ib = _findb(_rules_text, _b, _ia + len(_a)) if _ia >= 0 else -1
             if _ia < 0 or _ib < 0:
                 bad_asserts.append(f"rules.ink lacks order {_a!r} before {_b!r}")
         for _needle, _want in cfg.get("rules_asserts_counts", {}).items():
@@ -796,7 +863,7 @@ def main():
         def _find_nth(_hay, _ndl, _n, _start):
             _pos, _found = _start, -1
             for _ in range(_n):
-                _found = _hay.find(_ndl, _pos)
+                _found = _findb(_hay, _ndl, _pos)
                 if _found < 0:
                     return -1
                 _pos = _found + max(len(_ndl), 1)

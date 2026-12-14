@@ -78,7 +78,8 @@
    "c": "meal",
    "d": "coded",
    "l": "offer-meal",
-   "op": "top",
+   "op": "after_lose",
+   "lose": 2,
    "calls": [
     [
      "fw_offer_meal",
@@ -405,7 +406,8 @@
    "c": "medikit",
    "d": "coded",
    "l": "spend-only-no-restore",
-   "op": "top",
+   "op": "after_lose",
+   "lose": 3,
    "calls": [
     [
      "fw_spend_medikit",
@@ -418,7 +420,8 @@
    "c": "ammo",
    "d": "coded",
    "l": "sergeant-one-round-of-fire",
-   "op": "top",
+   "op": "after_lose",
+   "lose": 3,
    "calls": [
     [
      "fw_shoot",
@@ -1190,7 +1193,8 @@
    "c": "medikit",
    "d": "coded",
    "l": "erase-medikit-2",
-   "op": "top",
+   "op": "after_lose",
+   "lose": 2,
    "calls": [
     [
      "fw_spend_medikit",

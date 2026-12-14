@@ -71,7 +71,7 @@ QA = {
         "ammo": [8, 18, 21, 36, 71, 78, 144, 148, 157, 158, 177, 194, 198, 200, 219, 225, 235, 244, 255, 268, 272, 282, 286, 301, 328],
         "meal": [12, 58, 111, 216, 296],
         "water": [18, 25, 36, 42, 44, 71, 154, 175, 194, 204, 205, 211, 252, 260, 290, 312, 317, 321],
-        "medikit": [83, 155, 202, 207, 227, 270, 333],
+        "medikit": [155, 202, 207, 227, 270],
     },
     # RNT sects whose printed condition is on a pick+skill /
     # pick+rounds / pick+medikit-count total, or a pick-vs-skill
@@ -816,3 +816,11 @@ QA = {
         ["LV", "backpack_items ? LeviathanMissile", "leviathan"],
     ],
 }
+
+# Review round (book03 (k) shared QA hardening): fw_shoot_n
+# charges through at most six fire_weapon blocks in this book.
+QA['fw_shoot_n_max'] = 6
+QA.setdefault('rules_asserts', []).append('n <= 6 and can_fire(kind) and p2_have >= p2_cost')
+
+QA['harness_min_obs'] = 30
+QA['harness_veteran_min_obs'] = 30

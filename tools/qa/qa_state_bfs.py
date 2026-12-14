@@ -694,6 +694,10 @@ class Branch:
         b.loc["fw_combat_ignore_enemy_rounds"] = (0, 0)
         b.loc["fw_stealth_extra_penalty"] = (0, 0)
         b.loc["combat_round_limit"] = (0, 0)
+        b.loc["combat_win_at_limit"] = (0, 0)
+        b.loc["combat_ignore_first"] = (0, 0)
+        b.loc["fw_combat_evasion_last_round"] = (0, 0)
+        b.loc["fw_ignore_end_loss"] = (0, 0)
         b.loc["combat_rounds"] = (0, 0)
         b.loc["fw_combat_first_gloss"] = (0, 0)
         b.loc["fw_combat_first_eloss"] = (0, 0)
@@ -1298,6 +1302,13 @@ class Model:
                 iv = b.loc.get("fw_last_fired_kind")
                 kinds = (list(range(max(1, iv[0]), min(4, iv[1]) + 1))
                          if isinstance(iv, tuple) else [])
+                if not kinds:
+                    # The kind is set in an earlier section knot and
+                    # entry state does not carry loc across section
+                    # boundaries, so a variable-kind charge here
+                    # (Book 3 sect27) widens to every kind instead of
+                    # silently charging nothing (review round (k)).
+                    kinds = [1, 2, 3, 4]
             outs = []
             for k in kinds:
                 for _k2, _t2, bb in self._ammo_charge_outcomes(
@@ -1316,6 +1327,15 @@ class Model:
             else:
                 ns = [1]
             for n in ns:
+                _maxn = self.cfg.get("fw_shoot_n_max") or 0
+                if _maxn and n > _maxn:
+                    # Ink fw_shoot_n refuses loud above its fire_weapon
+                    # block bound (n > 8 Book 3, n > 6 Books 1-2):
+                    # nothing charged, rounds credited 0.
+                    bb = b.copy()
+                    bb.loc["fw_p2_rounds"] = (0, 0)
+                    outs.append(("fall", None, bb))
+                    continue
                 outs.extend(self._ammo_charge_outcomes(
                     b.copy(), kind, (6 if kind == 2 else 1) * n,
                     refusal_zero=True))
@@ -1485,6 +1505,17 @@ class Model:
             return (min(fin), 999 if sent else max(fin))
         gloss_rng = _loss_range(self.crt_fw)
         eloss_rng = _loss_range(self.crt_enemy)
+        # Opening-round ignores (combat_ignore_first /
+        # fw_combat_ignore_rounds zero the player's round-1..N
+        # losses in Ink; the enemy symmetric flag zeroes enemy
+        # losses): a zero-loss round is reachable, so the widened
+        # ranges and the post-combat END interval keep a 0 floor.
+        if (b.loc.get("combat_ignore_first", (0, 0))[0]
+                or b.loc.get("fw_combat_ignore_rounds", (0, 0))[0] > 0):
+            gloss_rng = (0, gloss_rng[1])
+            ming = 0
+        if b.loc.get("fw_combat_ignore_enemy_rounds", (0, 0))[0] > 0:
+            eloss_rng = (0, eloss_rng[1])
         for res in results:
             bb = b.copy()
             if res == "dead":
