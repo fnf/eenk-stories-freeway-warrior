@@ -849,3 +849,42 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
       carry the silent marker with pick/label/prompt counts 0;
       sampled out-of-scope knots (10, 23, 67, 92, 117, 125, 138,
       193, 229, 260) byte-identical to the pre-fix build.
+
+(aa) Quiet skill-test tunnel RNT presentation [FINAL]
+    Owner ruling: sections reporting the RNT pick and the skill
+    total must hide that report like the boring random choices
+    (silent-boring rule (v), extended by (z)).
+    - Census: the report line lived in the shared fw_skill_test
+      tunnel (book01/rules.ink), so it printed for every caller
+      even though all 43 callers are silent-marked boring knots:
+      2, 26, 40, 41, 42, 43, 55, 60, 63, 72, 87, 88, 89, 93, 101,
+      102, 118, 124, 126, 131, 150, 157, 159, 161, 172, 207, 214,
+      233, 242, 252, 254, 261, 263, 274, 308, 319, 333, 335, 336,
+      337, 338, 343, 349. The section-chunk silent_rnt scan could
+      not see it (rules.ink lives outside the chunks).
+    - Code: report line removed from fw_skill_test; the
+      fw_skill_test_pick / fw_skill_test_total assignments, call
+      sites, branch bounds and losses are unchanged.
+      tools/draft.py prompt stripper gains the generic add-your
+      skill-sum shape (silent-classified knots only), stripping
+      sect89's residual add-your-total prompt sentence (the only
+      chunk change vs the pre-fix build, 350-knot hash census).
+    - Unchanged by design: sect92/sect117 loud-interesting pick
+      and losses per (v); entry losses in sect118/sect263 stay
+      loud before their silent rolls; deterministic thresh-divert
+      gates (no roll) untouched.
+    - QA: qa_full GATE silent_rnt also scans book01/rules.ink
+      for a pick-report line and silent sections for the
+      RNT-pick form (mutation-proven: re-adding the report line
+      to rules.ink fails silent_rnt rc 1; re-adding sect89's
+      prompt sentence fails directed_asserts rc 1); sect89 pins
+      (silent marker plus absent pick/prompt needles).
+    - Verification (2026-12-14): full build, all 10 wired gates
+      pass; BFS visited=49083 violations=0 strict (unchanged),
+      TODOs 0, enrich_p1/enrich_p2 reruns idempotent;
+      deterministic double ship build byte-identical (.bin
+      456064 B sha256 03bb8859, .media 693848 B, .eenk 384405 B,
+      at SOURCE_DATE_EPOCH of the pre-commit HEAD). Post-fix
+      census: no pick/total report in the chunks or rules.ink;
+      remaining You pick lines only in the loud-interesting
+      sect92/sect117.

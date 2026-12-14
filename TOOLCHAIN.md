@@ -108,6 +108,8 @@ value before any death check; refusals charge nothing. Boring RNT
 rolls (pure range + turn-to, no stakes text) are silent, including
 hand-coded skill-sum rolls (branch labels and pick line suppressed,
 silent roll + conditional diverts only; Book 1 decisions.log (z));
+skill-test tunnel rolls likewise report no pick/total (the tunnel
+prints nothing; Book 1 decisions.log (aa));
 interesting ones keep the prompt, the pick and loud losses.
 `@autocheckpoint` in the header, zero manual checkpoints.
 Knots over ~40 wrapped lines are paginated by the draft itself

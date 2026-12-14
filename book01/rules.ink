@@ -870,6 +870,8 @@ VAR fw_rounds_total = 0
 // Printed RNT+skill totals/thresholds, coded once here. The caller
 // rolls the pick (roll_rnt token stays at the call site, as in the
 // Phase 1 forms) and branches on fw_skill_test_total afterwards.
+// The pick and the total never print: every caller is silent-boring,
+// so this tunnel reports nothing (decisions.log (aa)).
 // Kinds: 1 Shooting, 2 Driving, 3 effective Stealth, 4 Perception,
 // 5 Field Craft, 6 Shooting+effective Stealth, 7 Driving+effective
 // Stealth, 8 Field Craft+Perception, 9 Driving+Perception,
@@ -930,5 +932,4 @@ VAR fw_rounds_total = 0
 }
 ~ fw_skill_test_pick = pick
 ~ fw_skill_test_total = pick + p2_add
-{" "}**RNT pick {pick}. Total {fw_skill_test_total}.**
 ->->

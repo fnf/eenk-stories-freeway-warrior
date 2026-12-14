@@ -131,6 +131,9 @@ QA = {
         [284, "silent (boring turn-to"],
         [298, "silent (boring turn-to"],
         [329, "silent (boring turn-to"],
+        # Skill-test tunnel sect (decisions.log (aa)): silent-boring
+        # like the hand sects above; prompt sentence must not print.
+        [89, "silent RNT (boring turn-to"],
     ],
     "knot_asserts_ordered": [
         [10, "P1: entry-loss sect10", "roll + fw_end"],
@@ -142,7 +145,9 @@ QA = {
     ],
     # Quiet hand-RNT negative pins (decisions.log (z)): in the
     # classified silent-boring hand sects neither the loud pick
-    # nor any bold branch label may print.
+    # nor any bold branch label may print. Sect89 pins ((aa))
+    # likewise forbid the pick reports and the residual
+    # add-your-total prompt sentence in that silent skill-test.
     "knot_asserts_absent": [
         [34, "**You pick"], [34, "**If"],
         [108, "**You pick"], [108, "**If"],
@@ -159,6 +164,9 @@ QA = {
         [284, "**You pick"], [284, "**If"],
         [298, "**You pick"], [298, "**If"],
         [329, "**You pick"], [329, "**If"],
+        [89, "**You pick"], [89, "**RNT pick"],
+        [89, "make a note of the total"],
+        [89, "Add your current ENDURANCE"],
     ],
     "choice_asserts": [
         [28, 190, "can_fire(4)"],

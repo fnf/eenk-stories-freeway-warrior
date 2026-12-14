@@ -547,15 +547,25 @@ def main():
     # Quiet-RNT invariant (silent-boring design rule): a knot
     # carrying a silent-RNT marker must never also print a loud
     # pick line -- the possible random branches stay hidden and
-    # the roll + conditional diverts run silently. Sect numbers
-    # only, never prose.
+    # the roll + conditional diverts run silently. The same scan
+    # covers the shared tunnels in bookNN/rules.ink: a pick/total
+    # report line there prints for every caller, silent ones
+    # included, and is invisible to the section-chunk scan.
+    # Sect numbers only, never prose.
     silent_rnt_viol = []
     for s in rnt_knots:
         _klines = knots[s]
         _silent = any("silent" in _ln and ("RNT" in _ln or "hand-rnt" in _ln)
                       for _ln in _klines)
-        if _silent and any("**You pick" in _ln for _ln in _klines):
+        if _silent and any("**You pick" in _ln or "**RNT pick" in _ln
+                           for _ln in _klines):
             silent_rnt_viol.append(s)
+    _rules_for_silent = book_dir / "rules.ink"
+    if _rules_for_silent.exists():
+        _rules_text_silent = _rules_for_silent.read_text(
+            encoding="utf-8", errors="replace")
+        if "**RNT pick" in _rules_text_silent:
+            silent_rnt_viol.append("rules:fw_skill_test")
     print(f"SILENT_RNT viol count={len(silent_rnt_viol)} list={silent_rnt_viol} (want [])")
     print(f"GATE silent_rnt {fail_tag('silent_rnt', bool(silent_rnt_viol))}")
 
