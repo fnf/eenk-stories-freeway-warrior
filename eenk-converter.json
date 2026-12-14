@@ -29,7 +29,7 @@
     {
       "id": "01",
       "title": "Book 1: Highway Holocaust",
-      "lastUpdateTime": "2026-12-14T17:45:17Z",
+      "lastUpdateTime": "2026-12-14T18:28:45Z",
       "outputInk": "book01/build/full/book01_full.ink",
       "outputName": "freeway01",
       "downloads": [
@@ -47,7 +47,7 @@
     {
       "id": "02",
       "title": "Book 2: Slaughter Mountain Run",
-      "lastUpdateTime": "2026-12-14T17:45:17Z",
+      "lastUpdateTime": "2026-12-14T18:28:45Z",
       "outputInk": "book02/build/full/book02_full.ink",
       "outputName": "freeway02",
       "downloads": [
