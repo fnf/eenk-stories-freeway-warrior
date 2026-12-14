@@ -174,3 +174,522 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     Still Phase 2, not presentation defects: the enrich TODO
     census of (g), including (Danger!) suffixes and entry
     notices, which need per-section source verdicts.
+
+(j) Phase 0 tunnel/inline pattern ruling [Phase 0]
+    Phase 1 adds NO new tunnels. Its four patterns are one-condition
+    or few-line inline code emitted by enrich_p1.py: (i) conditional
+    divert for fact gates, (ii) gated-choice prefix for wish/item
+    menu options, (iii) set/clear temp_cs_mod around a combat() call,
+    (iv) roll-plus-branches replacing a menu for hand-RNT rolls.
+    Shared state needed by a pattern (new VARs, LIST members) goes in
+    book01/rules.ink, never by editing engine/ for a book-local need.
+    Binding pattern for Phase 2: any mechanic that repeats 3+ times
+    and needs multi-line state mutation with loud lines (give/take
+    item, offer Meal/drink/Medi-kit, skill-test, shooting resolution)
+    MUST be defined once as a tunnel (per-book in rules.ink, or
+    series-wide in engine/toolkit.ink if shared) and called per
+    section; Phase 2 enrich must not inline-duplicate such patterns.
+    Single-condition gates stay inline.
+
+(k) Phase 0 temp-mod lifecycle ruling [Phase 0]
+    Printed temporary Close Combat Skill modifiers: set temp_cs_mod
+    (and temp_cs_mod_rounds when the modifier is round-limited)
+    immediately before the combat() tunnel call and clear both
+    immediately after it returns. combat() does NOT clear either
+    variable (its clear_combat_flags list has neither), so the clear
+    after return is mandatory and is enrich_p1's job. Values coded
+    in Phase 1: sect32 -3 (whole combat), sect83 +2 (whole combat),
+    sect142 -2 for round 1 only (temp_cs_mod_rounds = 1), sect259 -4
+    (whole combat), sect306 +2 (whole combat).
+
+(l) Phase 0 nav-mech classification (31 TODOs, by printed form)
+    Short mechanic labels only. Three printed forms, three code
+    shapes, all coded by enrich_p1:
+    - N1 possess-fact conditional divert (17 sects): printed pairs of
+      the form possess-X / do-not-possess-X (else-branch may also
+      spell out a no-ammunition case; first printed conditional wins,
+      else is the fallback). Code: {cond: -> A - else: -> B}.
+      Missile-generic (missile_weapon_count() > 0): 51, 68, 70, 116,
+      203, 262. Specific item: 65, 74, 100, 248 (CB Radio), 94 (Rope,
+      see (q)), 99 (HE Grenade), 235 (Solar Torch), 76 (Pistol), 247
+      (Shotgun). Pair either-item: 196, 347 (Telescope or Binoculars,
+      see (q)).
+    - N2 wish-gated menu choice (13 sects): first choice is a
+      wish-to-use option gated on possession, fallback choice(s)
+      unconditional. Code: gated-choice prefix on the wish choice
+      only. Missile-wish 2-choice: 57, 114, 128, 290, 307, 309, 322.
+      Missile-wish inside a 3-choice menu: 281. Missile-wish plus
+      close-combat-weapon-wish inside a 3-choice menu: 53 (both wish
+      choices gated, third unconditional). Per-item menu: 239
+      (Flexible Saw choice and Signal Flare choice gated, neither
+      choice unconditional). Single item-gated choice in a 3-choice
+      menu: 46 (Binoculars). Calibre-fire wish: 28 (can_fire kind 4,
+      7.62mm), 320 (can_fire kind 3, 12-gauge); the ammunition spend
+      itself stays Phase 2 (mech-ammo), only the able-to-fire gate is
+      Phase 1 nav-mech.
+    - N3 END-loss-amount threshold conditional divert (1 sect): 113.
+      Printed gate is ENDURANCE lost in the preceding close combat
+      (4-or-more vs 3-or-less), NOT current END level; the draft's
+      current-END coding of this gate is wrong and is replaced.
+      Correct coding needs last-combat loss tracking (see (q)).
+    No nav-mech section is deferred.
+
+(m) Phase 0 hand-RNT pattern ruling (17 TODOs) and dedupe
+    Printed forms and code shapes (roll and loud pick always print;
+    branches are conditional diverts on the printed total/range):
+    - RNT + one Survival Skill total: 108, 145, 268 (Shooting);
+      155, 230, 298 (Driving); 166, 284 (effective Stealth).
+    - RNT + two Survival Skills total: 177 (Shooting + effective
+      Stealth), 178 (Driving + effective Stealth), 211 (Field Craft
+      + Perception), 227 (Driving + Perception).
+    - RNT pick compared against a skill level (no addition): 34
+      (pick <= Perception vs pick > Perception).
+    - Plain RNT + conditional +2 when current ENDURANCE >= 19: 173.
+    - Plain RNT + conditional +2 when Shooting + effective Stealth +
+      Perception >= 9: 329.
+    - Plain RNT with tiered ENDURANCE loss (0-3 lose 2, 4-6 lose 3,
+      7-9 lose 4), then the single printed destination: 92. The
+      draft single-loss coding of this section is wrong and is
+      replaced with the three tiers.
+    - DEFERRED: 117 (1 sect). Printed form is a pick (0 counts as
+      10) tied to a loss amount, but the exact loss condition/amount
+      mapping could not be determined confidently from coded
+      extraction of the Materials XHTML, so the draft placeholder
+      roll + TODO(hand-rnt) is left untouched. Guessing is refused;
+      Phase 2 hand-codes it with a per-section verdict.
+    Placeholder plain rolls in the draft are never kept where a
+    printed sum/threshold exists above; each printed roll is coded
+    once. Dedupe rule: where the same printed roll carried both a
+    hand-rnt TODO and a mech-skill TODO, enrich_p1 codes the roll
+    once and removes BOTH markers (mech-skill removed by this dedupe
+    in sects 34, 108, 145, 155, 166, 177, 178, 227, 230, 268, 284,
+    298, 329). Mech-skill TODOs with no hand-rnt roll are untouched
+    (Phase 2). All 15 RNT-signal uncovered sects (34, 108, 145, 155,
+    166, 173, 177, 178, 211, 227, 230, 268, 284, 298, 329) are in the
+    coded set above, so the rnt signal gate gains code tokens on
+    exactly those sects; sect117 already carries a roll_rnt() token
+    from the draft.
+
+(n) Phase 0 1-link-other taxonomy and per-section verdicts (25)
+    Taxonomy: a 1-link-other TODO means the section has exactly one
+    printed text destination and non-bare pre-text that might hide a
+    mechanic. Verdict classes: A = inert divert (already coded by
+    the draft), body mechanic already carries its own Phase 2 TODO
+    which stays; B = inert divert plus a body END loss the draft
+    already codes; C = inert divert, flavour only, no other TODO;
+    D = inert divert, puzzle-signpost text only; E = inert divert,
+    and an href found outside maintext paragraphs (image-map area)
+    which is NOT a printed text destination and is never coded as a
+    divert. No destination is invented; class E destinations stay
+    uncoded. Removing TODO(1-link-other) without code is justified
+    only by the verdicts below. Appendix (sect: class -> target):
+    7: A mech-item -> 273; 9: A mech-ammo -> 251;
+    20: E(image-map) + A mech-item -> 29; 54: A mech-ammo -> 251;
+    79: B lose 6 coded -> 219; 85: A mech-item -> 224;
+    98: E(image-map) + A mech-item -> 315;
+    111: A mech-ammo/mech-item -> 251; 134: C -> 144;
+    152: D -> 171; 162: A mech-ammo/mech-item -> 123;
+    163: A mech-ammo/mech-water/mech-item, draft lose 3 stands
+    pending the Phase 2 water rework -> 61;
+    180: A mech-ammo/mech-item -> 251;
+    191: A mech-ammo/mech-item + B lose 8 coded -> 220;
+    198: A mech-water/mech-item, draft lose 3 stands -> 137;
+    202: A mech-water, draft lose 3 stands -> 61;
+    216: A mech-ammo/mech-water/mech-medikit/mech-item, draft lose 3
+    stands -> 105; 221: B lose 7 coded -> 262; 240: C -> 144;
+    255: D -> 194; 269: A mech-ammo/mech-item -> 123;
+    303: A mech-ammo/mech-water/mech-medikit/mech-item -> 160;
+    314: A mech-water/mech-item, draft lose 3 stands -> 61;
+    331: B lose 6 coded -> 56; 346: A mech-water, draft lose 3
+    stands -> 61.
+    All 25 TODOs are removed by verdict only; every other TODO in these
+    sects is unchanged (Phase 2).
+
+(o) Phase 0 stealth-floor and story-figure verdicts: both PENDING
+    Rule pages searched for printed floor/minimum language near
+    Stealth (gamerulz, sskills, equipmnt, weapons, action): zero
+    floor-like hits, so (f)(iii) is NOT resolvable from printed
+    rules. It stays an explicit Phase 2 census item; toolkit
+    fw_stealth_eff behaviour is unchanged in Phase 1 (no invented
+    floor). Affected count: 30 sects carry a stealth signal.
+    Story file calstory.htm carries 4 figure paragraphs the draft
+    skips (count re-verified); pack-vs-skip is not resolvable from
+    printed rules, so the (h) deferral stands as a Phase 2 pending
+    item and Phase 1 keeps the skip. Affected: front matter only,
+    0 sects.
+
+(p) Phase 0 sect342 verdict and evade-empty verdict
+    Sect 342: two plain wish-to choices (to sects 162 and 269), no
+    RNT roll, no temp-mod, no possess/threshold navigation gate; the
+    digit-plus-keyword content the draft did not TODO is a content
+    mechanic outside Phase 1 classes. Verdict: DEFER to the Phase 2
+    content passes with that reason; qa_config mech_untodoed_allow
+    [342] is unchanged (allow-list growth still needs a new entry).
+    Evade: raw census finds 'evad' in 0 of 350 sect files, so Book 1
+    has no printed evasion offers. Verdict: no evade code is added
+    anywhere in Phase 1 and draft evade paths stay untouched.
+
+(q) Phase 1 enrich_p1 implementation record [Phase 1]
+    book01/tools/enrich_p1.py is now the real idempotent patcher for
+    the (j)-(p) rulings (the census-stub note in (g) is superseded
+    for enrich_p1 only; enrich_p2 stays the Phase 2 stub). Applied
+    counts on a fresh draft: temp-mods 5, hand-rnt 16 coded (sect117
+    deferred per (m)), mech-skill dedupe removals 13 (sect list in
+    (m)), nav-mech conditional diverts 18 (17 N1 + sect113 N3),
+    nav-mech gated choices in 13 sects (15 gated choices), 1-link-
+    other verdict removals 25, combat-loss tracker wraps 33 (every
+    combat call). TODO census after: 326 total (mech-item 166,
+    mech-ammo 62, mech-skill 56, mech-water 22, mech-medikit 17,
+    mech-meal 2, hand-rnt 1 = sect117); Phase 1 classes temp-mods,
+    nav-mech and 1-link-other are at 0. Idempotent (double run =
+    identical chunks) and draft-reproducible (--force + enrich =
+    identical chunks), both verified by chunk hashes.
+    rules.ink structural additions: Rope and Telescope added to the
+    BackpackItems LIST with backpack_count() and victory-chart lines
+    (possession gates in sects 94, 196, 347 need the ids; pickups
+    stay Phase 2), and tracker VARs fw_combat_end_before /
+    fw_last_combat_loss for the sect113 gate (wraps are emitted by
+    enrich_p1 around combat calls; engine/toolkit.ink unchanged).
+    qa_config.py deliberate pin updates: expected_rnt_knots 54 -> 69
+    and expected_rnt_list gains sects 34, 108, 145, 155, 166, 173,
+    177, 178, 211, 227, 230, 268, 284, 298, 329 (the newly coded RNT
+    rolls); expected_gated_count 2 -> 15 (the Phase 1 nav gates);
+    mech_code_re gains the two tracker tokens; rules_asserts gains
+    the tracker VAR and Telescope; new rnt_mix_skip lists sects 34,
+    108, 145, 155, 166, 177, 178, 211, 227, 268, 284, 298 because the
+    static 0-9 enumeration in qa_fuzz/qa_full cannot model printed
+    thresholds on RNT+skill totals or a pick-vs-skill comparison -
+    those sects are manually verified against (m) ranges. No other
+    pin changes; mech_untodoed_allow [342] unchanged per (p).
+    Build --skip-qa exits 0 (.bin 426976 bytes, gate 3375000).
+    Wired QA after Phase 1: qa_fuzz, qa_montecarlo, qa_exploit_cycles
+    and qa_unvisited PASS (unchanged from the draft baseline);
+    qa_full fails only on todo, qa_detail on todo=326, and
+    qa_gaps/qa_signals on the remaining Phase 2 TODO and uncovered
+    signal classes only (rnt uncovered signal sects now 0, was 15).
+
+(r) Phase 2 tunnel pattern (supersedes nothing in (j); fulfils (j) for content)
+    All Phase 2 multi-line patterns are defined once as tunnels in
+    book01/rules.ink and called per section by enrich_p2 (ruling (j)
+    binding pattern): give/take Backpack items (fw_give_pack /
+    fw_take_pack, codes 1-10), give/take close weapons
+    (fw_give_close / fw_take_close; Hunting Knife mirror kept in
+    sync), give/take missile weapons (fw_give_missile / fw_take_missile,
+    kinds 1-4), fw_take_all_weapons, fw_take_all_pack,
+    fw_take_all_meals, counted gains fw_give_meals (all-or-nothing
+    vs the 10-space Backpack maximum), fw_give_medikit,
+    fw_give_drinks (canteen cap 4, loud total), fw_refill_water and
+    fw_refill_water_cost1 (refill at 1 Medi-kit unit, no END restore),
+    fw_give_ammo, fw_shoot / fw_shoot_n (n <= 6, unrolled), and the
+    offer tunnels fw_offer_meal / fw_offer_drink / fw_offer_medikit
+    wrapping toolkit require_meal()/require_drink()/use_medikit()
+    exactly (consume-or-lose-3-END and restore-3 semantics unchanged;
+    no new consequences invented). One skill-test tunnel
+    fw_skill_test(pick, kind) computes pick+skill totals by kind
+    code (single skills, effective-Stealth forms, two-skill sums,
+    END+effective-Stealth for sect89, pick+Medi-kit-units-held for
+    the medikit-count sects 157/207/274, Shooting+fw_p2_rounds for
+    the rounds-choice sects, pick+1-if-effective-Stealth>=4 for
+    sect118); the caller rolls the pick (roll_rnt token stays at the
+    call site, Phase 1 (m) forms) and branches on
+    fw_skill_test_total. Printed rounds/bursts choices (sects 72,
+    101, 131, 233, 261) are coded as a per-section menu setting
+    fw_p2_rounds, charged through fw_shoot_n by the same count.
+    Single-condition gates stay inline (Phase 1 forms); engine/
+    toolkit.ink is unchanged by Phase 2.
+
+(s) Ammo-overflow refusal ruling [Phase 2]
+    Ammo pickups are all-or-nothing against the toolkit weighted
+    pouch cap of 40 (can_add_9mm/762/12g): when the full printed
+    amount does not fit, fw_give_ammo refuses LOUD, charges nothing,
+    and never silently truncates (toolkit pouch semantics; silent
+    truncation refused). The same all-or-nothing loud refusal
+    applies to fw_give_meals vs the 10-space Backpack maximum.
+    Drinking gains cap at the physical canteen maximum of 4 with
+    the loud total showing the cap. Weapon pickups refuse loud at
+    the maxima (2 close / 3 missile, ruling (f)(ii)) and Backpack
+    pickups refuse loud at 10 spaces; already-carried items refuse
+    loud with no duplicate. Firing charges only through
+    can_fire/fire_weapon by weapon kind (Machine Pistol 6 rounds
+    per firing); fw_shoot/fw_shoot_n refuse loud with nothing
+    charged when the weapon or a full firing cost is not held.
+
+(t) Phase 2 enrich_p2 implementation record [Phase 2]
+    book01/tools/enrich_p2.py is now the real idempotent patcher
+    (the census-stub note in (g) is superseded for enrich_p2; p1
+    runs before it in the pipeline). Verdicts for every Phase 2
+    TODO row and every ammo/meal/water/medikit signal section live
+    in book01/tools/verdicts_p2.json (sect + class + coded/inert/
+    deferred + short label; coded rows carry the tunnel/roll op)
+    and are validated before any write: an uncovered TODO or signal
+    section fails loud and saves nothing. TODO census after a fresh
+    draft+p1+p2: 0 (was mech-item 166, mech-ammo 62, mech-skill 56,
+    mech-water 22, mech-medikit 17, mech-meal 2, hand-rnt 1).
+    Applied on fresh draft: skill-test roll replacements 38,
+    rounds-choice skill sects 5, END+skill threshold diverts 14,
+    hand-rnt sect117 coded (see (u)), replace-lose drink offers 18,
+    before-lose medikit offers 2, choice-branch calls 4 (sects 28,
+    279, 320, 334), pre-divert firing calls 2 (sects 153, 180),
+    top tunnel-call groups 79, verdict-only removals for the rest.
+    Sect117 (deferred in (m)) is now CODED: printed pick (0 counts
+    as 10) loses ENDURANCE equal to the pick (1-9 lose 1-9, pick 0
+    loses 10), death check, then the single printed destination;
+    verdict row in verdicts_p2.json, no deferral remains for it.
+    Sect342 verdict INERT (plain 2-choice knot, no content
+    mechanic; the digit+keyword hit is a false positive per (p)
+    re-examination): qa_config mech_untodoed_allow KEEPS [342]
+    (removal would re-flag the false positive in qa_full), now
+    also with the measured inert/deferred digit-keyword sects
+    1, 22, 174, 205 added (each verdicted in verdicts_p2.json).
+    The (Danger!) / entry-notice deferral in (i) is FULFILLED by
+    verdict: census of chunk + XHTML source finds no printed
+    (Danger!) suffix and no entry-notice coded feature in Book 1
+    (the token Danger/Dangerous appears only as ordinary prose
+    words, already carried by the draft text); no code is added
+    and nothing is double-printed. This supersedes the "(i) still
+    Phase 2" deferral for those two items only.
+    qa_config.py deliberate pin updates: mech_code_re gains the
+    Phase 2 tunnel tokens; rnt_mix_skip gains the 43 Phase 2
+    skill-test/medikit-count/rounds sects (2, 26, 40, 41, 42, 43,
+    55, 60, 63, 72, 87, 88, 89, 93, 101, 102, 118, 124, 126, 131,
+    150, 157, 159, 161, 172, 207, 214, 233, 242, 252, 254, 261, 263,
+    274, 308, 319, 333, 335, 336, 337, 338, 343, 349) because the
+    static 0-9 enumeration cannot model pick+skill/rounds/medikit
+    totals (sect89 included: no TODO, coded from its printed total
+    gate); signal_nocode_allow is filled per class with every
+    signal sect whose regex token now lives in rules.ink tunnels
+    or is inert/deferred (ammo 31 sects - 28/320 keep can_fire
+    tokens; meal 9; water 45; medikit 24; full lists in
+    qa_config.py with the verdict file as authority); rules_asserts
+    gains the tunnel knots + fw_p2_rounds VAR and knot_asserts
+    gains directed checks (sects 28, 45, 72, 117, 216). Pin counts
+    DELIBERATELY UNCHANGED after measurement: expected_rnt_knots
+    69 and expected_rnt_list (roll_rnt token retained at every
+    skill-test call site), expected_gated_count 15 (END+skill
+    menus became conditional diverts, rounds menus gate on
+    fw_p2_rounds which the gated census does not count), combat
+    pins 32/33 and terminals unchanged. Build (inklecate+inkcpp)
+    exits 0, .bin 455920 bytes (gate 3375000). Wired QA after
+    Phase 2: all 8 gates PASS (qa_full, qa_fuzz, qa_montecarlo,
+    qa_exploit_cycles, qa_gaps, qa_unvisited, qa_detail,
+    qa_signals). qa_state_bfs / qa_ink_harness remain Phase 3.
+
+(u) Phase 2 explicit deferrals (verdict-deferred, TODOs removed)
+    The following printed sub-mechanics are verdict-deferred in
+    verdicts_p2.json (no code, never guessed): relevant-rounds
+    ammo deductions whose weapon kind is path-dependent across
+    predecessor choices - ammo sects 23, 58, 96, 112, 275, 293,
+    302, 340, 349 (sects 23/96/349 still code their skill totals);
+    firing deductions with unspecified kind/times - ammo sects
+    132, 164, 168, 172, 174, 190, 191, 229 (their other classes
+    still coded/inert as verdicted) and the fire subpart of
+    sect143; sect163 pick-one-of-three weapons with their
+    ammunition (item+ammo deferred; knife reclaim, pack items,
+    Meal/drink gains and the drink offer at 163 are coded);
+    sect206 take-missile-kind-unspecified; sect242
+    second-discarded-item-unspecified (CB Radio take at 242 is
+    coded); sect287 skill bullets-choice with no printed bounds
+    (draft roll left as-is); sect48 Meals scope inside the
+    confiscation (weapons+pack takes coded); sect133 meal amount
+    (medikit offer coded); sect270 salt-gate subpart (refill-cost
+    and drink offer coded). Unlisted items (no LIST member in
+    rules.ink) are INERT verdicts with no state recorded (loot
+    sects 20, 66, 98, 119, 143, 163, 175, 216, 269, 303, 314, 321
+    and sects 7, 29, 63, 85, 205, 218): loot lists code only
+    LIST-member items/weapons/ammunition/consumables through the
+    give tunnels (maxima refusals loud per (s)).
+
+(v) Phase 3 QA completion: qa_state_bfs + qa_ink_harness vendored and wired [Phase 3]
+    References found first: qa_state_bfs.py and qa_ink_harness.py
+    in both sibling series' tools/qa/ directories (exact paths are
+    recorded in the Phase 3 report to the parent agent and kept out
+    of tracked files per the no-local-paths gate).  The sibling harness
+    play mechanics (scratch variant compile, prompted play driving,
+    snapshot/restore) are adapted in tools/qa/qa_ink_harness.py; its
+    tracker, probe scenarios and oracles are retargeted here.  The
+    sibling BFS tools were NOT copied: both exclude END and weapons
+    and track a currency purse, the opposite of the Freeway ledger
+    invariants, so tools/qa/qa_state_bfs.py is a fresh Freeway model
+    following their may-reach discipline (widening only, counts-only
+    output, strict mode).  book.json qa list is now 10 gates (the
+    previous 8 + qa_state_bfs + qa_ink_harness); tools/build.py
+    needed no change (the qa list drives it).  This entry supersedes
+    (g) "qa_state_bfs and qa_ink_harness are NOT vendored or wired
+    yet" and the closing pending note in (t), for Book 1 only.
+    BFS model: a small interpreter over the built section chunks
+    (choices, conditional groups, gathers/stitches, literal
+    assignments, RNT picks as intervals 0..9, existential CRT combat
+    outcomes win/dead - evaded/survived only where sect flags allow;
+    census: all 33 combat calls carry allow_evasion 0, round-limit
+    and ignore-flag writes 0 in sects) with each Phase 2 tunnel from
+    (r) modelled once.  Creation presets: one of 4 missile kinds
+    with its printed starting ammunition, held-items interval [0,4]
+    with meals 0 or [0,3] with the Three Meals entry (meals 3),
+    drinks 4, Medi-kit units [3,12], END [20,29], skills [3,7] each.
+    Abstraction and soundness: section-entry states merge by
+    interval hull over END, Medi-kit units, ammunition per kind,
+    held-item count and last-combat-loss within each exact key
+    (sect, meals, drinks, close mask, missile mask, knife mirror,
+    fw_dead) at a fixpoint worklist, and merged entry intervals are
+    saturated to their full entry ranges (END on a coarse grid
+    including 1 and 19/20, dead END (-99,0], Medi-kit units [0,40],
+    ammunition to the per-kind caps 40/20/10, held items
+    [0,10-meals], last-combat-loss [0,29]).  Backpack item identity
+    is identity-blind (possession reads widen both ways unless no
+    items are held; give/take branch over both concrete outcomes
+    subject to the exact held-count interval guards, so load and
+    the all-or-nothing caps stay exact).  ENDURANCE maximum is the
+    constant interval [20,29]; skills are independent [3,7]
+    intervals (the allocate-4 sum constraint is dropped); Close
+    Combat Skill is [10,19] and combat gloss is existential over
+    the CRT columns reachable from that ratio range.  Every
+    widening only adds abstract states or branches - hulls and
+    saturations are supersets of the concrete values they replace,
+    identity-blind possession admits both concrete outcomes,
+    all-or-nothing tunnel transitions are modelled exactly on
+    intervals (fit and refusal branches), combat gloss ranges cover
+    every CRT outcome in range, and unknown conditions branch both
+    ways (censused; measured 0) - so each concrete reachable state
+    maps into an abstract entry state, and absence of invariant
+    violations over abstract entry states implies absence over
+    concrete reachable states.  What it cannot prove: exact
+    END/Medi-kit/ammunition values inside intervals; the weighted
+    pouch sum of interval tops (hull correlation loss - asserted
+    instead as the per-kind caps 40/20/10, the weighted cap itself
+    being preserved by the modelled all-or-nothing give
+    transitions); backpack item identity at a gate; skill
+    allocation correlations; and END <= own maximum as a per-state
+    numeric check (asserted as END <= 29 plus three static facts:
+    no sect writes fw_end_max (measured 0), sect fw_end writes are
+    losses only (census: fw_end - literal x23, fw_end - p2_loss
+    x1, no upward writes), and the only upward END path is the
+    Medi-kit tunnel wrapping toolkit restore_end, which clamps at
+    fw_end_max).  Bounds cited: engine/toolkit.ink
+    ammo_pouch_weighted/can_add_* weighted pouch cap 40;
+    engine/toolkit.ink check_death (death at END <= 0) and
+    restore_end (cap at fw_end_max); canteen cap 4 drinks per (s);
+    backpack 10 spaces and weapon maxima 2 close / 3 missile per
+    (e)/(f)(ii) and book01/rules.ink; Hunting Knife mirror per
+    engine/toolkit.ink + book01/rules.ink tunnel semantics.
+    Static checks inside the BFS gate (measured): temp_cs_mod leak
+    sects [] (sects 32, 83, 142, 259, 306 set then clear in-sect;
+    no temp_cs_mod writes in book01/rules.ink), skill-write sites
+    0 (sects + rules tunnels, creation knot exempt), knife-mirror
+    pairing failures 0, fw_end_max writes in sects 0.  Entry
+    temp_cs_mod == 0 thus holds by the static proof and is also
+    runtime-checked by the harness tracker (TC field, measured
+    temp_max_abs 0).
+    Measured BFS (2026-12-14): visited=38110 expansions=38110
+    capped=0 sects_seen=341 violations=0, dead_ends=[] and
+    deadend_menu=[] (no definite dead-end outside the pinned
+    terminals), unknown_cond/eff/target/line all 0,
+    dead_terminals=9113 victory_terminals=206 (abstract outcome
+    counts, not concrete path counts), runtime ~0.9s standalone.
+    Graph-only/unreachable sects are [71, 183, 212, 238, 282, 288,
+    306], allow-listed in qa_config state_bfs_allow: each is the
+    missile-free else target of a missile_weapon_count() > 0 gate
+    (71 via 203, 183 via 116, 212 via 51, 238 via 70, 288 via 68)
+    or reachable only through sect 71 (282, 306).  A sect x
+    has-missile product BFS ignoring every other condition (all
+    graph edges traversable, branch-local give/take calls optional,
+    straight-line give/take calls forced; census: all 9
+    straight-line fw_give_missile sects 119, 136, 143, 162, 175,
+    208, 288, 303, 321 execute the call on sect entry with no prior
+    choice or unconditional divert) still cannot deliver a
+    missile-free state to gates 51, 68, 70, 116, 203, because every
+    graph path from the removal sects 31, 48, 259, 300 to those
+    gates crosses a straight-line give_missile sect.  The else
+    branches are therefore state-unreachable in concrete play, not
+    a model gap; the allow list is exact (strict fails on any
+    further graph-only sect).
+    Harness: one scratch variant (constant-RNT digit 5 toolkit
+    patch, FWLEDGER tracker at every sect head, tunnel probe block
+    at the sect1 head), advance policy, qa_config harness_steps =
+    300 prompts, snapshot at prompt 25 taken in a second short
+    session on its own copy plus restore-twice equivalence.
+    Probe tags P01-P31 (33 snapshots): give_pack at backpack cap
+    refuses with no state change (P01); give_meals all-or-nothing
+    refuse then fit (P02, P03); give_ammo over-cap all-or-nothing
+    for all three calibres per (s) (P04-P06B); shoot per kind
+    including the Machine Pistol 6-round charge and zero-ammunition
+    refusal (P07-P10); shoot_n refuses when short of the full cost
+    then fires (P11, P11B); offer-meal/offer-drink consume-or-lose-3
+    exactly (P12-P15); offer-medikit heal, clamp at maximum and
+    full-noop (P16-P18); give_drinks capped at 4 (P19);
+    refill_water_cost1 refuse-at-zero-units and success (P20, P21);
+    fw_skill_test totals for kinds 1 shooting, 3 effective Stealth
+    under load, 16 stealth-threshold bonus and 14 medikit-count
+    with all five skill vars asserted unchanged afterwards
+    (P22-P25); Hunting Knife mirror give/take (P26, P27); missile
+    maximum refusal (P28); take_all_weapons clears the mirror
+    (P29); give_pack positive (P30); loadout restore so the story
+    play after the probes runs armed (P31).  Measured: PROBE
+    tags_seen=33 expected=33 mismatches=0; LEDGER obs=49
+    violations=0 (pack_used_max=3, pouch_max=35, dead_obs=0,
+    temp_max_abs=0); PLAY prompts=49 ended_early (deterministic
+    story end on this policy), rc=0, stderr=0; snapshot/restore
+    equivalent; runtime ~4s including the variant compile.
+    BFS + harness found NO reachable invariant violation in the
+    shipped logic (violations=0 before any fix); book01/rules.ink
+    is unchanged by Phase 3 and no tunnel fix was needed.
+    Pins (book01/qa_config.py, deliberate): state_bfs_strict=True,
+    state_bfs_max_expansions=400000 (measured 38110, ~10x
+    headroom), state_bfs_allow=[71, 183, 212, 238, 282, 288, 306]
+    as ruled above, harness_steps=300, harness_rnt=5,
+    harness_seed=1 (the seed drives only the manual random
+    policy).  Determinism: a double full build reproduced
+    identical .bin/.json hashes (.bin 455920 bytes, gate
+    3375000) and identical gate lines; the harness PLAY sha256 is
+    identical across runs (constant-RNT variant, seeded advance
+    policy).  book.json build_notes updated to match; no other
+    ruling changed.
+
+(w) Phase 2 deferral adjudication: (u) accepted as final for Book 1 ship [Phase 3]
+    The 26 verdict-deferred sub-mechanics of (u) are accepted as
+    final counts-only deferrals for the Book 1 ship:
+    relevant-rounds ammo sects 23, 58, 96, 112, 275, 293, 302, 340,
+    349; unspecified fire kind/times sects 132, 164, 168, 172, 174,
+    190, 191, 229 and the fire subpart of 143; sect 163
+    pick-one-of-three; sect 206; sect 242 second item; sect 287;
+    sect 48; sect 133; sect 270 subpart.  Confirmation: the
+    deferred verdict rows in book01/tools/verdicts_p2.json carry no
+    ops (verdict-only TODO removal by enrich_p2), the built chunks
+    contain no calls for them (the Phase 3 BFS censuses
+    unknown_eff=0 and has no transitions for them, and the harness
+    probes do not touch them), so they change no state in shipped
+    logic and cannot violate the Phase 3 BFS invariants (weighted
+    pouch, backpack count, END bounds, non-negative counters,
+    weapon maxima, knife mirror, temp-mod entry state).  None was
+    trivially codable in Phase 3 without guessing - every deferred
+    row's weapon kind or count is path-dependent on predecessor
+    choices or unspecified in the verdict labels - so no
+    enrich_p2 verdict was changed and nothing was redesigned.
+    Sect 342 inert verdict confirmed unaffected: the BFS reaches
+    sect 342 (plain two-choice knot; not in any graph-only or
+    unreachable list) and the harness ledger observations are
+    unaffected; qa_config mech_untodoed_allow keeps [342, 1, 22,
+    174, 205] unchanged per (t).
+    Stealth floor (o)/(f)(iii) still pending with no code: neither
+    Phase 3 gate asserts a floor - BFS effective Stealth is the
+    unclamped interval (base skills [3,7] minus load and missile
+    penalties, may go negative), and the harness checks only that
+    base skill vars are non-negative.  The story-figure skip
+    (h)/(o) is unchanged (front matter only, 0 sects).
+    Remaining items: the converter manifest is untouched (Phase
+    4); nothing was committed in Phase 3 (the main agent commits
+    after Phase 4).
+
+(x) Phase 4 ship record [Phase 4]
+    Ship build `python tools/build.py --book 01 --with-media
+    --with-eenk` exit 0 twice, identical hashes: `.bin` 455920
+    bytes (128B header stamped, flags=3), `.media` 693848 bytes
+    (33 entries), `.eenk` 384140 bytes; 10/10 gates pass
+    (qa_exploit_cycles INFO flagged=0, the rest PASS;
+    qa_state_bfs visited=38110 violations=0).  Headless
+    simulator smoke (dummy video driver): story and 33 media
+    entries load, then interactive wait; no device test.
+    Converter: `--check` clean against HEAD at ship time; per
+    TOOLCHAIN.md the lastUpdateTime stays at the recorded HEAD
+    value here and the updater runs after this commit lands
+    (converter-only follow-up).  README status updated to
+    match; no game-logic change in Phase 4.

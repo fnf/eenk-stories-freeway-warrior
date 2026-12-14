@@ -123,10 +123,11 @@ bold phantom, image census, `inkVersion` 21 pin, CRT hash),
 `qa_gaps` / `qa_signals` (signal-vs-code censuses),
 `qa_unvisited` (exact orphan set), `qa_detail` (per-knot numbers).
 
-Pending Phase 2 retarget (not vendored yet): `qa_state_bfs`
-(path-sensitive may-reach BFS over the Freeway counters) and
-`qa_ink_harness` (drives the real compiled runtime with ledger
-invariants). See `book01/decisions.log` (g).
+Wired (Phase 3): `qa_state_bfs` (path-sensitive may-reach BFS over
+the Freeway ledger with the Phase 2 tunnels modelled; strict via
+qa_config) and `qa_ink_harness` (drives the real compiled runtime
+with ledger tracker, tunnel boundary probes and snapshot/restore;
+needs `inkcpp_cl`). See `book01/decisions.log` (v).
 
 ## eenky converter manifest
 

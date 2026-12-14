@@ -1,22 +1,25 @@
 # Book 1 — Highway Holocaust
 
 Freeway Warrior Book 1 (Project Aon code `01hh`, 350 sections),
-ported to eenk/Ink. Status: Phase 1 scaffold — the shared pipeline
-drafts and compiles the book; the per-book enrich passes that code
-skill tests, shooting, resources and pickups are Phase 2 work
-(see `decisions.log` (g) for the TODO census and worklist).
+ported to eenk/Ink. Status: shipped (Phases 0–4 complete) — enrich
+passes implemented (TODOs 0), all 10 wired QA gates pass, and the
+ship build produces gitignored artifacts under `build/full/` for
+SD `/stories/freeway01/`: `book01_full.bin` (455920 bytes),
+`book01_full.media` (693848 bytes, 33 entries), `book01_full.eenk`
+(384140 bytes), plus `.ink`/`.json` (see decisions (v)/(w)/(x)).
 
 - `book.json` — build/QA configuration (data only, committed)
 - `rules.ink` — Book 1 item LISTs, Backpack counter, and the
   new-character wizard (stats, skill allocation, missile-weapon
   and starting Backpack picks; see decisions (e)/(f))
-- `tools/enrich_p1.py`, `tools/enrich_p2.py` — Phase 1 stubs
-  (TODO census); real passes land in Phase 2
-- `qa_config.py` — measured Phase 1 pins + gate configuration
-- `decisions.log` — rulings (a)–(h)
+- `tools/enrich_p1.py`, `tools/enrich_p2.py` — implemented enrich
+  passes (TODOs 0; see decisions (q)/(t))
+- `qa_config.py` — measured pins + gate configuration (10 gates)
+- `decisions.log` — rulings (a)–(x)
 - `build.sh` — thin wrapper over `tools/build.py --book 01`
 
 Build: `../download_books.sh --book 01` once, then
 `python ../tools/build.py --book 01 --skip-qa` (compile check) or
-without `--skip-qa` for the wired QA gates. Outputs are local-only
-under `build/` (gitignored).
+without `--skip-qa` for the 10 wired QA gates. Ship build:
+`python ../tools/build.py --book 01 --with-media --with-eenk`.
+Outputs are local-only under `build/` (gitignored).

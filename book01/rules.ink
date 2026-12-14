@@ -15,7 +15,7 @@
 // Hunting Knife, up to four entries including Three Meals as one
 // entry taking three spaces - interim ruling (f) in decisions.log).
 
-LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter
+LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope
 VAR backpack_items = ()
 
 LIST CloseWeapons = HuntingKnife, Machete
@@ -24,9 +24,20 @@ VAR close_weapons = ()
 LIST MissileWeapons = Pistol, MachinePistol, Shotgun, Rifle
 VAR missile_weapons = ()
 
+// Rope and Telescope are found-in-play items: Phase 1 coded only
+// their possession gates (nav-mech sects 94, 196, 347); pickups are
+// Phase 2 mech-item work. Both count 1 Backpack space when held.
 // Standard equipment that takes no Backpack space.
 LIST StandardKit = Map
 VAR standard_kit = ()
+
+// Last-combat END loss tracker (fw_ prefix: BFS untracked-stat
+// class). enrich_p1 wraps every combat() call: it sets
+// fw_combat_end_before before the call and fw_last_combat_loss
+// (before minus after) right after return, for the sect113
+// loss-amount gate (decisions.log (l) N3, (q)).
+VAR fw_combat_end_before = 0
+VAR fw_last_combat_loss = 0
 
 // Creation-wizard scratch (fw_ prefix: BFS untracked-stat class).
 VAR fw_skill_points_left = 0
@@ -61,6 +72,12 @@ VAR fw_start_picks = 0
     ~ bp_count = bp_count + 1
 }
 {backpack_items ? GeigerCounter:
+    ~ bp_count = bp_count + 1
+}
+{backpack_items ? Rope:
+    ~ bp_count = bp_count + 1
+}
+{backpack_items ? Telescope:
     ~ bp_count = bp_count + 1
 }
 ~ return bp_count
@@ -294,6 +311,14 @@ Choose up to four Backpack items.
     ~ chart_any = 1
     {" "}**Backpack item: Geiger Counter.**
 }
+{backpack_items ? Rope:
+    ~ chart_any = 1
+    {" "}**Backpack item: Rope.**
+}
+{backpack_items ? Telescope:
+    ~ chart_any = 1
+    {" "}**Backpack item: Telescope.**
+}
 {close_weapons ? HuntingKnife:
     ~ chart_any = 1
     {" "}**Close-combat weapon: Hunting Knife (+2).**
@@ -309,4 +334,563 @@ Choose up to four Backpack items.
 {chart_any == 0:
     {" "}**No other equipment carried.**
 }
+->->
+
+
+// ---------- Phase 2 tunnels (decisions.log (r)) ----------
+// One tunnel per repeated multi-line pattern (ruling (j)); enrich_p2
+// calls these per section and never inline-duplicates the logic.
+// Item codes: Backpack 1 SolarTorch, 2 HEGrenade, 3 Binoculars,
+// 4 Compass, 5 CBRadio, 6 SignalFlare, 7 FlexibleSaw, 8 GeigerCounter,
+// 9 Rope, 10 Telescope. Close 1 HuntingKnife, 2 Machete. Missile and
+// weapon kinds 1 Pistol, 2 MachinePistol, 3 Shotgun, 4 Rifle.
+// Ammo calibre codes 1 = 9mm, 2 = 7.62mm, 3 = 12-gauge.
+// Backpack maximum 10 spaces and weapon maxima (2 close, 3 missile)
+// refuse LOUD with nothing charged, per rulings (e)/(f)(ii).
+
+VAR fw_skill_test_pick = 0
+VAR fw_skill_test_total = 0
+VAR fw_p2_rounds = 0
+
+=== fw_give_pack(code) ===
+{ code == 1:
+    {
+    - backpack_items ? SolarTorch:
+        {" "}**Solar Torch already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Solar Torch not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += SolarTorch
+        {" "}**Solar Torch taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 2:
+    {
+    - backpack_items ? HEGrenade:
+        {" "}**HE Grenade already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: HE Grenade not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += HEGrenade
+        {" "}**HE Grenade taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 3:
+    {
+    - backpack_items ? Binoculars:
+        {" "}**Binoculars already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Binoculars not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += Binoculars
+        {" "}**Binoculars taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 4:
+    {
+    - backpack_items ? Compass:
+        {" "}**Compass already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Compass not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += Compass
+        {" "}**Compass taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 5:
+    {
+    - backpack_items ? CBRadio:
+        {" "}**CB Radio already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: CB Radio not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += CBRadio
+        {" "}**CB Radio taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 6:
+    {
+    - backpack_items ? SignalFlare:
+        {" "}**Signal Flare already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Signal Flare not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += SignalFlare
+        {" "}**Signal Flare taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 7:
+    {
+    - backpack_items ? FlexibleSaw:
+        {" "}**Flexible Saw already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Flexible Saw not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += FlexibleSaw
+        {" "}**Flexible Saw taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 8:
+    {
+    - backpack_items ? GeigerCounter:
+        {" "}**Geiger Counter already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Geiger Counter not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += GeigerCounter
+        {" "}**Geiger Counter taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 9:
+    {
+    - backpack_items ? Rope:
+        {" "}**Rope already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Rope not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += Rope
+        {" "}**Rope taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 10:
+    {
+    - backpack_items ? Telescope:
+        {" "}**Telescope already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Telescope not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += Telescope
+        {" "}**Telescope taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+->->
+
+=== fw_take_pack(code) ===
+{ code == 1 and (backpack_items ? SolarTorch):
+    ~ backpack_items -= SolarTorch
+    {" "}**Solar Torch removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 2 and (backpack_items ? HEGrenade):
+    ~ backpack_items -= HEGrenade
+    {" "}**HE Grenade removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 3 and (backpack_items ? Binoculars):
+    ~ backpack_items -= Binoculars
+    {" "}**Binoculars removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 4 and (backpack_items ? Compass):
+    ~ backpack_items -= Compass
+    {" "}**Compass removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 5 and (backpack_items ? CBRadio):
+    ~ backpack_items -= CBRadio
+    {" "}**CB Radio removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 6 and (backpack_items ? SignalFlare):
+    ~ backpack_items -= SignalFlare
+    {" "}**Signal Flare removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 7 and (backpack_items ? FlexibleSaw):
+    ~ backpack_items -= FlexibleSaw
+    {" "}**Flexible Saw removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 8 and (backpack_items ? GeigerCounter):
+    ~ backpack_items -= GeigerCounter
+    {" "}**Geiger Counter removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 9 and (backpack_items ? Rope):
+    ~ backpack_items -= Rope
+    {" "}**Rope removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 10 and (backpack_items ? Telescope):
+    ~ backpack_items -= Telescope
+    {" "}**Telescope removed. Backpack: {backpack_count()} of 10.**
+}
+->->
+
+=== fw_give_close(code) ===
+{ code == 1:
+    {
+    - close_weapons ? HuntingKnife:
+        {" "}**Hunting Knife already carried.**
+    - close_weapon_count() >= 2:
+        {" "}**Close-combat weapon maximum reached: Hunting Knife not taken.**
+    - else:
+        ~ close_weapons += HuntingKnife
+        ~ fw_has_knife = 1
+        {" "}**Hunting Knife taken. Close Combat Skill +2 in close combat.**
+    }
+}
+{ code == 2:
+    {
+    - close_weapons ? Machete:
+        {" "}**Machete already carried.**
+    - close_weapon_count() >= 2:
+        {" "}**Close-combat weapon maximum reached: Machete not taken.**
+    - else:
+        ~ close_weapons += Machete
+        {" "}**Machete taken.**
+    }
+}
+->->
+
+=== fw_take_close(code) ===
+{ code == 1 and (close_weapons ? HuntingKnife):
+    ~ close_weapons -= HuntingKnife
+    ~ fw_has_knife = 0
+    {" "}**Hunting Knife removed.**
+}
+{ code == 2 and (close_weapons ? Machete):
+    ~ close_weapons -= Machete
+    {" "}**Machete removed.**
+}
+->->
+
+=== fw_give_missile(kind) ===
+{ kind == 1:
+    {
+    - missile_weapons ? Pistol:
+        {" "}**Pistol already carried.**
+    - missile_weapon_count() >= 3:
+        {" "}**Missile weapon maximum reached: Pistol not taken.**
+    - else:
+        ~ missile_weapons += Pistol
+        {" "}**Pistol taken.**
+    }
+}
+{ kind == 2:
+    {
+    - missile_weapons ? MachinePistol:
+        {" "}**Machine Pistol already carried.**
+    - missile_weapon_count() >= 3:
+        {" "}**Missile weapon maximum reached: Machine Pistol not taken.**
+    - else:
+        ~ missile_weapons += MachinePistol
+        {" "}**Machine Pistol taken. Each firing uses 6 rounds of 9mm ammunition.**
+    }
+}
+{ kind == 3:
+    {
+    - missile_weapons ? Shotgun:
+        {" "}**Shotgun already carried.**
+    - missile_weapon_count() >= 3:
+        {" "}**Missile weapon maximum reached: Shotgun not taken.**
+    - else:
+        ~ missile_weapons += Shotgun
+        {" "}**Shotgun taken.**
+    }
+}
+{ kind == 4:
+    {
+    - missile_weapons ? Rifle:
+        {" "}**Rifle already carried.**
+    - missile_weapon_count() >= 3:
+        {" "}**Missile weapon maximum reached: Rifle not taken.**
+    - else:
+        ~ missile_weapons += Rifle
+        {" "}**Rifle taken.**
+    }
+}
+->->
+
+=== fw_take_missile(kind) ===
+{ kind == 1 and (missile_weapons ? Pistol):
+    ~ missile_weapons -= Pistol
+    {" "}**Pistol removed.**
+}
+{ kind == 2 and (missile_weapons ? MachinePistol):
+    ~ missile_weapons -= MachinePistol
+    {" "}**Machine Pistol removed.**
+}
+{ kind == 3 and (missile_weapons ? Shotgun):
+    ~ missile_weapons -= Shotgun
+    {" "}**Shotgun removed.**
+}
+{ kind == 4 and (missile_weapons ? Rifle):
+    ~ missile_weapons -= Rifle
+    {" "}**Rifle removed.**
+}
+->->
+
+=== fw_take_all_weapons ===
+~ temp p2_weapons_removed = close_weapon_count() + missile_weapon_count()
+~ close_weapons -= HuntingKnife
+~ close_weapons -= Machete
+~ fw_has_knife = 0
+~ missile_weapons -= Pistol
+~ missile_weapons -= MachinePistol
+~ missile_weapons -= Shotgun
+~ missile_weapons -= Rifle
+{" "}**All weapons removed: {p2_weapons_removed} removed.**
+->->
+
+=== fw_take_all_pack ===
+~ temp p2_pack_removed = backpack_count() - meals
+~ backpack_items -= SolarTorch
+~ backpack_items -= HEGrenade
+~ backpack_items -= Binoculars
+~ backpack_items -= Compass
+~ backpack_items -= CBRadio
+~ backpack_items -= SignalFlare
+~ backpack_items -= FlexibleSaw
+~ backpack_items -= GeigerCounter
+~ backpack_items -= Rope
+~ backpack_items -= Telescope
+{" "}**All Backpack items removed: {p2_pack_removed} removed. Backpack: {backpack_count()} of 10.**
+->->
+
+=== fw_give_meals(n) ===
+// All-or-nothing against the 10-space Backpack maximum (loud refusal).
+{ backpack_count() + n <= 10:
+    ~ meals = meals + n
+    {" "}**Meals taken: {n}. Meals: {meals}. Backpack: {backpack_count()} of 10.**
+- else:
+    {" "}**Backpack cannot hold {n} Meals: none taken. Backpack: {backpack_count()} of 10.**
+}
+->->
+
+=== fw_take_all_meals ===
+{" "}**All Meals removed: {meals} removed.**
+~ meals = 0
+->->
+
+=== fw_give_medikit(n) ===
+~ medikit_units = medikit_units + n
+{" "}**Medi-kit units taken: {n}. Medi-kit units: {medikit_units}.**
+->->
+
+=== fw_give_drinks(n) ===
+// Canteen capacity is exactly 4 drinks; the loud total shows the cap.
+~ water_drinks = water_drinks + n
+{ water_drinks > 4:
+    ~ water_drinks = 4
+}
+{" "}**Water taken: {n}. Water: {water_drinks} drinks.**
+->->
+
+=== fw_refill_water ===
+~ water_drinks = 4
+{" "}**Water Canteen refilled. Water: {water_drinks} drinks.**
+->->
+
+=== fw_refill_water_cost1 ===
+// Refill charged at 1 Medi-kit unit (no ENDURANCE restore); loud
+// refusal with nothing charged when no unit is held.
+{ medikit_units > 0:
+    ~ medikit_units = medikit_units - 1
+    ~ water_drinks = 4
+    {" "}**Water Canteen refilled for 1 Medi-kit unit. Medi-kit units: {medikit_units}. Water: {water_drinks} drinks.**
+- else:
+    {" "}**Refill refused: no Medi-kit unit held. Water: {water_drinks} drinks.**
+}
+->->
+
+=== fw_give_ammo(cal, n) ===
+// Ammo-overflow ruling (decisions.log (s)): all-or-nothing against
+// the weighted pouch cap of 40 (toolkit can_add_* semantics); a
+// refusal charges nothing and never silently truncates.
+{ cal == 1:
+    {can_add_9mm(n):
+        ~ ammo_9mm = ammo_9mm + n
+        {" "}**9mm ammunition taken: {n}. 9mm ammunition: {ammo_9mm}.**
+    - else:
+        {" "}**Ammo Pouch cannot hold {n} rounds of 9mm ammunition: none taken. 9mm ammunition: {ammo_9mm}.**
+    }
+}
+{ cal == 2:
+    {can_add_762(n):
+        ~ ammo_762 = ammo_762 + n
+        {" "}**7.62mm ammunition taken: {n}. 7.62mm ammunition: {ammo_762}.**
+    - else:
+        {" "}**Ammo Pouch cannot hold {n} rounds of 7.62mm ammunition: none taken. 7.62mm ammunition: {ammo_762}.**
+    }
+}
+{ cal == 3:
+    {can_add_12g(n):
+        ~ ammo_12g = ammo_12g + n
+        {" "}**12-gauge ammunition taken: {n}. 12-gauge ammunition: {ammo_12g}.**
+    - else:
+        {" "}**Ammo Pouch cannot hold {n} rounds of 12-gauge ammunition: none taken. 12-gauge ammunition: {ammo_12g}.**
+    }
+}
+->->
+
+=== fw_shoot(kind) ===
+// One firing via toolkit can_fire/fire_weapon by weapon kind; loud
+// refusal (nothing charged) when the weapon or a full firing's
+// ammunition is not held.
+{ can_fire(kind):
+    ~ temp p2_charged = fire_weapon(kind)
+    { kind == 1 or kind == 2:
+        {" "}**Fired: {p2_charged} rounds of 9mm ammunition used. 9mm ammunition: {ammo_9mm}.**
+    }
+    { kind == 3:
+        {" "}**Fired: {p2_charged} rounds of 12-gauge ammunition used. 12-gauge ammunition: {ammo_12g}.**
+    }
+    { kind == 4:
+        {" "}**Fired: {p2_charged} rounds of 7.62mm ammunition used. 7.62mm ammunition: {ammo_762}.**
+    }
+- else:
+    {" "}**Cannot fire: weapon or ammunition not held. Nothing used.**
+}
+->->
+
+=== fw_shoot_n(kind, n) ===
+// n firings (n <= 6 at every call site), all-or-nothing: refuses
+// loud when the weapon is absent or the pouch lacks the full
+// n-firing cost, charging nothing. Charged by up to six sequential
+// fire_weapon() calls (no loop gather inside the conditional).
+~ temp p2_left = n
+~ temp p2_cost = ammo_cost_for(kind) * n
+~ temp p2_have = 0
+~ temp p2_one = 0
+{ kind == 1 or kind == 2:
+    ~ p2_have = ammo_9mm
+}
+{ kind == 3:
+    ~ p2_have = ammo_12g
+}
+{ kind == 4:
+    ~ p2_have = ammo_762
+}
+{ can_fire(kind) and p2_have >= p2_cost:
+    { p2_left >= 1:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { p2_left >= 2:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { p2_left >= 3:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { p2_left >= 4:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { p2_left >= 5:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { p2_left >= 6:
+        ~ p2_one = fire_weapon(kind)
+    }
+    { kind == 1 or kind == 2:
+        {" "}**Fired {n} times: {p2_cost} rounds of 9mm ammunition used. 9mm ammunition: {ammo_9mm}.**
+    }
+    { kind == 3:
+        {" "}**Fired {n} times: {p2_cost} rounds of 12-gauge ammunition used. 12-gauge ammunition: {ammo_12g}.**
+    }
+    { kind == 4:
+        {" "}**Fired {n} times: {p2_cost} rounds of 7.62mm ammunition used. 7.62mm ammunition: {ammo_762}.**
+    }
+- else:
+    {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used.**
+}
+->->
+
+=== fw_offer_meal ===
+// Instructed eat: wrap toolkit require_meal() exactly (consume 1
+// Meal, else lose 3 ENDURANCE); loud line carries the consequence.
+{ meals > 0:
+    ~ require_meal()
+    {" "}**Meal eaten. Meals: {meals}.**
+- else:
+    ~ require_meal()
+    {" "}**No Meal held: ENDURANCE loss 3. ENDURANCE: {fw_end}.**
+}
+{ fw_dead:
+    -> game_over
+}
+->->
+
+=== fw_offer_drink ===
+// Instructed drink: wrap toolkit require_drink() exactly (consume
+// 1 half-pint, else lose 3 ENDURANCE).
+{ water_drinks > 0:
+    ~ require_drink()
+    {" "}**Drink taken. Water: {water_drinks} drinks.**
+- else:
+    ~ require_drink()
+    {" "}**No water remaining: ENDURANCE loss 3. ENDURANCE: {fw_end}.**
+}
+{ fw_dead:
+    -> game_over
+}
+->->
+
+=== fw_offer_medikit ===
+// Instructed Medi-kit use: wrap toolkit use_medikit() exactly
+// (spend 1 unit, restore 3 ENDURANCE capped at the initial score;
+// nothing charged when no unit is held or ENDURANCE is full).
+{ medikit_units > 0 and fw_end < fw_end_max:
+    ~ temp p2_spent = use_medikit()
+    {" "}**Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
+- else:
+    {" "}**No Medi-kit unit used. ENDURANCE: {fw_end}. Medi-kit units: {medikit_units}.**
+}
+->->
+
+=== fw_skill_test(pick, kind) ===
+// Printed RNT+skill totals/thresholds, coded once here. The caller
+// rolls the pick (roll_rnt token stays at the call site, as in the
+// Phase 1 forms) and branches on fw_skill_test_total afterwards.
+// Kinds: 1 Shooting, 2 Driving, 3 effective Stealth, 4 Perception,
+// 5 Field Craft, 6 Shooting+effective Stealth, 7 Driving+effective
+// Stealth, 8 Field Craft+Perception, 9 Driving+Perception,
+// 10 effective Stealth+Perception, 11 Shooting+Perception,
+// 12 Field Craft+effective Stealth, 13 ENDURANCE+effective Stealth,
+// 14 pick+Medi-kit units held, 15 Shooting+fw_p2_rounds,
+// 16 pick+1 when effective Stealth >= 4.
+~ temp p2_add = 0
+{ kind == 1:
+    ~ p2_add = fw_shooting
+}
+{ kind == 2:
+    ~ p2_add = fw_driving
+}
+{ kind == 3:
+    ~ p2_add = fw_stealth_eff()
+}
+{ kind == 4:
+    ~ p2_add = fw_perception
+}
+{ kind == 5:
+    ~ p2_add = fw_fieldcraft
+}
+{ kind == 6:
+    ~ p2_add = fw_shooting + fw_stealth_eff()
+}
+{ kind == 7:
+    ~ p2_add = fw_driving + fw_stealth_eff()
+}
+{ kind == 8:
+    ~ p2_add = fw_fieldcraft + fw_perception
+}
+{ kind == 9:
+    ~ p2_add = fw_driving + fw_perception
+}
+{ kind == 10:
+    ~ p2_add = fw_stealth_eff() + fw_perception
+}
+{ kind == 11:
+    ~ p2_add = fw_shooting + fw_perception
+}
+{ kind == 12:
+    ~ p2_add = fw_fieldcraft + fw_stealth_eff()
+}
+{ kind == 13:
+    ~ p2_add = fw_end + fw_stealth_eff()
+}
+{ kind == 14:
+    ~ p2_add = medikit_units
+}
+{ kind == 15:
+    ~ p2_add = fw_shooting + fw_p2_rounds
+}
+{ kind == 16:
+    { fw_stealth_eff() >= 4:
+        ~ p2_add = 1
+    }
+}
+~ fw_skill_test_pick = pick
+~ fw_skill_test_total = pick + p2_add
+{" "}**RNT pick {pick}. Total {fw_skill_test_total}.**
 ->->

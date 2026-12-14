@@ -35,11 +35,18 @@ Wired in Phase 1:
 - `qa_detail.py` — per-knot numbers dump; fails on any remaining
   TODO.
 
-Pending Phase 2 (not vendored yet): `qa_state_bfs.py`
-(path-sensitive may-reach BFS over skills/resources/items) and
-`qa_ink_harness.py` (drives the real compiled runtime with ledger
-invariants). Their Freeway models are retargeted and wired with
-pins in Phase 2 — see `book01/decisions.log` (g).
+Wired in Phase 3:
+
+- `qa_state_bfs.py` — path-sensitive may-reach BFS over the Freeway
+  ledger (END/ammo/meals/water/medikits/items/weapons) with the
+  Phase 2 tunnels modelled once each; strict mode fails on invariant
+  violations, capped searches, unallowed graph-only sections and
+  definite dead-ends. See `book01/decisions.log` (v) for the
+  documented abstraction and the ruled `state_bfs_allow` sects.
+- `qa_ink_harness.py` — drives the real compiled runtime on a scratch
+  variant (ledger tracker at every section head, tunnel boundary
+  probes at the sect1 head, constant-RNT deterministic play plus
+  snapshot/restore); exits 2 without `inkcpp_cl` (see TOOLCHAIN.md).
 
 Pins discipline: `expected_*` fingerprints are exact-match FAIL
 pins. Directed asserts (`knot_asserts`, `choice_asserts`,

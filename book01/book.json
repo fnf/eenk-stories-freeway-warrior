@@ -48,7 +48,9 @@
     "qa_gaps",
     "qa_unvisited",
     "qa_detail",
-    "qa_signals"
+    "qa_signals",
+    "qa_state_bfs",
+    "qa_ink_harness"
   ],
   "summary_title": "Book 1",
   "signal_method_note": null,
@@ -157,7 +159,7 @@
     }
   ],
   "build_notes": [
-    "Phase 1 scaffold: pipeline wired end-to-end (gen_crt/ingest/draft/enrich stubs/fix_bold_cond/compile/8 QA gates); qa_state_bfs and qa_ink_harness are unwired pending Phase 2 model retarget (see decisions.log (g)).",
+    "Phase 3: qa_state_bfs and qa_ink_harness vendored, retargeted to the Freeway Warrior ledger model and wired (10 gates); see decisions.log (v).",
     "Phase 1 census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical across all four books (decisions.log (c))."
   ]
 }

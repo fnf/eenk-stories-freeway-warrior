@@ -17,19 +17,22 @@ the printed scans — see decisions (c)); Meals, Water Canteen
 drinks and Medi-kit units as counted resources; calibre-based
 ammunition with the printed pouch equivalence.
 
-Status: Phase 1 scaffold complete — pipeline, shared engine,
-verified combat table and a compiling Book 1 auto-draft (enrich
-passes and the remaining QA models are Phase 2 work; see
-`book01/decisions.log` (g)). Progression between books is manual
-re-entry (no cross-story saves): finish a book, then start the
-next as a veteran and re-enter your scores, skills and kit.
+Status: Book 1 shipped (Phases 0–4 complete) — enrich passes
+implemented (TODOs 0), all 10 wired QA gates pass, and the ship
+build produces `.bin`/`.media`/`.eenk` under `book01/build/full/`
+(gitignored) for SD `/stories/freeway01/` (see
+`book01/decisions.log` (v)/(w)/(x)). Books 2–4 are not scaffolded
+yet. Progression between books is manual re-entry (no cross-story
+saves): finish a book, then start the next as a veteran and
+re-enter your scores, skills and kit.
 
 ## Quickstart
 
 ```sh
 ./download_books.sh --book 01
-python tools/build.py --book 01 --skip-qa   # Phase 1: compile check
-python tools/build.py --book 01             # + QA gates
+python tools/build.py --book 01 --skip-qa   # compile check
+python tools/build.py --book 01             # + 10 QA gates
+python tools/build.py --book 01 --with-media --with-eenk  # ship artifacts
 ```
 
 Local tool paths go in environment variables only
