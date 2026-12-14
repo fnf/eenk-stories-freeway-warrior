@@ -462,3 +462,89 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     pre-commit expecting a Book 2 fix). book02/README.md and
     the root README status are updated to shipped. Nothing
     committed in this phase.
+
+
+(i) Post-ship review round [Review]
+    Baseline HEAD b420971 (10/10 gates, TODOs 0) was audited
+    against the Book 1 review lessons (book01 (y)/(z)/(aa)/(ab))
+    plus verdict/QA/runtime audits; confirmed defects below are
+    coded in the generators only (verdicts_p2.json now 410 rows:
+    coded 212, inert 179, deferred 19). Predecessor-determined
+    firings now charge: sect61 holding-menu choice bodies charge
+    1 firing by the chosen kind (outcomes 18/292 relabeled
+    already-charged-at-predecessor-sect61); the sect176 second
+    shots charge in the fire-again choice bodies at sects
+    10/27/142/319 (sect176 relabeled); sect197 snap shots charge
+    in the else legs at sects 40/95/181 (new branch_call op;
+    the Machine Pistol path via 271/143 is unaffected); sect307
+    charges its Rifle firing before the roll (new before_roll
+    op; outcomes 19/318 relabeled). Sect349 is coded as a
+    weapon-kind menu (new weapon_skill_menu op + skill kind 18
+    = Shooting + fw_p2_weapon_adj): possession-gated legs each
+    charge 1 firing of the chosen kind and set the printed
+    adjustment (+2 Shotgun/Machine Pistol, -1 Pistol/Rifle),
+    total <=6; sect349 joins rnt_mix_skip and the sect103
+    deduction is covered by the leg charge. Sect229 deducts the
+    entire 9mm holding (new give_all_9mm op, loud count; the
+    sect78 >=6-rounds leg stays deferred - its amount is not
+    printed). Sect139 codes the erase-one-item-of-choice as a
+    menu (new erase_one op): one gated leg per carried Backpack
+    LIST item via fw_take_pack, with a take-nothing leg only
+    when no LIST item is carried (backpack_count() - meals
+    == 0; Meals are counted items, not LIST members - the
+    state BFS caught the first fallback formulation as a
+    dead-end menu). LIST additions on the (f) criterion (kept
+    Backpack Items with pickup print and a possession gate):
+    BoltCutters code 15 (loot sects 48/237, gate sect267) and
+    FireExtinguisher code 16 (loot sect232, gate sect150),
+    enumerated in backpack_count(), fw_chart_items,
+    fw_give_pack, fw_take_pack and fw_take_all_pack; no veteran
+    toggles (found-in-play items, per (f)).
+    Presentation: tools/draft.py silent-strip now allows a
+    Now/Then/Please-leading add instruction (sect154 residue
+    removed; absent pin added); the sect65 rounds loop head
+    prints the rounds-wished count; veteran Meals/ammunition
+    raises near a cap now print a loud only-X-fit line instead
+    of silently truncating (fw_vet_before); fw_give_drinks
+    reports the amount actually taken after the canteen cap in
+    both books (book01 (ac)); the two mixed bold/plain engine
+    lines are wrapped bold (allocation header in both books'
+    rules.ink, combat header in engine/toolkit.ink).
+    Leviathan hardening: the generic fw_give_pack(14) /
+    fw_take_pack(14) branches now set/clear
+    fw_stealth_extra_penalty like the dedicated tunnels (0
+    callsites before; latent), and fw_drop_leviathan has its
+    loud not-carried else. The stale last-combat tracker
+    comment is corrected (declarations retained, no wrap).
+    QA hardening: expected_gated_count 22 -> 26 (sects 349,
+    139, 267, 150); signal ammo allow drops sect229 only (25
+    sects); entry-loss amounts, every skill_rnt kind + first
+    threshold, the remaining threshold diverts, remaining loot
+    Meal/Drink gains, all pick-one legs, rounds/burst menus,
+    sect320 restore, ignore-rounds-before-combat ordering and
+    second-charge occurrence ordering pins added; rules pins
+    for veteran stepper numbers, tunnel bodies, the kind-13
+    formula and LIST enumeration; absent pins for sect154 and
+    the sect349 pure pick. Shared tools: qa_state_bfs models
+    kind 18; qa_ink_harness ledger gains Medi-kit >12,
+    END-maximum range, Close Combat Skill range and skill
+    >16 invariants. BFS expansions measured 1292117 (pin
+    2000000 kept), UNKNOWN_* all 0 (sect65 goto_loop info as
+    before). Runtime scratch plays on compiled variant copies
+    exercised the sect349 menu leg + charge, both sect139 menu
+    cells, the sect65 count line and the veteran pouch-39
+    refusal line.
+    Adjudicated no-change (recorded, not coded): sect78 Kate
+    amount (unstated); sects 207/227 erase-history branches
+    (acquisition history is untracked state; coding only the
+    printed sub-branches is deferred); sect301 -> 330 (no
+    deduction instruction on that path); sects 32/97 ungated
+    missile wishes (printed self-report menus; downstream
+    charges refuse loud); sect328 footnote Stealth stacking
+    reading kept; stealth floor still UNINVENTED/pending.
+    Verification: book02 ship build exits 0 with all 10 QA
+    gates PASS (bin 536544 bytes, media 715356 bytes / 33
+    entries unchanged, eenk 630046 bytes); deterministic
+    double plain builds byte-identical; book01 regression
+    10/10 PASS with qa_state_bfs visited/expansions 49083
+    identical and deterministic double builds identical.

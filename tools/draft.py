@@ -1283,7 +1283,7 @@ _PROMPT_SENT_RES = [
     # Skill-sum instruction variant (add-your-X-to-your-skill
     # wording, possibly with a note-of-total clause): silent
     # knots only, like the shape above.
-    re.compile(r"^\s*add\b.*\b(points? score|skills?|totals?)\b", re.IGNORECASE),
+    re.compile(r"^\s*(?:now\s+|then\s+|please\s+)?add\b.*\b(points? score|skills?|totals?)\b", re.IGNORECASE),
     re.compile(r"\bdeduct\s+\d+\s+from\b", re.IGNORECASE),
     re.compile(r"\bif you (have|possess)\b.*\badd\s+\d+\b", re.IGNORECASE),
     re.compile(r"\bif your\b.*\b(add|deduct)\s+\d+\b", re.IGNORECASE),

@@ -255,7 +255,7 @@ Choose up to four Backpack items.
 {fw_skill_points_left <= 0:
     ->->
 }
-{" "}**Skill points to allocate: {fw_skill_points_left}.** Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.
+{" "}**Skill points to allocate: {fw_skill_points_left}. Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.**
 + [Driving +1.] **Driving +1.**<br>
     ~ fw_driving = fw_driving + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
@@ -692,12 +692,17 @@ VAR fw_rounds_total = 0
 ->->
 
 === fw_give_drinks(n) ===
-// Canteen capacity is exactly 4 drinks; the loud total shows the cap.
-~ water_drinks = water_drinks + n
-{ water_drinks > 4:
-    ~ water_drinks = 4
+// Canteen capacity is exactly 4 drinks; the loud line reports
+// the amount actually taken after the cap (never overstates n).
+~ temp p2_drinks_added = n
+{ water_drinks + p2_drinks_added > 4:
+    ~ p2_drinks_added = 4 - water_drinks
 }
-{" "}**Water taken: {n}. Water: {water_drinks} drinks.**
+{ p2_drinks_added < 0:
+    ~ p2_drinks_added = 0
+}
+~ water_drinks = water_drinks + p2_drinks_added
+{" "}**Water taken: {p2_drinks_added}. Water: {water_drinks} drinks.**
 ->->
 
 === fw_refill_water ===

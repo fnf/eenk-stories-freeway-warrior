@@ -16,7 +16,7 @@
 // taking three spaces - see decisions.log). Item codes are the
 // series codes 1..10 in LIST order, unchanged from Book 1.
 
-LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope, WeldingTorch, Oxyacetylene, Siren, LeviathanMissile
+LIST BackpackItems = SolarTorch, HEGrenade, Binoculars, Compass, CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope, Telescope, WeldingTorch, Oxyacetylene, Siren, LeviathanMissile, BoltCutters, FireExtinguisher
 VAR backpack_items = ()
 
 LIST CloseWeapons = HuntingKnife, Machete
@@ -34,15 +34,16 @@ VAR missile_weapons = ()
 LIST StandardKit = Map
 VAR standard_kit = ()
 
-// Last-combat END loss tracker (fw_ prefix: BFS untracked-stat
-// class). Phase 2 enrich wraps every combat() call with it: it
-// sets fw_combat_end_before before the call and
-// fw_last_combat_loss (before minus after) right after return.
+// Last-combat END loss tracker declarations (fw_ prefix: BFS
+// untracked-stat class). Retained only: Book 2 has no printed
+// last-combat-loss gate (decisions.log (e)), so no wrap is
+// emitted around any combat() call in this book.
 VAR fw_combat_end_before = 0
 VAR fw_last_combat_loss = 0
 
 // Creation-wizard scratch (fw_ prefix: BFS untracked-stat class).
 VAR fw_skill_points_left = 0
+VAR fw_vet_before = 0
 VAR fw_start_picks = 0
 
 === function backpack_count() ===
@@ -92,6 +93,12 @@ VAR fw_start_picks = 0
     ~ bp_count = bp_count + 1
 }
 {backpack_items ? LeviathanMissile:
+    ~ bp_count = bp_count + 1
+}
+{backpack_items ? BoltCutters:
+    ~ bp_count = bp_count + 1
+}
+{backpack_items ? FireExtinguisher:
     ~ bp_count = bp_count + 1
 }
 ~ return bp_count
@@ -831,6 +838,7 @@ Choose up to four Backpack items.
 - (vet_meals)
 {" "}**Meals (0 to 10): {meals}. Backpack: {backpack_count()} of 10.**
 + {backpack_count() < 10} [Meals +1.] **Meals +1.**<br>
+    ~ fw_vet_before = meals
     ~ meals = meals + 1
     {meals > 10:
         ~ meals = 10
@@ -838,15 +846,22 @@ Choose up to four Backpack items.
     {backpack_count() > 10:
         ~ meals = meals - (backpack_count() - 10)
     }
+    {meals - fw_vet_before < 1:
+        {" "}**Only {meals - fw_vet_before} more Meals fit in the Backpack. Meals: {meals}. Backpack: {backpack_count()} of 10.**
+    }
     {" "}**Meals: {meals}. Backpack: {backpack_count()} of 10.**
     -> vet_meals
 + {backpack_count() < 10} [Meals +5.] **Meals +5.**<br>
+    ~ fw_vet_before = meals
     ~ meals = meals + 5
     {meals > 10:
         ~ meals = 10
     }
     {backpack_count() > 10:
         ~ meals = meals - (backpack_count() - 10)
+    }
+    {meals - fw_vet_before < 5:
+        {" "}**Only {meals - fw_vet_before} more Meals fit in the Backpack. Meals: {meals}. Backpack: {backpack_count()} of 10.**
     }
     {" "}**Meals: {meals}. Backpack: {backpack_count()} of 10.**
     -> vet_meals
@@ -979,6 +994,9 @@ Choose up to four Backpack items.
     {ammo_pouch_weighted() + vet_add > 40:
         ~ vet_add = vet_add - 1
     }
+    {vet_add < 1:
+        {" "}**Only {vet_add} more 9mm rounds fit in the Ammo Pouch. 9mm ammunition: {ammo_9mm}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
+    }
     ~ ammo_9mm = ammo_9mm + vet_add
     {" "}**9mm ammunition: {ammo_9mm}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     -> vet_ammo9
@@ -1001,6 +1019,9 @@ Choose up to four Backpack items.
     }
     {ammo_pouch_weighted() + vet_add > 40:
         ~ vet_add = vet_add - 1
+    }
+    {vet_add < 5:
+        {" "}**Only {vet_add} more 9mm rounds fit in the Ammo Pouch. 9mm ammunition: {ammo_9mm}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     }
     ~ ammo_9mm = ammo_9mm + vet_add
     {" "}**9mm ammunition: {ammo_9mm}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
@@ -1044,6 +1065,9 @@ Choose up to four Backpack items.
     {ammo_pouch_weighted() + 2 * vet_add > 40:
         ~ vet_add = vet_add - 1
     }
+    {vet_add < 1:
+        {" "}**Only {vet_add} more 7.62mm rounds fit in the Ammo Pouch. 7.62mm ammunition: {ammo_762}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
+    }
     ~ ammo_762 = ammo_762 + vet_add
     {" "}**7.62mm ammunition: {ammo_762}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     -> vet_ammo762
@@ -1066,6 +1090,9 @@ Choose up to four Backpack items.
     }
     {ammo_pouch_weighted() + 2 * vet_add > 40:
         ~ vet_add = vet_add - 1
+    }
+    {vet_add < 5:
+        {" "}**Only {vet_add} more 7.62mm rounds fit in the Ammo Pouch. 7.62mm ammunition: {ammo_762}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     }
     ~ ammo_762 = ammo_762 + vet_add
     {" "}**7.62mm ammunition: {ammo_762}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
@@ -1109,6 +1136,9 @@ Choose up to four Backpack items.
     {ammo_pouch_weighted() + 4 * vet_add > 40:
         ~ vet_add = vet_add - 1
     }
+    {vet_add < 1:
+        {" "}**Only {vet_add} more 12-gauge rounds fit in the Ammo Pouch. 12-gauge ammunition: {ammo_12g}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
+    }
     ~ ammo_12g = ammo_12g + vet_add
     {" "}**12-gauge ammunition: {ammo_12g}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     -> vet_ammo12
@@ -1131,6 +1161,9 @@ Choose up to four Backpack items.
     }
     {ammo_pouch_weighted() + 4 * vet_add > 40:
         ~ vet_add = vet_add - 1
+    }
+    {vet_add < 5:
+        {" "}**Only {vet_add} more 12-gauge rounds fit in the Ammo Pouch. 12-gauge ammunition: {ammo_12g}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
     }
     ~ ammo_12g = ammo_12g + vet_add
     {" "}**12-gauge ammunition: {ammo_12g}. Ammo Pouch: {ammo_pouch_weighted()} of 40.**
@@ -1195,7 +1228,7 @@ Choose up to four Backpack items.
 {fw_skill_points_left <= 0:
     ->->
 }
-{" "}**Skill points to allocate: {fw_skill_points_left}.** Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.
+{" "}**Skill points to allocate: {fw_skill_points_left}. Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.**
 + [Driving +1.] **Driving +1.**<br>
     ~ fw_driving = fw_driving + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
@@ -1283,6 +1316,14 @@ Choose up to four Backpack items.
     ~ chart_any = 1
     {" "}**Backpack item: Leviathan Missile.**
 }
+{backpack_items ? BoltCutters:
+    ~ chart_any = 1
+    {" "}**Backpack item: Bolt Cutters.**
+}
+{backpack_items ? FireExtinguisher:
+    ~ chart_any = 1
+    {" "}**Backpack item: Fire Extinguisher.**
+}
 {close_weapons ? HuntingKnife:
     ~ chart_any = 1
     {" "}**Close-combat weapon: Hunting Knife (+2).**
@@ -1307,7 +1348,9 @@ Choose up to four Backpack items.
 // Item codes: Backpack 1 SolarTorch, 2 HEGrenade, 3 Binoculars,
 // 4 Compass, 5 CBRadio, 6 SignalFlare, 7 FlexibleSaw, 8 GeigerCounter,
 // 9 Rope, 10 Telescope, 11 WeldingTorch, 12 Oxyacetylene, 13 Siren,
-// 14 LeviathanMissile. Close 1 HuntingKnife, 2 Machete. Missile and
+// 14 LeviathanMissile, 15 BoltCutters, 16 FireExtinguisher
+// (Book 2 review additions: kept items with pickup + gate print).
+// Close 1 HuntingKnife, 2 Machete. Missile and
 // weapon kinds 1 Pistol, 2 MachinePistol, 3 Shotgun, 4 Rifle.
 // Ammo calibre codes 1 = 9mm, 2 = 7.62mm, 3 = 12-gauge.
 // Backpack maximum 10 spaces and weapon maxima (2 close, 3 missile)
@@ -1316,6 +1359,7 @@ Choose up to four Backpack items.
 VAR fw_skill_test_pick = 0
 VAR fw_skill_test_total = 0
 VAR fw_p2_rounds = 0
+VAR fw_p2_weapon_adj = 0
 // Summed combat rounds (fw_ prefix: BFS untracked class) for the
 // a two-combat gate.
 VAR fw_rounds_total = 0
@@ -1472,7 +1516,30 @@ VAR fw_rounds_total = 0
         {" "}**Backpack is full: Leviathan Missile not taken. Backpack: {backpack_count()} of 10.**
     - else:
         ~ backpack_items += LeviathanMissile
-        {" "}**Leviathan Missile taken. Backpack: {backpack_count()} of 10.**
+        ~ fw_stealth_extra_penalty = 2
+        {" "}**Leviathan Missile taken. Backpack: {backpack_count()} of 10. Stealth reduced by 2. Effective Stealth: {fw_stealth_eff()}.**
+    }
+}
+{ code == 15:
+    {
+    - backpack_items ? BoltCutters:
+        {" "}**Bolt Cutters already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Bolt Cutters not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += BoltCutters
+        {" "}**Bolt Cutters taken. Backpack: {backpack_count()} of 10.**
+    }
+}
+{ code == 16:
+    {
+    - backpack_items ? FireExtinguisher:
+        {" "}**Fire Extinguisher already carried. Backpack: {backpack_count()} of 10.**
+    - backpack_count() >= 10:
+        {" "}**Backpack is full: Fire Extinguisher not taken. Backpack: {backpack_count()} of 10.**
+    - else:
+        ~ backpack_items += FireExtinguisher
+        {" "}**Fire Extinguisher taken. Backpack: {backpack_count()} of 10.**
     }
 }
 ->->
@@ -1532,7 +1599,16 @@ VAR fw_rounds_total = 0
 }
 { code == 14 and (backpack_items ? LeviathanMissile):
     ~ backpack_items -= LeviathanMissile
-    {" "}**Leviathan Missile removed. Backpack: {backpack_count()} of 10.**
+    ~ fw_stealth_extra_penalty = 0
+    {" "}**Leviathan Missile removed. Backpack: {backpack_count()} of 10. Stealth restored by 2. Effective Stealth: {fw_stealth_eff()}.**
+}
+{ code == 15 and (backpack_items ? BoltCutters):
+    ~ backpack_items -= BoltCutters
+    {" "}**Bolt Cutters removed. Backpack: {backpack_count()} of 10.**
+}
+{ code == 16 and (backpack_items ? FireExtinguisher):
+    ~ backpack_items -= FireExtinguisher
+    {" "}**Fire Extinguisher removed. Backpack: {backpack_count()} of 10.**
 }
 ->->
 
@@ -1671,6 +1747,8 @@ VAR fw_rounds_total = 0
 ~ backpack_items -= Oxyacetylene
 ~ backpack_items -= Siren
 ~ backpack_items -= LeviathanMissile
+~ backpack_items -= BoltCutters
+~ backpack_items -= FireExtinguisher
 ~ fw_stealth_extra_penalty = 0
 {" "}**All Backpack items removed: {p2_pack_removed} removed. Backpack: {backpack_count()} of 10.**
 ->->
@@ -1714,12 +1792,17 @@ VAR fw_rounds_total = 0
 ->->
 
 === fw_give_drinks(n) ===
-// Canteen capacity is exactly 4 drinks; the loud total shows the cap.
-~ water_drinks = water_drinks + n
-{ water_drinks > 4:
-    ~ water_drinks = 4
+// Canteen capacity is exactly 4 drinks; the loud line reports
+// the amount actually taken after the cap (never overstates n).
+~ temp p2_drinks_added = n
+{ water_drinks + p2_drinks_added > 4:
+    ~ p2_drinks_added = 4 - water_drinks
 }
-{" "}**Water taken: {n}. Water: {water_drinks} drinks.**
+{ p2_drinks_added < 0:
+    ~ p2_drinks_added = 0
+}
+~ water_drinks = water_drinks + p2_drinks_added
+{" "}**Water taken: {p2_drinks_added}. Water: {water_drinks} drinks.**
 ->->
 
 === fw_empty_canteen ===
@@ -1916,7 +1999,8 @@ VAR fw_rounds_total = 0
 // 12 Field Craft+effective Stealth, 13 ENDURANCE+effective Stealth,
 // 14 pick+Medi-kit units held, 15 Shooting+fw_p2_rounds,
 // 16 pick+1 when effective Stealth >= 4,
-// 17 Driving+Shooting (Book 2 only; sect307 print total).
+// 17 Driving+Shooting (Book 2 only; sect307 print total),
+// 18 Shooting+fw_p2_weapon_adj (sect349 weapon-kind adjustment).
 ~ temp p2_add = 0
 { kind == 1:
     ~ p2_add = fw_shooting
@@ -1971,6 +2055,9 @@ VAR fw_rounds_total = 0
 { kind == 17:
     ~ p2_add = fw_driving + fw_shooting
 }
+{ kind == 18:
+    ~ p2_add = fw_shooting + fw_p2_weapon_adj
+}
 ~ fw_skill_test_pick = pick
 ~ fw_skill_test_total = pick + p2_add
 ->->
@@ -2000,5 +2087,7 @@ VAR fw_rounds_total = 0
     ~ backpack_items -= LeviathanMissile
     ~ fw_stealth_extra_penalty = 0
     {" "}**Leviathan Missile removed. Backpack: {backpack_count()} of 10. Stealth restored by 2. Effective Stealth: {fw_stealth_eff()}.**
+- else:
+    {" "}**Leviathan Missile not carried: nothing removed. Backpack: {backpack_count()} of 10.**
 }
 ->->

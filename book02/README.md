@@ -5,24 +5,25 @@ ported to eenk/Ink. Status: shipped (Phases 1–4 complete) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates pass,
 and the ship build produces gitignored artifacts under
 `build/full/` for SD `/stories/freeway02/`: `book02_full.bin`
-(526384 bytes), `book02_full.media` (715356 bytes, 33 entries),
-`book02_full.eenk` (627921 bytes), plus `.ink`/`.json` (see
-decisions (g)/(h)).
+(536544 bytes), `book02_full.media` (715356 bytes, 33 entries),
+`book02_full.eenk` (630046 bytes), plus `.ink`/`.json` (see
+decisions (g)/(h)/(i)).
 
 Character creation offers a new hero or a veteran hero (manual
 re-entry of the final Book 1 chart, no restock — see decisions
-(c)). Book 2 adds four Backpack LIST items found in play
-(codes 11–14 in decisions (f)); they have no veteran toggle.
+(c)). Book 2 adds six Backpack LIST items found in play
+(codes 11–14 in decisions (f), 15–16 in the review round
+(i)); they have no veteran toggle.
 
 - `book.json` — build/QA configuration (data only, committed)
-- `rules.ink` — Book 2 item LISTs (incl. codes 11–14), Backpack
+- `rules.ink` — Book 2 item LISTs (incl. codes 11–16), Backpack
   counter, the new/veteran character wizard, the victory chart
   items, and the give/take/skill tunnels (see decisions.log)
 - `tools/enrich_p1.py`, `tools/enrich_p2.py` — implemented enrich
   passes (TODOs 0; see decisions (e)/(f)/(g))
 - `tools/verdicts_p2.json` — per-section verdict store
 - `qa_config.py` — measured pins + gate configuration (10 gates)
-- `decisions.log` — rulings (a)–(h)
+- `decisions.log` — rulings (a)–(i)
 - `build.sh` — thin wrapper over `tools/build.py --book 02`
 
 Build: `../download_books.sh --book 02` once, then

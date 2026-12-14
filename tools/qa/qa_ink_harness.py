@@ -134,6 +134,15 @@ def check_ledger(obs):
             v["pack_over_cap"] += 1
         if o["drinks"] > 4:
             v["drinks_over_cap"] += 1
+        if o["medikits"] > 12:
+            v["medikits_over_cap"] += 1
+        if o["end_max"] > 29 or (0 < o["end_max"] < 20):
+            v["end_max_out_of_range"] += 1
+        if o["cs"] > 19 or (0 < o["cs"] < 10):
+            v["cs_out_of_range"] += 1
+        if max(o["driving"], o["shooting"], o["fieldcraft"],
+               o["stealth"], o["perception"]) > 16:
+            v["skill_over_16"] += 1
         if min(o["meals"], o["drinks"], o["medikits"], o["ammo9"],
                o["ammo762"], o["ammo12g"], o["pack_n"], o["pack_used"],
                o["driving"], o["shooting"], o["fieldcraft"],

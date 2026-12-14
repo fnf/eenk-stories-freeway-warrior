@@ -424,7 +424,7 @@ VAR fw_stealth_extra_penalty = 0
 { temp_cs_mod_start_round > 1:
     ~ header_mod = 0
 }
-{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + header_bonus + header_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
+{" "}**Combat: {foe_name}. Close Combat Skill {fw_cs + header_bonus + header_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.**
 - (round_loop)
 // Dead takes precedence over a same-round win: check the player
 // first at the loop top.

@@ -42,7 +42,12 @@ sect80/308 pick-one offers (choice menus with a take-nothing
 leg). The remaining candidates are verdict-adjudicated inert or
 deferred in verdicts_p2.json (sect43 unspecified firing, sect267
 Bolt Cutters unlisted-item gate, sect327 weapon-kind self-report
-menu kept as printed).
+menu kept as printed). Review-round additions (decisions.log
+(i)): predecessor-determined firing charges (sect61 choice
+bodies, sect176 fire-again bodies, sect197 else legs, sect307
+pre-roll), the sect349 weapon-kind skill menu, the sect139
+erase-one-item menu, the sect229 give-all-9mm deduction, and
+the sect65 rounds-wished running count.
 
 Idempotent: knots carrying a // P2: marker are skipped untouched
 (the Phase 1 pass skips them too), so running this pass twice is
@@ -274,6 +279,7 @@ def apply_skill_rounds_loop(lines, ent, sid):
     new = ["// P2: rounds-choice sect%d" % sid,
            "~ fw_p2_rounds = 0",
            "- (p2_r%d)" % sid,
+           '{" "}**Rounds wished: {fw_p2_rounds}.**',
            "+ [Discharge one more round.] **Discharge one more round.**<br>",
            "    ~ fw_p2_rounds = fw_p2_rounds + 1",
            "    -> p2_r%d" % sid,
@@ -335,6 +341,29 @@ def apply_choice_op(lines, ent, sid):
     return True
 
 
+def apply_choice_body(lines, ent, sid):
+    # Like apply_choice_op but for menus whose divert sits in
+    # the choice BODY on the following indented line (sect61
+    # holding menu): insert the calls between label and divert.
+    idxs = [i for i, ln in enumerate(lines) if CHOICE_RE.match(ln)]
+    ci = ent["choice"]
+    if ci >= len(idxs):
+        raise PatchError("sect%d: choice-body index missing" % sid)
+    i = idxs[ci]
+    indent = CHOICE_RE.match(lines[i]).group(1)
+    if "->" in lines[i]:
+        raise PatchError("sect%d: choice-body wants a body divert" % sid)
+    j = i + 1
+    while j < len(lines) and not lines[j].strip():
+        j += 1
+    if j >= len(lines) or not DIVERT_RE.search(lines[j]):
+        raise PatchError("sect%d: choice-body divert not found" % sid)
+    new = ["%s    %s" % (indent, call_line(c, sid, ent["c"]))
+           for c in ent["calls"]]
+    lines[j:j] = new
+    return True
+
+
 def apply_gate_choice(lines, ent, sid):
     idxs = choice_lines(lines)
     ci = ent["choice"]
@@ -372,6 +401,121 @@ def apply_top(lines, calls, sid):
             else:
                 raise PatchError("sect%d: top calls without anchor" % sid)
     lines[at:at] = calls
+    return True
+
+
+def apply_before_roll(lines, ent, sid):
+    idxs = [i for i, ln in enumerate(lines) if ln.strip() == ROLL_LINE]
+    if len(idxs) != 1:
+        raise PatchError("sect%d: before-roll needs exactly 1 roll line" % sid)
+    new = [call_line(c, sid, ent["c"]) for c in ent["calls"]]
+    lines[idxs[0]:idxs[0]] = new
+    return True
+
+
+def apply_branch_call(lines, ent, sid):
+    # Insert calls in the else leg diverting to ent["target"]
+    # (predecessor-determined firing charge, e.g. sect197).
+    want = "-> sect%d" % ent["target"]
+    hits = [i for i, ln in enumerate(lines)
+            if ln.strip() == want and i > 0
+            and lines[i - 1].strip() == "- else:"]
+    if len(hits) != 1:
+        raise PatchError("sect%d: branch-call target sect%d hits=%d"
+                         % (sid, ent["target"], len(hits)))
+    i = hits[0]
+    indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+    new = ["%s%s" % (indent, call_line(c, sid, ent["c"]))
+           for c in ent["calls"]]
+    lines[i:i] = new
+    return True
+
+
+def apply_weapon_skill_menu(lines, ent, sid):
+    # Weapon-kind self-report menu (sect349): each leg charges
+    # one firing of the chosen kind and sets the printed
+    # adjustment, then the silent skill total branches.
+    ridx, bend = roll_block_span(lines, sid)
+    if block_targets(lines, ridx + 1, bend) != ent["targets"]:
+        raise PatchError("sect%d: weapon-menu targets drifted" % sid)
+    new = ["// P2: weapon-menu sect%d" % sid]
+    for leg in ent["legs"]:
+        lab = leg["label"]
+        new.append("+ {missile_weapons ? %s} [%s] **%s**<br>"
+                   % (leg["weapon"], lab, lab))
+        new.append("    %s" % call_line(["fw_shoot", [leg["kind"]]],
+                                        sid, ent["c"]))
+        new.append("    ~ fw_p2_weapon_adj = %d // P2: sect%d weapon-adj"
+                   % (leg["adj"], sid))
+        new.append("    -> p2_w%d" % sid)
+    new.append("- (p2_w%d)" % sid)
+    new.append("-> fw_skill_test(roll, %d) -> // P2: skill-test sect%d"
+               % (ent["kind"], sid))
+    new.extend(branches_lines("fw_skill_test_total",
+                              ent["le"], ent["targets"]))
+    lines[ridx + 1:bend + 1] = new
+    return True
+
+
+ERASE_ITEMS = [(1, "Solar Torch"), (2, "HE Grenade"), (3, "Binoculars"),
+               (4, "Compass"), (5, "CB Radio"), (6, "Signal Flare"),
+               (7, "Flexible Saw"), (8, "Geiger Counter"), (9, "Rope"),
+               (10, "Telescope"), (11, "Welding Torch"),
+               (12, "Oxyacetylene"), (13, "Siren"),
+               (14, "Leviathan Missile"), (15, "Bolt Cutters"),
+               (16, "Fire Extinguisher")]
+ERASE_IDS = {1: "SolarTorch", 2: "HEGrenade", 3: "Binoculars",
+             4: "Compass", 5: "CBRadio", 6: "SignalFlare",
+             7: "FlexibleSaw", 8: "GeigerCounter", 9: "Rope",
+             10: "Telescope", 11: "WeldingTorch", 12: "Oxyacetylene",
+             13: "Siren", 14: "LeviathanMissile", 15: "BoltCutters",
+             16: "FireExtinguisher"}
+
+
+def apply_erase_one(lines, ent, sid):
+    # Printed erase-one-item-of-choice (sect139): menu of the
+    # carried Backpack LIST items, take-nothing leg only when
+    # no LIST item is carried (Meals are counted items, not
+    # LIST members, and must not hide the fallback leg).
+    idxs = [i for i, ln in enumerate(lines)
+            if ln.strip().startswith("-> sect")]
+    if len(idxs) != 1:
+        raise PatchError("sect%d: erase-one needs exactly 1 pure divert"
+                         % sid)
+    i = idxs[0]
+    m = DIVERT_RE.search(lines[i])
+    if not m or int(m.group(1)) != ent["target"]:
+        raise PatchError("sect%d: erase-one target drifted" % sid)
+    indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+    new = ["// P2: erase-one sect%d" % sid]
+    for code, name in ERASE_ITEMS:
+        lab = "Erase the %s." % name
+        new.append("%s+ {backpack_items ? %s} [%s] **%s**<br>"
+                   % (indent, ERASE_IDS[code], lab, lab))
+        new.append("%s    %s" % (indent, call_line(
+            ["fw_take_pack", [code]], sid, ent["c"])))
+        new.append("%s    -> sect%d" % (indent, ent["target"]))
+    lab = "Erase nothing (no Backpack item carried)."
+    new.append("%s+ {backpack_count() - meals == 0} [%s] **%s**<br>"
+               % (indent, lab, lab))
+    new.append("%s    -> sect%d" % (indent, ent["target"]))
+    lines[i:i + 1] = new
+    return True
+
+
+def apply_give_all_9mm(lines, ent, sid):
+    # Deduct the entire 9mm holding (sect229 give-all leg):
+    # loud count, then the holding goes to zero.
+    todo_idxs = [i for i, ln in enumerate(lines) if "// TODO(" in ln]
+    if todo_idxs:
+        at = todo_idxs[-1] + 1
+    else:
+        at = 1 if lines and lines[0].startswith("===") else 0
+    new = ["~ temp p2_given_9mm = ammo_9mm // P2: sect%d ammo" % sid,
+           "~ ammo_9mm = 0 // P2: sect%d ammo" % sid,
+           '{" "}**All 9mm ammunition given away: {p2_given_9mm} rounds. '
+           '9mm ammunition: {ammo_9mm}.** // P2: sect%d ammo' % sid]
+    lines[at:at] = new
     return True
 
 
@@ -498,10 +642,31 @@ def process_knot(sid, text, entries):
         elif op == "nav_cond":
             apply_nav_cond(lines, ent, sid)
             counts["nav-cond"] += 1
-    for ent in entries:
+        elif op == "before_roll":
+            apply_before_roll(lines, ent, sid)
+            counts["before-roll"] += 1
+        elif op == "branch_call":
+            apply_branch_call(lines, ent, sid)
+            counts["branch-call"] += 1
+        elif op == "weapon_skill_menu":
+            apply_weapon_skill_menu(lines, ent, sid)
+            counts["weapon-menu"] += 1
+        elif op == "give_all_9mm":
+            apply_give_all_9mm(lines, ent, sid)
+            counts["give-all-9mm"] += 1
+    # Descending choice index: each transform moves the divert
+    # off the choice line, shrinking choice_lines(), so later
+    # (lower) indices must be applied first within one knot.
+    choice_ops = [e for e in entries
+                  if e.get("op") in ("choice", "choice_body")]
+    choice_ops.sort(key=lambda e: -e.get("choice", 0))
+    for ent in choice_ops:
         if ent.get("op") == "choice":
             apply_choice_op(lines, ent, sid)
             counts["choice-calls"] += 1
+        else:
+            apply_choice_body(lines, ent, sid)
+            counts["choice-body-calls"] += 1
     for ent in entries:
         if ent.get("op") == "gate_choice":
             apply_gate_choice(lines, ent, sid)
@@ -510,6 +675,9 @@ def process_knot(sid, text, entries):
         if ent.get("op") == "pick_one":
             apply_pick_one(lines, ent, sid)
             counts["pick-one"] += 1
+        elif ent.get("op") == "erase_one":
+            apply_erase_one(lines, ent, sid)
+            counts["erase-one"] += 1
     top_groups = [e for e in entries if e.get("op") == "top"]
     if top_groups:
         top_groups.sort(key=lambda e: e.get("seq", 10))

@@ -918,3 +918,17 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
       TODOs 0; deterministic double ship build byte-identical
       (.bin 456816 B sha256 81667ae7, .media 693848 B,
       .eenk 384495 B, at SOURCE_DATE_EPOCH of the pre-commit HEAD).
+
+
+(ac) Shared presentation fixes from the Book 2 review round
+    Driven by book02/decisions.log (i); Book 1 mechanics and
+    state are unchanged. fw_give_drinks now reports the amount
+    actually taken after the 4-drink canteen cap (the loud line
+    previously overstated the requested n near full); the
+    skill-allocation header and the engine combat header now
+    print fully bold (previously mixed bold/plain lines). The
+    draft silent-strip Now/Then/Please allowance (book02 (i))
+    applies to silent knots here too. Verification: book01
+    builds 10/10 PASS, qa_state_bfs visited/expansions 49083
+    identical, deterministic double builds byte-identical
+    (bin 457776 bytes).

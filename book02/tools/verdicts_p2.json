@@ -224,8 +224,8 @@
   {
    "s": 18,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect61"
   },
   {
    "s": 18,
@@ -287,8 +287,8 @@
   {
    "s": 19,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect307"
   },
   {
    "s": 19,
@@ -1400,8 +1400,8 @@
   {
    "s": 103,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect349"
   },
   {
    "s": 103,
@@ -1925,8 +1925,10 @@
   {
    "s": 139,
    "c": "item",
-   "d": "deferred",
-   "l": "erase-one-item-choice-unspecified"
+   "d": "coded",
+   "l": "erase-one-item-of-choice",
+   "op": "erase_one",
+   "target": 110
   },
   {
    "s": 140,
@@ -2350,8 +2352,8 @@
   {
    "s": 176,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor"
   },
   {
    "s": 178,
@@ -2565,8 +2567,8 @@
   {
    "s": 197,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-from-predecessor"
+   "d": "inert",
+   "l": "already-charged-at-predecessor"
   },
   {
    "s": 198,
@@ -2869,8 +2871,9 @@
   {
    "s": 229,
    "c": "ammo",
-   "d": "deferred",
-   "l": "give-kate-last-bullets-count-unspecified"
+   "d": "coded",
+   "l": "give-all-9mm-to-kate",
+   "op": "give_all_9mm"
   },
   {
    "s": 229,
@@ -3585,8 +3588,11 @@
   {
    "s": 267,
    "c": "item",
-   "d": "inert",
-   "l": "unlisted-item"
+   "d": "coded",
+   "l": "bolt-cutters-gate",
+   "op": "gate_choice",
+   "choice": 0,
+   "cond": "backpack_items ? BoltCutters"
   },
   {
    "s": 268,
@@ -3757,8 +3763,8 @@
   {
    "s": 292,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-unspecified"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect61"
   },
   {
    "s": 292,
@@ -3820,7 +3826,7 @@
    "s": 301,
    "c": "ammo",
    "d": "inert",
-   "l": "already-coded-gate"
+   "l": "gate-only"
   },
   {
    "s": 302,
@@ -4039,8 +4045,8 @@
   {
    "s": 318,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect307"
   },
   {
    "s": 318,
@@ -4378,14 +4384,294 @@
   {
    "s": 349,
    "c": "skill",
-   "d": "deferred",
-   "l": "weapon-modifier-unspecified"
+   "d": "coded",
+   "l": "rnt-shooting-weapon-total",
+   "op": "weapon_skill_menu",
+   "kind": 18,
+   "le": [
+    6
+   ],
+   "targets": [
+    31,
+    103
+   ],
+   "legs": [
+    {
+     "kind": 1,
+     "weapon": "Pistol",
+     "adj": -1,
+     "label": "Pistol."
+    },
+    {
+     "kind": 2,
+     "weapon": "MachinePistol",
+     "adj": 2,
+     "label": "Machine Pistol."
+    },
+    {
+     "kind": 3,
+     "weapon": "Shotgun",
+     "adj": 2,
+     "label": "Shotgun."
+    },
+    {
+     "kind": 4,
+     "weapon": "Rifle",
+     "adj": -1,
+     "label": "Rifle."
+    }
+   ]
   },
   {
    "s": 350,
    "c": "item",
    "d": "inert",
    "l": "mention"
+  },
+  {
+   "s": 307,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle",
+   "op": "before_roll",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 61,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-61",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 61,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-61",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 61,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-61",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 61,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-61",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 10,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-again",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 27,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-again",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 142,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-again",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 319,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-again",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 40,
+   "c": "ammo",
+   "d": "coded",
+   "l": "snap-shot-pistol",
+   "op": "branch_call",
+   "target": 197,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 95,
+   "c": "ammo",
+   "d": "coded",
+   "l": "snap-shot-rifle",
+   "op": "branch_call",
+   "target": 197,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 181,
+   "c": "ammo",
+   "d": "coded",
+   "l": "snap-shot-shotgun",
+   "op": "branch_call",
+   "target": 197,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 48,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-bolt-cutters",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      15
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-bolt-cutters",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      15
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 232,
+   "c": "item",
+   "d": "coded",
+   "l": "loot-fire-extinguisher",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      16
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 150,
+   "c": "item",
+   "d": "coded",
+   "l": "fire-extinguisher-gate",
+   "op": "gate_choice",
+   "choice": 0,
+   "cond": "backpack_items ? FireExtinguisher"
   }
  ]
 }

@@ -34,7 +34,7 @@ QA = {
     "expected_terminals": [14, 31, 39, 74, 117, 127, 151, 170, 174, 182, 192, 198, 203, 235, 247, 262, 263, 273, 278, 297, 298, 322, 350],
     "expected_combat_params": {"21": [[18, 26, 0, 0, -1]], "119": [[16, 25, 0, 0, -1]], "136": [[15, 24, 0, 0, -1]], "140": [[7, 19, 0, 0, -1]], "157": [[15, 25, 0, 0, -1]], "158": [[11, 16, 0, 0, -1]], "163": [[18, 27, 0, 0, -1]], "166": [[16, 27, 0, 0, -1]], "186": [[15, 24, 0, 0, -1]], "212": [[16, 25, 0, 0, -1]], "240": [[15, 23, 0, 0, -1]], "242": [[18, 27, 0, 0, -1]], "255": [[11, 16, 0, 0, -1]], "256": [[16, 24, 0, 0, -1]], "264": [[16, 25, 0, 0, -1]], "286": [[11, 23, 0, 0, -1]], "302": [[12, 25, 1, 0, -1]], "335": [[19, 26, 0, 0, -1]], "337": [[15, 24, 0, 0, -1]], "339": [[15, 26, 0, 0, -1]]},
     "expected_crt_sha256": "c26ff5d7b233436e7c6b667863952738152e355315a0bb3fa9d7d382618ce18e",
-    "expected_gated_count": 22,
+    "expected_gated_count": 26,  # review round: +349 weapon menu, +139 erase-one menu, +267/+150 item gates
     # Graph-orphan cluster measured in the draft graph: sect52 is
     # the sect129 puzzle-answer confirmation sect (entered in
     # print by answer number, no incoming divert) and sect300 is
@@ -48,9 +48,10 @@ QA = {
     #   mentions with coded ignore-rounds sub-mechanics (157, 158,
     #   255, 286) or temp-mod (21); Kate-kept or enemy ammunition
     #   (36, 71, 194, 235, 244, 272); ammunition-chest scenery
-    #   (198, 219); verdict-deferred deductions (18 relevant
-    #   rounds, 78/144/229 give-to-Kate amounts, 328 unspecified
-    #   firing kind).
+    #   (198, 219); verdict-deferred deductions (78/144 give-to-Kate
+    #   amounts, 328 unspecified firing kind; review round
+    #   coded the predecessor-charged deductions at 18/19/176/
+    #   197/292/318 and the give-all deduction at 229).
     # meal: enemy/shared-meal mentions only (12, 58, 111, 216, 296).
     # water: river/watercourse scenery (25, 42, 154, 194, 205,
     #   211, 252, 290, 312, 317); Kate-kept canteen mentions
@@ -62,7 +63,7 @@ QA = {
     #   total coded in the tunnel (202), plain mentions (155, 270),
     #   verdict-deferred erase fallbacks (207, 227).
     "signal_nocode_allow": {
-        "ammo": [8, 18, 21, 36, 71, 78, 144, 148, 157, 158, 177, 194, 198, 200, 219, 225, 229, 235, 244, 255, 268, 272, 282, 286, 301, 328],
+        "ammo": [8, 18, 21, 36, 71, 78, 144, 148, 157, 158, 177, 194, 198, 200, 219, 225, 235, 244, 255, 268, 272, 282, 286, 301, 328],
         "meal": [12, 58, 111, 216, 296],
         "water": [18, 25, 36, 42, 44, 71, 154, 175, 194, 204, 205, 211, 252, 260, 290, 312, 317, 321],
         "medikit": [83, 155, 202, 207, 227, 270, 333],
@@ -74,14 +75,14 @@ QA = {
     # qa_fuzz/qa_full cannot model those totals, so they are
     # manually verified against the printed ranges and skipped
     # by design. The remaining RNT sects are pure picks.
-    "rnt_mix_skip": [2, 7, 13, 20, 40, 43, 55, 65, 70, 72, 77, 79, 84, 86, 93, 95, 116, 118, 131, 154, 159, 164, 165, 181, 202, 209, 214, 217, 219, 224, 228, 246, 254, 272, 276, 289, 299, 306, 307, 310, 316, 323, 326, 347],
+    "rnt_mix_skip": [2, 7, 13, 20, 40, 43, 55, 65, 70, 72, 77, 79, 84, 86, 93, 95, 116, 118, 131, 154, 159, 164, 165, 181, 202, 209, 214, 217, 219, 224, 228, 246, 254, 272, 276, 289, 299, 306, 307, 310, 316, 323, 326, 347, 349],
     # Digit+keyword prose hits with no chart instruction (no TODO,
     # no mech-code after the Phase 4 token updates), grouped in
     # decisions.log (g): false-positive co-occurrences (1, 16, 66,
     # 90, 99, 167, 199, 291, 309), the puzzle-answer orphan sect
     # (52), enemy-weapon terminal prose (235, 263), and the
-    # sect318 relevant-rounds deduction (verdict-deferred,
-    # fire kind path-dependent).
+    # sect318 relevant-rounds deduction (charged at sect307;
+    # the prose co-occurrence remains in the knot).
     "mech_untodoed_allow": [1, 16, 52, 66, 90, 99, 167, 199, 235, 263, 291, 309, 318],
     # Readability hard rule armed: the draft paginates
     # >40-wrapped knots with // P1: stitches; any future remainder
@@ -131,6 +132,22 @@ QA = {
         "=== fw_empty_canteen ===",
         "=== fw_restore_end(n) ===",
         "p2_add = fw_driving + fw_shooting",
+        # Review round: veteran stepper numbers, Book-2 tunnel
+        # bodies, LIST codes 15/16 enumeration.
+        "~ fw_skill_points_left = 4",
+        "fw_cs > 19",
+        "fw_end_max > 29",
+        "medikit_units > 12",
+        "water_drinks > 4",
+        "ammo_762 + vet_add > 20",
+        "ammo_12g + vet_add > 10",
+        "fw_stealth_extra_penalty = 2",
+        "fw_stealth_extra_penalty = 0",
+        "p2_add = fw_end + fw_stealth_eff()",
+        "p2_add = fw_shooting + fw_p2_weapon_adj",
+        "backpack_items ? WeldingTorch",
+        "backpack_items ? BoltCutters",
+        "backpack_items ? FireExtinguisher",
     ],
     "knot_asserts": [
         [350, "fw_victory_chart"],
@@ -201,6 +218,161 @@ QA = {
         [157, "fw_give_leviathan"],
         [328, "fw_give_leviathan"],
         [120, "fw_drop_leviathan"],
+        # Review round pins: entry-loss amounts.
+        [55, "fw_end = fw_end - 6"],
+        [86, "fw_end = fw_end - 3"],
+        [209, "fw_end = fw_end - 2"],
+        [119, "fw_end = fw_end - 1"],
+        [186, "fw_end = fw_end - 3"],
+        [256, "fw_end = fw_end - 2"],
+        # Review round: skill-test kind + first threshold
+        # for every remaining skill_rnt sect (P1 hand incl.).
+        [2, "fw_skill_test(roll, 10)"],
+        [2, "{fw_skill_test_total <= 10:"],
+        [7, "fw_skill_test(roll, 4)"],
+        [7, "{fw_skill_test_total <= 11:"],
+        [13, "fw_skill_test(roll, 10)"],
+        [13, "{fw_skill_test_total <= 12:"],
+        [20, "fw_skill_test(roll, 9)"],
+        [20, "- fw_skill_test_total <= 10:"],
+        [40, "fw_skill_test(roll, 13)"],
+        [40, "{fw_skill_test_total <= 18:"],
+        [43, "fw_skill_test(roll, 6)"],
+        [43, "- fw_skill_test_total <= 8:"],
+        [55, "fw_skill_test(roll, 4)"],
+        [55, "{fw_skill_test_total <= 11:"],
+        [70, "fw_skill_test(roll, 2)"],
+        [70, "- fw_skill_test_total <= 4:"],
+        [72, "fw_skill_test(roll, 2)"],
+        [72, "{fw_skill_test_total <= 4:"],
+        [77, "fw_skill_test(roll, 1)"],
+        [77, "{fw_skill_test_total <= 6:"],
+        [79, "fw_skill_test(roll, 3)"],
+        [79, "{fw_skill_test_total <= 7:"],
+        [84, "fw_skill_test(roll, 1)"],
+        [84, "{fw_skill_test_total <= 7:"],
+        [86, "fw_skill_test(roll, 10)"],
+        [86, "{fw_skill_test_total <= 13:"],
+        [93, "fw_skill_test(roll, 3)"],
+        [93, "{fw_skill_test_total <= 8:"],
+        [95, "fw_skill_test(roll, 13)"],
+        [95, "{fw_skill_test_total <= 19:"],
+        [116, "fw_skill_test(roll, 1)"],
+        [116, "{fw_skill_test_total <= 3:"],
+        [118, "fw_skill_test(roll, 9)"],
+        [118, "{fw_skill_test_total <= 13:"],
+        [131, "fw_skill_test(roll, 4)"],
+        [131, "{fw_skill_test_total <= 8:"],
+        [154, "fw_skill_test(roll, 13)"],
+        [154, "{fw_skill_test_total <= 28:"],
+        [159, "fw_skill_test(roll, 3)"],
+        [159, "{fw_skill_test_total <= 7:"],
+        [164, "fw_skill_test(roll, 3)"],
+        [164, "{fw_skill_test_total <= 6:"],
+        [165, "fw_skill_test(roll, 2)"],
+        [165, "{fw_skill_test_total <= 8:"],
+        [181, "fw_skill_test(roll, 13)"],
+        [181, "{fw_skill_test_total <= 15:"],
+        [209, "fw_skill_test(roll, 9)"],
+        [209, "{fw_skill_test_total <= 13:"],
+        [214, "fw_skill_test(roll, 1)"],
+        [214, "{fw_skill_test_total <= 4:"],
+        [219, "fw_skill_test(roll, 3)"],
+        [219, "- fw_skill_test_total <= 5:"],
+        [224, "fw_skill_test(roll, 9)"],
+        [224, "{fw_skill_test_total <= 13:"],
+        [228, "fw_skill_test(roll, 3)"],
+        [228, "{fw_skill_test_total <= 5:"],
+        [254, "fw_skill_test(roll, 2)"],
+        [254, "{fw_skill_test_total <= 8:"],
+        [276, "fw_skill_test(roll, 4)"],
+        [276, "{fw_skill_test_total <= 4:"],
+        [289, "fw_skill_test(roll, 4)"],
+        [289, "{fw_skill_test_total <= 11:"],
+        [299, "fw_skill_test(roll, 3)"],
+        [299, "{fw_skill_test_total <= 6:"],
+        [306, "fw_skill_test(roll, 9)"],
+        [306, "{fw_skill_test_total <= 9:"],
+        [310, "fw_skill_test(roll, 2)"],
+        [310, "- fw_skill_test_total <= 8:"],
+        [316, "fw_skill_test(roll, 3)"],
+        [316, "{fw_skill_test_total <= 7:"],
+        [323, "fw_skill_test(roll, 1)"],
+        [323, "{fw_skill_test_total <= 6:"],
+        [326, "fw_skill_test(roll, 2)"],
+        [326, "{fw_skill_test_total <= 7:"],
+        [347, "fw_skill_test(roll, 10)"],
+        [347, "{fw_skill_test_total <= 10:"],
+        # Review round: remaining threshold diverts.
+        [64, "- fw_end + fw_stealth_eff() <= 10:"],
+        [64, "- fw_end + fw_stealth_eff() <= 16:"],
+        [128, "{fw_fieldcraft + fw_perception <= 8:"],
+        [206, "- fw_perception + fw_stealth_eff() <= 5:"],
+        [206, "- fw_perception + fw_stealth_eff() <= 8:"],
+        [218, "{fw_end + fw_perception <= 22:"],
+        [253, "- fw_end + fw_stealth_eff() <= 10:"],
+        [253, "- fw_end + fw_stealth_eff() <= 16:"],
+        [265, "- fw_perception + fw_stealth_eff() <= 5:"],
+        [265, "- fw_perception + fw_stealth_eff() <= 8:"],
+        [287, "- fw_end + fw_stealth_eff() <= 12:"],
+        [287, "- fw_end + fw_stealth_eff() <= 18:"],
+        [292, "{fw_end + fw_stealth_eff() <= 17:"],
+        # Review round: remaining loot Meal/Drink gains.
+        [36, "fw_give_meals(1)"],
+        [71, "fw_give_meals(1)"],
+        [101, "fw_give_meals(1)"],
+        [101, "fw_give_drinks(2)"],
+        [123, "fw_give_drinks(3)"],
+        [126, "fw_give_meals(5)"],
+        [126, "fw_give_drinks(3)"],
+        [138, "fw_give_drinks(3)"],
+        [237, "fw_give_drinks(3)"],
+        [239, "fw_give_drinks(3)"],
+        [248, "fw_give_meals(5)"],
+        [248, "fw_give_drinks(3)"],
+        [253, "fw_give_drinks(2)"],
+        [266, "fw_give_drinks(3)"],
+        [331, "fw_give_drinks(3)"],
+        [348, "fw_give_meals(5)"],
+        [348, "fw_give_drinks(3)"],
+        # Review round: pick-one legs, rounds menus, sect320.
+        [80, "fw_give_ammo(2, 5)"],
+        [80, "fw_give_ammo(3, 4)"],
+        [308, "fw_give_missile(1)"],
+        [308, "fw_give_ammo(1, 12)"],
+        [308, "fw_give_ammo(2, 2)"],
+        [308, "fw_give_ammo(3, 5)"],
+        [38, "fw_shoot_n(3, fw_p2_rounds)"],
+        [38, "fw_driving + fw_shooting + fw_p2_rounds <= 5"],
+        [179, "fw_shoot_n(1, fw_p2_rounds)"],
+        [179, "fw_driving + fw_shooting + fw_p2_rounds <= 8"],
+        [279, "fw_driving + fw_shooting + fw_p2_rounds <= 6"],
+        [320, "fw_offer_medikit"],
+        [320, "restore_end(1)"],
+        [279, "~ fw_p2_rounds = 1"],
+        [279, "~ fw_p2_rounds = 2"],
+        [279, "~ fw_p2_rounds = 3"],
+        [279, "~ fw_p2_rounds = 4"],
+        # Review round: predecessor-charged firings and
+        # the sect349/139/229 coded mechanics.
+        [61, "fw_shoot(1)"],
+        [61, "fw_shoot(2)"],
+        [61, "fw_shoot(3)"],
+        [61, "fw_shoot(4)"],
+        [307, "fw_shoot(4)"],
+        [349, "fw_p2_weapon_adj = -1"],
+        [349, "fw_p2_weapon_adj = 2"],
+        [349, "fw_skill_test(roll, 18)"],
+        [349, "fw_skill_test_total <= 6"],
+        [139, "fw_take_pack(1)"],
+        [139, "fw_take_pack(16)"],
+        [139, "backpack_count() - meals == 0"],
+        [229, "ammo_9mm = 0"],
+        [229, "p2_given_9mm"],
+        [48, "fw_give_pack(15)"],
+        [237, "fw_give_pack(15)"],
+        [232, "fw_give_pack(16)"],
+        [65, "Rounds wished: {fw_p2_rounds}"],
     ],
     "knot_asserts_ordered": [
         [55, "P1: entry-loss sect55", "fw_skill_test(roll, 4)"],
@@ -211,6 +383,21 @@ QA = {
         [256, "P1: entry-loss sect256", "-> combat("],
         [119, "fw_weapon_delay_rounds = 2", "-> combat("],
         [166, "temp_cs_mod_start_round = 3", "-> combat("],
+        # Review round: ignore-rounds set before combat, delayed
+        # temp value, fire-again/snap-shot second charges (the
+        # second fw_shoot occurrence follows the gate/roll).
+        [157, "fw_combat_ignore_enemy_rounds = 2", "-> combat("],
+        [158, "fw_combat_ignore_rounds = 2", "-> combat("],
+        [255, "fw_combat_ignore_rounds = 2", "-> combat("],
+        [286, "fw_combat_ignore_rounds = 2", "-> combat("],
+        [166, "temp_cs_mod = 2", "temp_cs_mod_start_round = 3"],
+        [10, "can_fire(4)", "sect10 ammo choice0"],
+        [27, "can_fire(1)", "sect27 ammo choice0"],
+        [142, "can_fire(2)", "sect142 ammo choice0"],
+        [319, "can_fire(3)", "sect319 ammo choice0"],
+        [40, "fw_skill_test(roll, 13)", "fw_shoot(1) -> // P2: sect40 ammo\n    -> sect197"],
+        [95, "fw_skill_test(roll, 13)", "fw_shoot(4) -> // P2: sect95 ammo\n    -> sect197"],
+        [181, "fw_skill_test(roll, 13)", "fw_shoot(3) -> // P2: sect181 ammo\n    -> sect197"],
     ],
     # Quiet hand-RNT negative pins: in the silent hand sects
     # neither the loud pick line nor any bold branch label may
@@ -221,6 +408,10 @@ QA = {
         [95, "**You pick"], [95, "**If"],
         [306, "**You pick"], [306, "**If"],
         [310, "**You pick"], [310, "**If"],
+        # Review round: sect154 prompt sentence stripped by the
+        # draft silent pattern; sect349 pure pick replaced.
+        [154, "Now add the combined figure"],
+        [349, "{roll <= 6:"],
     ],
     "choice_asserts": [
         # P1 calibre-fire gates (fire-again choices).
@@ -248,6 +439,15 @@ QA = {
         [346, 9, "backpack_items ? HEGrenade"],
         [346, 89, "backpack_items ? SignalFlare"],
         [346, 163, "(backpack_items ? Siren)"],
+        # Review round: remaining missile gates + new item gates.
+        [148, 245, "missile_weapon_count() > 0"],
+        [162, 328, "missile_weapon_count() > 0"],
+        [177, 349, "missile_weapon_count() > 0"],
+        [200, 112, "missile_weapon_count() > 0"],
+        [268, 222, "missile_weapon_count() > 0"],
+        [282, 348, "missile_weapon_count() > 0"],
+        [267, 123, "backpack_items ? BoltCutters"],
+        [150, 47, "backpack_items ? FireExtinguisher"],
     ],
     "danger_choices": {},  # measured (Danger!) census is 0; any future tag must pin here
     # --- qa_state_bfs / qa_ink_harness ---

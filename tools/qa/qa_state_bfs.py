@@ -1354,6 +1354,12 @@ class Model:
             s = sk("fw_shooting")
             r = b.loc.get("fw_p2_rounds", (0, 0))
             return (s[0] + r[0], s[1] + r[1])
+        if kind == 18:
+            # Book 2 review sect349: Shooting + weapon-kind
+            # adjustment (fw_p2_weapon_adj set by the menu leg).
+            s = sk("fw_shooting")
+            r = b.loc.get("fw_p2_weapon_adj", (-1, 2))
+            return (s[0] + r[0], s[1] + r[1])
         if kind == 16:
             if eff[1] < 4:
                 return (0, 0)
