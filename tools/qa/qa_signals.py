@@ -34,7 +34,9 @@ BOOK = str(cfg.get("book") or BOOK_DIR.name[4:])
 print(f"BOOK {BOOK} dir={BOOK_DIR.name} (diagnostic gate)")
 
 knots, _ = _common.load_knots(BOOK_DIR)
-txts = {sid: "\n".join(lines) for sid, lines in knots.items()}
+txts = {sid: chr(10).join(lines) for sid, lines in knots.items()}
+txts_code = {sid: chr(10).join(_common.strip_ink_comment(_ln) for _ln in lines)
+             for sid, lines in knots.items()}
 fails = []
 
 # orphan_allow incoming/outgoing (sect numbers only)
@@ -75,7 +77,7 @@ for k in sorted(sig):
     print(f"  {k}: count={len(sects)} sects={sects}")
 
 COMBAT_RE = re.compile(r'->\s*combat\s*\(".*?",\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+),\s*(-?\d+)')
-combat_true = sorted(s for s in knots if COMBAT_RE.search(txts[s]))
+combat_true = sorted(s for s in knots if COMBAT_RE.search(txts_code[s]))
 allow_sects = sorted({s for s in knots for m in COMBAT_RE.finditer(txts[s]) if m.group(3) == "1"})
 print(f"combat true_knots={combat_true} count={len(combat_true)}")
 print(f"combat allow_evasion_sects={allow_sects}")
@@ -98,7 +100,7 @@ CODE_RE = {
 allow = cfg.get("signal_nocode_allow", {}) or {}
 for cat, code_re in CODE_RE.items():
     sects = sorted(set(sig.get(cat, [])))
-    uncovered = [s for s in sects if not code_re.search(txts.get(s, ""))]
+    uncovered = [s for s in sects if not code_re.search(txts_code.get(s, ""))]
     allowed = sorted(set(allow.get(cat, [])))
     bad = [s for s in uncovered if s not in allowed]
     print(f"{cat}: signal={len(sects)} uncovered={bad} allow={allowed}")

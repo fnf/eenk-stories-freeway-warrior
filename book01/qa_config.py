@@ -209,4 +209,7 @@ QA = {
     "harness_steps": 300,
     "harness_rnt": 5,
     "harness_seed": 1,
+    # Review round (decisions book03 (j) pattern): executed
+    # probe families for tunnels this book carries.
+    "harness_probe_extras": ["spend_medikit", "give_medikit", "refill_water", "shoot_n_kinds", "skill_kinds"],
 }

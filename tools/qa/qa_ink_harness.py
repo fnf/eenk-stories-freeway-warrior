@@ -209,7 +209,7 @@ _RESET = ["~ fw_dead = 0", "~ temp_cs_mod = 0", "~ fw_end_max = 20",
           "~ fw_skill_test_pick = 0", "~ fw_p2_rounds = 0"]
 
 
-def _scenarios(extra_kinds=()):
+def _scenarios(extra_kinds=(), extras=()):
     """(lines, expected) pairs; expected maps tag -> exact fields."""
     groups = []
 
@@ -306,6 +306,59 @@ def _scenarios(extra_kinds=()):
         {"close_n": 0, "missile_n": 0, "knife": 0, "has_knife": 0})
     grp([], ["-> fw_give_pack(9) ->"], "P30",
         {"pack_n": 1, "pack_used": 1})
+    # Book-gated extra probe families (qa_config harness_probe_extras;
+    # each token names tunnels the book's rules.ink actually carries).
+    # Review round (j): executed coverage for tunnels the chunks call.
+    extras = set(extras or ())
+    if "restore_end" in extras:
+        grp(["~ fw_end = 18"], ["-> fw_restore_end(4) ->"], "P34",
+            {"end": 20, "end_max": 20})
+        grp(["~ fw_end = 10"], ["-> fw_restore_end(4) ->"], "P35",
+            {"end": 14})
+    if "spend_medikit" in extras:
+        grp(["~ medikit_units = 2"], ["-> fw_spend_medikit ->"], "P36",
+            {"medikits": 1, "end": 20})
+        grp(["~ medikit_units = 0"], ["-> fw_spend_medikit ->"], "P37",
+            {"medikits": 0, "end": 20})
+    if "take_pack" in extras:
+        grp(["~ backpack_items = (Rope)"], ["-> fw_take_pack(9) ->"], "P38",
+            {"pack_n": 0, "pack_used": 0})
+        grp([], ["-> fw_take_pack(9) ->"], "P39",
+            {"pack_n": 0, "pack_used": 0})
+    if "give_medikit" in extras:
+        grp(["~ medikit_units = 10"], ["-> fw_give_medikit(4) ->"], "P40",
+            {"medikits": 10})
+        grp(["~ medikit_units = 5"], ["-> fw_give_medikit(4) ->"], "P41",
+            {"medikits": 9})
+    if "refill_water" in extras:
+        grp(["~ water_drinks = 0"], ["-> fw_refill_water ->"], "P42",
+            {"drinks": 4})
+        grp(["~ water_drinks = 4", "~ medikit_units = 2"],
+            ["-> fw_refill_water_cost1 ->"], "P43",
+            {"drinks": 4, "medikits": 2})
+    if "shoot_n_kinds" in extras:
+        grp(["~ missile_weapons = (MachinePistol)", "~ ammo_9mm = 12"],
+            ["-> fw_shoot_n(2, 2) ->"], "P44", {"ammo9": 0})
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 1"],
+            ["-> fw_shoot_n(3, 2) ->"], "P45", {"ammo12g": 1})
+    if "shoot_n_rounds" in extras:
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 1",
+             "~ fw_p2_rounds = 5"],
+            ["-> fw_shoot_n(3, 2) ->"], "P46",
+            {"ammo12g": 1, "p2_rounds": 0})
+    if "skill_kinds" in extras:
+        # RESET: pick 3, Driving 4, Shooting 5, Field 3, Stealth 6
+        # (effective 6 with an empty pack), Perception 4, END 20.
+        for _tag, _kind, _total in (
+                ("P47", 2, 7), ("P48", 4, 7), ("P49", 5, 6),
+                ("P50", 6, 14), ("P51", 9, 11), ("P52", 10, 13)):
+            grp([], ["-> fw_skill_test(3, %d) ->" % _kind], _tag,
+                {"skill_total": _total})
+    if "last_fired_kind" in extras:
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 2",
+             "~ fw_last_fired_kind = 3"],
+            ["-> fw_shoot(fw_last_fired_kind) ->"], "P53",
+            {"ammo12g": 1})
     # restore a sane loadout so the story play after the probes runs
     # armed (the probe block must not cripple the ledger playthrough)
     grp(["~ close_weapons = (HuntingKnife)", "~ fw_has_knife = 1",
@@ -317,11 +370,11 @@ def _scenarios(extra_kinds=()):
     return groups
 
 
-def _build_probe_lines(extra_kinds=()):
+def _build_probe_lines(extra_kinds=(), extras=()):
     """Deterministic probe block: reset, calls, snapshot per tag."""
     out = []
     expected = {}
-    for glines, gexp in _scenarios(extra_kinds):
+    for glines, gexp in _scenarios(extra_kinds, extras):
         tags = list(gexp.keys())
         if tags in (["P26", "P27"],) or set(tags) == {"P26", "P27"}:
             out.extend(glines)  # snapshots embedded for the knife pair
@@ -484,10 +537,22 @@ def play_interactive(cpp, json_path, err_path, policy, rng, steps,
                 choice = 1
             elif policy == "last":
                 choice = count
-            elif policy == "advance":
+            elif policy in ("advance", "veteran"):
                 labs = trailing_choice_labels(
                     segment.decode("utf-8", "replace"))
-                choice = _advance_pick(labs, count, pick_hist)
+                choice = None
+                if policy == "veteran":
+                    for _i, _lab in enumerate(labs, 1):
+                        if "eteran" in _lab.lower():
+                            choice = _i
+                            break
+                    if choice is None:
+                        for _i, _lab in enumerate(labs, 1):
+                            if _lab.strip().lower().startswith("done"):
+                                choice = _i
+                                break
+                if choice is None:
+                    choice = _advance_pick(labs, count, pick_hist)
                 if labs and len(labs) == count:
                     pick_step[0] += 1
                     pick_hist[labs[choice - 1]] = pick_step[0]
@@ -534,7 +599,7 @@ def play_fixed(cpp, json_path, snap_path, n_choices, timeout_s=120):
 
 
 def build_variant(book, inklecate, td, rnt_digit=None, ledger=False,
-                  probes=False, extra_probe_kinds=()):
+                  probes=False, extra_probe_kinds=(), extra_probes=()):
     root = pathlib.Path(td) / "fw"
     engine_dst = root / "engine"
     engine_dst.mkdir(parents=True)
@@ -546,7 +611,7 @@ def build_variant(book, inklecate, td, rnt_digit=None, ledger=False,
                     book_dst / "rules.ink")
     full_dst = book_dst / "build" / "full"
     full_dst.mkdir(parents=True)
-    probe_lines, _exp = (_build_probe_lines(extra_probe_kinds) if probes else ([], {}))
+    probe_lines, _exp = (_build_probe_lines(extra_probe_kinds, extra_probes) if probes else ([], {}))
     n_injected = 0
     for ink in (FW_ROOT / ("book" + book) / "build" / "full").glob("*.ink"):
         if ledger and ink.name.startswith("sections_"):
@@ -694,7 +759,8 @@ def main(argv=None):
                                           rnt_digit=args.rnt,
                                           ledger=args.ledger,
                                           probes=args.probes,
-                                          extra_probe_kinds=[int(k) for k in cfg.get("harness_skill_probe_kinds", [])])
+                                          extra_probe_kinds=[int(k) for k in cfg.get("harness_skill_probe_kinds", [])],
+                                          extra_probes=[str(x) for x in cfg.get("harness_probe_extras", [])])
             except Exception as exc:
                 print("ERROR: variant build failed: %s" % exc,
                       file=sys.stderr)
@@ -731,7 +797,9 @@ def main(argv=None):
             fails.append("choices_over8=%d" % over8)
         obs, probes_seen = _parse_snaps(res.stdout)
         if args.probes:
-            _lines, expected = _build_probe_lines([int(k) for k in cfg.get("harness_skill_probe_kinds", [])])
+            _lines, expected = _build_probe_lines(
+                [int(k) for k in cfg.get("harness_skill_probe_kinds", [])],
+                [str(x) for x in cfg.get("harness_probe_extras", [])])
             bad_tags = []
             for tag in sorted(expected):
                 got = probes_seen.get(tag)
@@ -764,6 +832,38 @@ def main(argv=None):
                 print("LEDGER obs=0 violations=%s" % (vtxt,))
             for kname in sorted(viol):
                 fails.append("ledger_%s=%d" % (kname, viol[kname]))
+        if cfg.get("harness_veteran_play"):
+            vet_dir = scratch / "veteran"
+            vet_dir.mkdir(exist_ok=True)
+            vet_json = vet_dir / json_copy.name
+            shutil.copyfile(json_copy, vet_json)
+            res_v = play_interactive(
+                cpp, vet_json, vet_dir / "vet.err", "veteran",
+                random.Random(args.seed), steps, snapshot_at=None)
+            err_v = (vet_dir / "vet.err").stat().st_size
+            vobs, vprobes = _parse_snaps(res_v.stdout)
+            v_mism = 0
+            if args.probes:
+                _vl, _vexp = _build_probe_lines(
+                    [int(k) for k in cfg.get("harness_skill_probe_kinds", [])],
+                    [str(x) for x in cfg.get("harness_probe_extras", [])])
+                for _tag, _want in _vexp.items():
+                    _got = vprobes.get(_tag) or {}
+                    v_mism += sum(1 for _f, _w in _want.items()
+                                  if _got.get(_f) != _w)
+            v_viol = {}
+            if args.ledger:
+                v_viol, _vsumm = check_ledger(vobs)
+            over8_v = sum(n for size, n in res_v.choice_hist.items()
+                          if size > 8)
+            print("VETERAN prompts=%d rc=%s stderr=%d probe_mismatches=%d "
+                  "ledger_violations=%s over8=%d ended_early=%s"
+                  % (res_v.prompts, res_v.rc, err_v, v_mism,
+                     dict(sorted(v_viol.items())) if v_viol else 0,
+                     over8_v, res_v.ended_early))
+            if (res_v.timed_out or res_v.rc != 0 or err_v
+                    or res_v.prompts == 0 or over8_v or v_mism or v_viol):
+                fails.append("veteran_play")
         snap_json = scratch / "snap.json"
         shutil.copyfile(json_copy, snap_json)
         snap_path = snap_json.with_suffix(".snap")

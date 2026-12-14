@@ -7,7 +7,7 @@ Counts/section-numbers/regexes only. Exit 0 pass, 1 fail, 2 usage/env error.
 FAIL (genuine violations, minus explicit per-book ALLOW):
   knots missing, unresolved diverts, orphans excl start/terminals,
   unreachable_bfs (BFS from sect1 excl start/terminals/orphan_allow),
-  choice audit viol_many/dup/long/digits, restore overlap, evade_max,
+  choice audit viol_many/dup/long/digits, evade_max,
   RNT partition, mech_untodoed, mech_nodigit (when scanned),
   danger/notice (config-listed death-leg/notice presence),
   readability over-limit (only when config readability_fail is true),
@@ -650,12 +650,15 @@ def main():
                       for _ln in _klines)
         if _silent and any("**You pick" in _ln or "**RNT pick" in _ln
                            or "**If" in _ln
-                           for _ln in _klines):
+                           for _ln in (_common.strip_ink_comment(_x)
+                                       for _x in _klines)):
             silent_rnt_viol.append(s)
     _rules_for_silent = book_dir / "rules.ink"
     if _rules_for_silent.exists():
-        _rules_text_silent = _rules_for_silent.read_text(
-            encoding="utf-8", errors="replace")
+        _rules_text_silent = chr(10).join(
+            _common.strip_ink_comment(_ln)
+            for _ln in _rules_for_silent.read_text(
+                encoding="utf-8", errors="replace").splitlines())
         if any(_ndl in _rules_text_silent for _ndl in ("**You pick", "**RNT pick", "**If")):
             silent_rnt_viol.append("rules:fw_skill_test")
     print(f"SILENT_RNT viol count={len(silent_rnt_viol)} list={silent_rnt_viol} (want [])")
@@ -670,7 +673,8 @@ def main():
     # sect103, review round). Sect numbers only, never prose.
     _paren_viol = []
     for _sid in sorted(knots):
-        _ktext = chr(10).join(knots[_sid])
+        _ktext = chr(10).join(_common.strip_ink_comment(_ln)
+                              for _ln in knots[_sid])
         _need = collections.Counter(re.findall(r"\(lose (?:an additional )?(\d+) ENDURANCE", _ktext))
         _coded = collections.Counter(re.findall(r"~ fw_end = fw_end - (\d+)\b", _ktext))
         if any(_coded[a] < n for a, n in _need.items()):

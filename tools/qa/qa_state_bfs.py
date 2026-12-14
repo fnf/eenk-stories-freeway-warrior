@@ -1112,8 +1112,10 @@ class Model:
         return [("fall", None, b)]
 
     # ----- tunnel model -----
-    def _ammo_charge_outcomes(self, b, kind, total):
+    def _ammo_charge_outcomes(self, b, kind, total, refusal_zero=False):
         if not (b.missile_mask & (1 << (kind - 1))):
+            if refusal_zero:
+                b.loc["fw_p2_rounds"] = (0, 0)
             return [("fall", None, b)]
         lo, hi = b.ammo_iv(kind)
         outs = []
@@ -1131,6 +1133,10 @@ class Model:
         if lo < total:
             bb = b.copy()
             set_iv(bb, (lo, min(hi, total - 1)))
+            if refusal_zero:
+                # fw_shoot_n refusal sets fw_p2_rounds = 0 in Ink;
+                # the caller's rounds-threshold branch must see 0.
+                bb.loc["fw_p2_rounds"] = (0, 0)
             outs.append(("fall", None, bb))
         return outs or [('fall', None, b)]
 
@@ -1225,9 +1231,16 @@ class Model:
             b.meals = 0
             return fall
         if name == "fw_give_medikit" and lits[0] is not None:
-            b.med_lo = min(MED_SAT, b.med_lo + lits[0])
-            b.med_hi = min(MED_SAT, b.med_hi + lits[0])
-            return fall
+            n = lits[0]
+            outs = []
+            if b.med_lo + n <= 12:
+                bb = b.copy()
+                bb.med_lo = b.med_lo + n
+                bb.med_hi = min(12, b.med_hi + n)
+                outs.append(("fall", None, bb))
+            if b.med_hi + n > 12:
+                outs.append(("fall", None, b.copy()))
+            return outs or fall
         if name == "fw_give_drinks" and lits[0] is not None:
             b.drinks = min(4, b.drinks + lits[0])
             return fall
@@ -1244,14 +1257,14 @@ class Model:
             return fall
         if name == "fw_refill_water_cost1":
             outs = []
-            if b.med_hi > 0:
+            if b.drinks < 4 and b.med_hi > 0:
                 bb = b.copy()
                 bb.med_lo = max(0, bb.med_lo - 1) if bb.med_lo > 0 else 0
                 bb.med_hi = max(0, bb.med_hi - 1)
                 bb.drinks = 4
                 outs.append(("fall", None, bb))
-            if b.med_lo == 0:
-                outs.append(("fall", None, b))
+            if b.drinks >= 4 or b.med_lo == 0:
+                outs.append(("fall", None, b.copy()))
             return outs or fall
         if name == "fw_give_ammo" and lits[0] is not None and lits[1] is not None:
             cal, n = lits[0], lits[1]
@@ -1275,8 +1288,23 @@ class Model:
             if b.weighted_hi() + w * n > 40:
                 outs.append(("fall", None, b.copy()))
             return outs or fall
-        if name == "fw_shoot" and lits[0] is not None:
-            return self._ammo_charge_outcomes(b, lits[0], 6 if lits[0] == 2 else 1)
+        if name == "fw_shoot":
+            if lits[0] is not None:
+                kinds = [lits[0]]
+            else:
+                # Variable kind (sect27's sergeant charge): read the
+                # handler-tracked loc directly; atom_interval would
+                # register a spurious unknown for this internal var.
+                iv = b.loc.get("fw_last_fired_kind")
+                kinds = (list(range(max(1, iv[0]), min(4, iv[1]) + 1))
+                         if isinstance(iv, tuple) else [])
+            outs = []
+            for k in kinds:
+                for _k2, _t2, bb in self._ammo_charge_outcomes(
+                        b.copy(), k, 6 if k == 2 else 1):
+                    bb.loc["fw_last_fired_kind"] = (k, k)
+                    outs.append((_k2, _t2, bb))
+            return outs or fall
         if name == "fw_shoot_n" and lits[0] is not None:
             kind = lits[0]
             n_iv = arg_or_var(1)
@@ -1288,7 +1316,9 @@ class Model:
             else:
                 ns = [1]
             for n in ns:
-                outs.extend(self._ammo_charge_outcomes(b.copy(), kind, (6 if kind == 2 else 1) * n))
+                outs.extend(self._ammo_charge_outcomes(
+                    b.copy(), kind, (6 if kind == 2 else 1) * n,
+                    refusal_zero=True))
             return outs or fall
         if name == "fw_offer_meal":
             if b.meals > 0:
@@ -1523,6 +1553,28 @@ class Model:
                         b.a7_lo, b.a7_hi = iv2
             b.loc[var] = (charged, charged)
             return fall
+        _direct = {"meals": "meals", "water_drinks": "drinks",
+                   "medikit_units": "med"}
+        if var in _direct:
+            _cur = getattr(b, _direct[var])
+            _dm = re.match(r"^%s\s*([+-])\s*(\d+)$" % var, rhs.strip())
+            _lm = re.match(r"^(\d+)$", rhs.strip())
+            _nv = None
+            if _dm:
+                _d = int(_dm.group(2)) * (1 if _dm.group(1) == "+" else -1)
+                _nv = max(0, _cur + _d)
+            elif op == "+=" and _lm:
+                _nv = _cur + int(_lm.group(1))
+            elif op == "-=" and _lm:
+                _nv = max(0, _cur - int(_lm.group(1)))
+            elif _lm:
+                _nv = int(_lm.group(1))
+            if _nv is not None:
+                if _direct[var] == "med":
+                    b.med_lo = b.med_hi = _nv
+                else:
+                    setattr(b, _direct[var], _nv)
+                return fall
         iv = self.atom_interval(_parse_expr(rhs), b)
         if iv is None or iv[0] == "str":
             if var in SKILL_VARS:

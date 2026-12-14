@@ -727,3 +727,104 @@ Plain-text rulings for the Book 3 port. Short rule facts only; no book prose.
     silent_rnt via a rules.ink needle. Ship artifacts are
     gitignored build outputs. Still pending: manual device/
     SD sanity-play (any book), stealth floor uninvented.
+(j) Second post-ship review round [Review-2]
+    Baseline HEAD bb2eef3 (review round (i)) re-audited by
+    three parallel read-only audits (wizard/engine parity,
+    section mechanics vs print, QA vacuity); every candidate
+    verified against generated code and print numbers before
+    coding. Wizard lane: zero findings (per-knot B2->B3 diff
+    all justified; veteran pages 1-4 paging/caps/clamps clean,
+    worst gather exactly 8 visible on vet_pack2). Mechanics
+    lane: full numeric-phrase census over all 350 sects found
+    zero uncovered lose/gain phrases, zero parenthetical
+    gains in print, all 25 deferred rows still unresolvable
+    from print, all 15 combats and 79 skill sects sampled
+    clean. One verified bug (below) plus adjudications.
+    Sect27 second firing was uncoded (verified bug): print
+    narrates the sergeant returning fire with the player's
+    gun and a quantified one-round-of-fire Ammo Pouch erase,
+    distinct from the player's own sect86 firing whose charge
+    is coded at the sect86 weapon menu. The Phase 4 pass had
+    relabelled sect27's ammo row inert
+    already-charged-at-predecessor-sect86, conflating it with
+    the sects 99/112/296 "deduct the relevant rounds" reminder
+    sentences (same shot, correctly inert and unchanged).
+    Fix: rules.ink gains VAR fw_last_fired_kind (reset at both
+    wizard entries), set by fw_shoot on every call; sect27's
+    verdict row is now coded (top op, after the medikit spend
+    per print sentence order) charging
+    fw_shoot(fw_last_fired_kind). Verdict counts now 358 rows:
+    coded 124 / inert 209 / deferred 25. Signal allow ammo
+    drops sect27 (covered now; its code token is fw_shoot().
+    Sect69/86 weapon menus adjudicated NO-CHANGE: printed
+    self-report choices ("If you are using a ..."), the
+    series precedent kept ungated at Book 1 sect193, Book 2
+    sect327 and Book 3 sect163, with downstream charges
+    refusing loud when the weapon/ammo is not held (Book 2
+    review precedent for ungated missile wishes).
+    BFS modelling fixes (tools/qa/qa_state_bfs.py): fw_shoot_n
+    refusal outcomes now zero fw_p2_rounds (Ink sets it 0;
+    sects 36/125/148/323 branch on it immediately);
+    fw_refill_water_cost1 success now requires drinks < 4
+    (full-canteen guard checked first in Ink; sect180);
+    direct counted-var assignments (sect109 meals = meals-1)
+    now update Branch fields instead of loc only;
+    fw_give_medikit now branches success/refusal at the
+    all-or-nothing 12 cap instead of saturating silently.
+    fw_shoot accepts a variable kind (sect27) resolved from
+    the handler-tracked fw_last_fired_kind loc, and records
+    that loc on literal-kind calls. Visited/expansions pins
+    unchanged in all books (B1 49083, B2 1292021, B3 1342342);
+    B3 dead terminals move 248990 -> 268350 under the fixed
+    model (mutation: reverting only the refusal-rounds fix
+    gives 266250, so the fix is live in the census).
+    Harness (tools/qa/qa_ink_harness.py): cfg-gated probe
+    extras (harness_probe_extras) add executed coverage for
+    tunnels the chunks call - restore_end cap/delta,
+    spend_medikit, take_pack carried/empty, give_medikit
+    cap refusal/success, refill_water + refill-full refusal,
+    fw_shoot_n kinds 2/3, refusal rounds=0, skill kinds
+    2/4/5/6/9/10 totals, fw_shoot(variable kind). Probe tags:
+    Book 1 33 -> 47, Book 2 33 -> 52, Book 3 35 -> 55; the
+    P31 re-arm now runs after the extras so story play stays
+    armed. New cfg-gated veteran playthrough (Books 2-3,
+    harness_veteran_play): a forced-veteran policy run (pick
+    the Veteran label, Done at steppers, then advance)
+    asserting rc/stderr, probe matches, ledger cleanliness
+    and <=8 visible choices - the veteran wizard previously
+    had zero executed coverage.
+    Comment-blind gates: paren_lose, the silent_rnt loud scan
+    and the signals/gaps CODE_RE searches now run on
+    comment-stripped text (mutation-proven: commenting out
+    sect103's second loss line now FAILs paren_lose).
+    Directed knot/choice/rules asserts deliberately stay on
+    raw text: Book 1 pins needle enrich markers by design
+    (22 pins), found by regression and reverted.
+    QA pins (book03/qa_config.py, generated from chunks and
+    deduped): knot_asserts 336 -> 354 (sect27 charge/spend,
+    sect107 spend, sect180 refill, sect238 refill, sect109
+    meals decrement, 12 post-combat flag clears),
+    knot_asserts_ordered 67 -> 94 (every remaining fw_end
+    hand-threshold tier bound to its target, 27 entries),
+    knot_asserts_absent 93 -> 117 (12 pure-pick silent sects
+    32/128/147/169/196/202/240/241/275/287/342/349 x 2
+    needles), rules_asserts 79 -> 81 (fw_last_fired_kind
+    declaration + set), rules_asserts_counts +11 (five skill
+    clamps >12/<0 = 4 each, last-kind resets = 2).
+    Shared docstring fixes: qa_full FAIL list ("restore
+    overlap" named no gate) and qa_unvisited measured-allow
+    example. book03/README sizes and root README Book 3
+    status refreshed.
+    Verification: full builds 10/10 QA gates PASS in all
+    three books (BFS strict, UNKNOWN_* all 0; veteran plays
+    B2 49 prompts / B3 42 prompts clean); deterministic
+    double ship builds byte-identical (bin 568016 B md5
+    bb57d972ab47007612aa99138965baf4, media 741418 B md5
+    94ec62ebcde54734995beb630d47a0a5 unchanged, eenk 618420 B
+    md5 808f0e14e096b1ea60d28aed365a6e9f; /stories/freeway03/).
+    Mutations (FAIL then restored PASS): paren_lose via
+    commented sect103 loss; BFS refusal-rounds revert moved
+    the dead-terminal census as recorded above. Ship
+    artifacts are gitignored build outputs. Still pending:
+    manual device/SD sanity-play (any book), stealth floor
+    uninvented.

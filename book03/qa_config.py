@@ -4,6 +4,7 @@
 # (full-build gate output cross-checked against draft chunks and
 # print), mirroring the Book 2 Phase 4 pin families: combat/RNT
 # counts+lists+params, image census, terminals, gated count,
+# (review rounds (i)/(j) append pin families at end of file),
 # orphan/signal/mech_untodoed exact-match allows, rnt_mix_skip
 # partition derivation, readability armed (split-long pages;
 # sects 1/345 pass on page size), danger census (measured 0),
@@ -64,8 +65,7 @@ QA = {
     'expected_gated_count': 14,
     'orphan_allow': [],
     # Signal pins (exact-match measured uncovered sets; reason
-    # groups: ammo - 27 already charged at predecessor sect86
-    # (Phase 4), 30 scenery ammunition box, 35 false substring
+    # groups: ammo - 30 scenery ammunition box, 35 false substring
     # in grounds-of prose, 107 deferred any-calibre erase,
     # 315 combat-rounds prose, 341/345 deferred fire-kind
     # unspecified; meal - 190 already-coded meals gate, 214
@@ -78,7 +78,7 @@ QA = {
     # coded count compare, 79 predecessor outcome, 180 coded
     # optional-refill menu spending one unit, 223/282 deferred
     # fallback erasures).
-    'signal_nocode_allow': {'ammo': [27, 30, 35, 107, 315, 341, 345],
+    'signal_nocode_allow': {'ammo': [30, 35, 107, 315, 341, 345],
      'meal': [190, 214, 234],
      'water': [8, 23, 79, 103, 109, 202, 252, 283, 294, 302, 311],
      'medikit': [23, 79, 180, 223, 282]},
@@ -523,3 +523,16 @@ QA['knot_asserts_ordered'] += [[12, 'fw_skill_test_total <= 21', '-> sect220'],[
 QA['knot_asserts_absent'] += [[110, ' restore_end('], [238, ' restore_end('], [256, ' restore_end(']]
 QA['rules_asserts'] += ['{ kind == 13:'+chr(10)+'    ~ p2_add = fw_end + fw_stealth_eff()', 'vet_pack3', 'vet_pack4', 'page 3 of 4', 'page 4 of 4']
 QA['rules_asserts_counts'].update({'~ backpack_items += BoxOfMatches': 3, '~ backpack_items += SignalFlare': 2, 'fw_stealth_extra_penalty = 2': 0})
+
+# --- Review round (decisions.log (j)): sect27 second firing
+# charge, post-combat flag clears, hand-threshold targets for
+# every fw_end-based tier, silent pure-pick absent pins, skill
+# clamp counts, harness probe extras + veteran playthrough.
+# Generated from this book's chunks/rules; deduped vs pins above.
+QA['knot_asserts'] += [[27, 'fw_shoot(fw_last_fired_kind)'],[27, 'fw_spend_medikit'],[107, 'fw_spend_medikit'],[180, 'fw_refill_water_cost1'],[238, 'fw_refill_water ->'],[109, '~ meals = meals - 1'],[7, 'fw_weapon_delay_rounds = 0'],[13, 'fw_weapon_delay_rounds = 0'],[122, 'fw_weapon_delay_rounds = 0'],[162, 'fw_weapon_delay_rounds = 0'],[267, 'fw_weapon_delay_rounds = 0'],[312, 'fw_weapon_delay_rounds = 0'],[348, 'fw_weapon_delay_rounds = 0'],[15, 'combat_ignore_first = 0'],[176, 'combat_ignore_first = 0'],[204, 'combat_ignore_first = 0'],[120, 'fw_combat_evasion_last_round = 0'],[315, 'fw_combat_ignore_rounds = 0']]
+QA['knot_asserts_ordered'] += [[2, 'fw_end + fw_stealth_eff() <= 21', '-> sect176'],[3, 'fw_end + fw_stealth_eff() <= 14', '-> sect223'],[10, 'fw_end + fw_stealth_eff() <= 15', '-> sect57'],[10, 'fw_end + fw_stealth_eff() <= 19', '-> sect83'],[16, 'fw_end + fw_driving <= 13', '-> sect184'],[16, 'fw_end + fw_driving <= 18', '-> sect258'],[36, 'fw_end + fw_stealth_eff() + fw_p2_rounds <= 11', '-> sect249'],[56, 'fw_end + fw_stealth_eff() <= 18', '-> sect249'],[91, 'fw_end + fw_driving <= 20', '-> sect52'],[121, 'fw_end + fw_perception <= 15', '-> sect193'],[121, 'fw_end + fw_perception <= 20', '-> sect87'],[125, 'fw_end + fw_stealth_eff() + fw_p2_rounds <= 13', '-> sect249'],[133, 'fw_end + fw_shooting <= 8', '-> sect99'],[134, 'fw_end + fw_stealth_eff() <= 15', '-> sect57'],[134, 'fw_end + fw_stealth_eff() <= 19', '-> sect83'],[148, 'fw_end + fw_stealth_eff() + fw_p2_rounds <= 13', '-> sect249'],[207, 'fw_end + fw_fieldcraft + fw_stealth_eff() <= 19', '-> sect73'],[248, 'fw_end + fw_shooting <= 6', '-> sect99'],[278, 'fw_end + fw_shooting <= 7', '-> sect99'],[291, 'fw_end + fw_stealth_eff() <= 15', '-> sect57'],[291, 'fw_end + fw_stealth_eff() <= 19', '-> sect83'],[316, 'fw_end + fw_stealth_eff() <= 12', '-> sect113'],[316, 'fw_end + fw_stealth_eff() <= 19', '-> sect266'],[323, 'fw_end + fw_stealth_eff() + fw_p2_rounds <= 12', '-> sect249'],[339, 'fw_end + fw_shooting <= 7', '-> sect99'],[340, 'fw_end + fw_stealth_eff() <= 15', '-> sect57'],[340, 'fw_end + fw_stealth_eff() <= 19', '-> sect83']]
+QA['knot_asserts_absent'] += [[32, '**You pick'],[32, '**If'],[128, '**You pick'],[128, '**If'],[147, '**You pick'],[147, '**If'],[169, '**You pick'],[169, '**If'],[196, '**You pick'],[196, '**If'],[202, '**You pick'],[202, '**If'],[240, '**You pick'],[240, '**If'],[241, '**You pick'],[241, '**If'],[275, '**You pick'],[275, '**If'],[287, '**You pick'],[287, '**If'],[342, '**You pick'],[342, '**If'],[349, '**You pick'],[349, '**If']]
+QA['rules_asserts'] += ['VAR fw_last_fired_kind = 0', '~ fw_last_fired_kind = kind']
+QA['rules_asserts_counts'].update({'fw_driving > 12': 4, 'fw_driving < 0': 4, 'fw_shooting > 12': 4, 'fw_shooting < 0': 4, 'fw_fieldcraft > 12': 4, 'fw_fieldcraft < 0': 4, 'fw_stealth > 12': 4, 'fw_stealth < 0': 4, 'fw_perception > 12': 4, 'fw_perception < 0': 4, '~ fw_last_fired_kind = 0': 2})
+QA['harness_probe_extras'] = ['restore_end', 'spend_medikit', 'take_pack', 'give_medikit', 'refill_water', 'shoot_n_kinds', 'shoot_n_rounds', 'skill_kinds', 'last_fired_kind']
+QA['harness_veteran_play'] = True

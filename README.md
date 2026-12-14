@@ -31,7 +31,10 @@ and the ship build produces `.bin`/`.media`/`.eenk`
 under `book01/build/full/` and `book02/build/full/`
 (gitignored) for SD `/stories/freeway01/` and
 `/stories/freeway02/`. Book 3 shipped alongside them
-(Phases 1–4 complete; see `book03/decisions.log` (g)/(h)) —
+(Phases 1–4 complete, plus post-ship review rounds — sect103
+unconditional losses and veteran pack codes 11–17 (i), sect27
+second firing charge and BFS/harness modelling fixes (j); see
+`book03/decisions.log` (g)/(h)/(i)/(j)) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates
 pass, and the ship build produces `.bin`/`.media`/`.eenk`
 under `book03/build/full/` (gitignored) for SD

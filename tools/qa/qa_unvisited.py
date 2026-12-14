@@ -4,7 +4,7 @@
 Everything is derived live from the generated chunks;
 only sect numbers/counts/types are printed:
 - stateless BFS from sect1 over all diverts: unreachable knots must
-  be exactly cfg orphan_allow (measured [20, 98]); anything else
+  be exactly cfg orphan_allow (per-book measured orphan_allow); anything else
   fails;
 - per-unreachable incoming sources (sect numbers) + outgoing
   targets (sect numbers);

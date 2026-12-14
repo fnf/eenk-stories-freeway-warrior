@@ -29,7 +29,9 @@ BOOK = str(cfg.get("book") or BOOK_DIR.name[4:])
 print(f"BOOK {BOOK} dir={BOOK_DIR.name} (diagnostic gate)")
 
 knots, _ = _common.load_knots(BOOK_DIR)
-txts = {sid: "\n".join(lines) for sid, lines in knots.items()}
+txts = {sid: chr(10).join(lines) for sid, lines in knots.items()}
+txts_code = {sid: chr(10).join(_common.strip_ink_comment(_ln) for _ln in lines)
+             for sid, lines in knots.items()}
 
 sig_path = BOOK_DIR / "ingest_output" / "signals.tsv"
 sig = collections.defaultdict(list)
@@ -62,7 +64,7 @@ fails = []
 
 for cat in ("ammo", "meal", "water", "medikit", "rnt"):
     sects = sorted(set(sig.get(cat, [])))
-    uncovered = [s for s in sects if not CODE_RE[cat].search(txts.get(s, ""))]
+    uncovered = [s for s in sects if not CODE_RE[cat].search(txts_code.get(s, ""))]
     excused = [s for s in uncovered if s in allow.get(cat, [])]
     bad = [s for s in uncovered if s not in allow.get(cat, [])]
     allowed = sorted(set(allow.get(cat, [])))
@@ -79,7 +81,7 @@ for cat in ("ammo", "meal", "water", "medikit", "rnt"):
     elif bad:
         fails.append(f"{cat}_uncovered={bad}")
 
-combat_true = sorted(s for s in knots if re.search(r"->\s*combat\w*\(", txts[s]))
+combat_true = sorted(s for s in knots if re.search(r"->\s*combat\w*\(", txts_code[s]))
 combat_sig = sorted(set(sig.get("combat", [])))
 missing_sig = [s for s in combat_true if s not in combat_sig]
 print(f"combat: true={len(combat_true)} signal={len(combat_sig)} "
@@ -89,7 +91,7 @@ if missing_sig:
 
 def _nocode(cat, code_re):
     sects = sorted(set(sig.get(cat, [])))
-    return [s for s in sects if not code_re.search(txts.get(s, ""))]
+    return [s for s in sects if not code_re.search(txts_code.get(s, ""))]
 
 skill_nocode = _nocode("skill", re.compile(
     r"fw_driving|fw_shooting|fw_fieldcraft|fw_stealth|fw_perception"))

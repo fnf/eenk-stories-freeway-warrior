@@ -162,6 +162,7 @@ VAR fw_start_picks = 0
 ~ fw_stealth_extra_penalty = 0
 ~ fw_p2_rounds = 0
 ~ fw_p2_weapon_adj = 0
+~ fw_last_fired_kind = 0
 ~ fw_skill_test_pick = 0
 ~ fw_skill_test_total = 0
 ~ fw_rounds_total = 0
@@ -322,6 +323,7 @@ Choose up to four Backpack items.
 ~ fw_stealth_extra_penalty = 0
 ~ fw_p2_rounds = 0
 ~ fw_p2_weapon_adj = 0
+~ fw_last_fired_kind = 0
 ~ fw_skill_test_pick = 0
 ~ fw_skill_test_total = 0
 ~ fw_rounds_total = 0
@@ -1475,6 +1477,10 @@ VAR fw_skill_test_pick = 0
 VAR fw_skill_test_total = 0
 VAR fw_p2_rounds = 0
 VAR fw_p2_weapon_adj = 0
+// Kind of the most recent fw_shoot firing (1..4, 0 = none this
+// adventure): sect27's second printed round-of-fire erase is
+// charged by fw_shoot(fw_last_fired_kind) (review round (j)).
+VAR fw_last_fired_kind = 0
 // Summed combat rounds (fw_ prefix: BFS untracked class) for the
 // a two-combat gate.
 VAR fw_rounds_total = 0
@@ -2067,7 +2073,8 @@ VAR fw_rounds_total = 0
 === fw_shoot(kind) ===
 // One firing via toolkit can_fire/fire_weapon by weapon kind; loud
 // refusal (nothing charged) when the weapon or a full firing's
-// ammunition is not held.
+// ammunition is not held. Records fw_last_fired_kind either way.
+~ fw_last_fired_kind = kind
 { can_fire(kind):
     ~ temp p2_charged = fire_weapon(kind)
     { kind == 1 or kind == 2:

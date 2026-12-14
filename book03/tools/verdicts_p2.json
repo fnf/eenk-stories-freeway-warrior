@@ -402,12 +402,6 @@
   },
   {
    "s": 27,
-   "c": "ammo",
-   "d": "inert",
-   "l": "already-charged-at-predecessor-sect86"
-  },
-  {
-   "s": 27,
    "c": "medikit",
    "d": "coded",
    "l": "spend-only-no-restore",
@@ -416,6 +410,21 @@
     [
      "fw_spend_medikit",
      []
+    ]
+   ]
+  },
+  {
+   "s": 27,
+   "c": "ammo",
+   "d": "coded",
+   "l": "sergeant-one-round-of-fire",
+   "op": "top",
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      "fw_last_fired_kind"
+     ]
     ]
    ]
   },

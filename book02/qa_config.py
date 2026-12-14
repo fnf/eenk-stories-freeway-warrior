@@ -800,6 +800,8 @@ QA = {
     "harness_steps": 300,
     "harness_rnt": 5,
     "harness_seed": 1,
+    "harness_probe_extras": ["restore_end", "spend_medikit", "take_pack", "give_medikit", "refill_water", "shoot_n_kinds", "shoot_n_rounds", "skill_kinds"],
+    "harness_veteran_play": True,
     # Round 3: arm the mech_nodigit scan (measured 0 hits),
     # extend the presentation audits to rules/toolkit/main, and
     # observe the Book-2-only ledger fields (weapon adjustment,
