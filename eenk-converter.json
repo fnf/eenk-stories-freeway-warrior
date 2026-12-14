@@ -1,0 +1,48 @@
+{
+  "$schema": "https://raw.githubusercontent.com/t0mg/eenky/master/docs/eenk-converter.schema.json",
+  "schemaVersion": 1,
+  "id": "freeway-warrior-project-aon",
+  "name": "Freeway Warrior (Project Aon)",
+  "description": "Playable Ink ports of Joe Dever's Freeway Warrior gamebooks from Project Aon.",
+  "author": "fnf (port) / Joe Dever (original)",
+  "homepage": "https://github.com/fnf/eenk-stories-freeway-warrior",
+  "notes": "Rebuilding a book after an update produces a new Ink binary; existing in-progress saves on device will need to restart from the beginning.",
+  "licenseNotice": {
+    "title": "Project Aon License (2019-12-02)",
+    "summary": "PERSONAL USE ONLY. Book text and illustrations are downloaded directly from projectaon.org onto your computer and converted locally. DO NOT REDISTRIBUTE compiled .eenk or .ink FILES.",
+    "url": "https://www.projectaon.org/en/Main/License"
+  },
+  "runtime": {
+    "type": "pyodide",
+    "entrypoint": "tools/build.py",
+    "args": [
+      "--book",
+      "{item.id}",
+      "--skip-compile",
+      "--skip-qa"
+    ],
+    "env": {
+      "FREEWAY_MATERIALS": "{materialsDir}"
+    }
+  },
+  "items": [
+    {
+      "id": "01",
+      "title": "Book 1: Highway Holocaust",
+      "lastUpdateTime": "1970-01-01T00:00:00Z",
+      "outputInk": "book01/build/full/book01_full.ink",
+      "outputName": "freeway01",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/xhtml/fw/01hh/01hh.zip",
+          "dest": "01 - Highway Holocaust/01hh.xhtml.zip",
+          "extractTo": "01 - Highway Holocaust/xhtml"
+        },
+        {
+          "url": "https://gamebooks.org/gallery/contribs/2019/11/10/fw01a.jpg",
+          "dest": "01 - Highway Holocaust/cover.jpg"
+        }
+      ]
+    }
+  ]
+}

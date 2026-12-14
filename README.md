@@ -1,0 +1,42 @@
+# Freeway Warrior (Project Aon) — eenk ports
+
+Playable Ink ports of Joe Dever's *Freeway Warrior* gamebooks for
+the custom eenk firmware on the locked Xteink X4, built locally
+from Project Aon XHTML raws (personal use only; see `TOOLCHAIN.md`).
+
+Books: 1 *Highway Holocaust*, 2 *Slaughter Mountain Run*,
+3 *The Omega Zone*, 4 *California Countdown* (350 sections each).
+
+Mechanics (see `book01/decisions.log` (e) for the verified
+baseline): Close Combat Skill = RNT + 10, ENDURANCE = RNT + 20;
+five Survival Skills (Driving, Shooting, Field Craft, Stealth,
+Perception) held as point levels (3 each + 4 allocated, +4 per
+completed book); ratio-based close combat on the series' own
+Close Combat Results Table (one shared table, verified against
+the printed scans — see decisions (c)); Meals, Water Canteen
+drinks and Medi-kit units as counted resources; calibre-based
+ammunition with the printed pouch equivalence.
+
+Status: Phase 1 scaffold complete — pipeline, shared engine,
+verified combat table and a compiling Book 1 auto-draft (enrich
+passes and the remaining QA models are Phase 2 work; see
+`book01/decisions.log` (g)). Progression between books is manual
+re-entry (no cross-story saves): finish a book, then start the
+next as a veteran and re-enter your scores, skills and kit.
+
+## Quickstart
+
+```sh
+./download_books.sh --book 01
+python tools/build.py --book 01 --skip-qa   # Phase 1: compile check
+python tools/build.py --book 01             # + QA gates
+```
+
+Local tool paths go in environment variables only
+(`INKLECATE`, `INKCPP_CL`, `PYTHON`, `FREEWAY_MATERIALS`,
+`SOURCE_DATE_EPOCH`) — see `TOOLCHAIN.md`. This repo is
+public-safe by construction: no book text, raws, or build outputs
+are committed (`tools/check_no_local_paths.py` enforces it).
+Own code is MIT; Project Aon material stays under its
+personal-use license — download the raws yourself and keep
+conversions local.

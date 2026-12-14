@@ -1,0 +1,163 @@
+{
+  "id": "01",
+  "code": "01hh",
+  "number": 1,
+  "title": "Highway Holocaust",
+  "author": "Joe Dever",
+  "materials_dir": "01 - Highway Holocaust",
+  "source_subdir": "xhtml/en/xhtml/fw/01hh",
+  "cover_src": "cover.jpg",
+  "cover_epub": null,
+  "cover_name": "cover.jpg",
+  "tssf_file": "calstory.htm",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo",
+    "qa_exploit_cycles",
+    "qa_gaps",
+    "qa_unvisited",
+    "qa_detail",
+    "qa_signals"
+  ],
+  "summary_title": "Book 1",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "death",
+      "keywords": [
+        "death",
+        "you die",
+        "you are dead"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "endurance",
+      "keywords": [
+        "endurance"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "skill",
+      "keywords": [
+        "skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "driving",
+      "keywords": [
+        "driving"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "shooting",
+      "keywords": [
+        "shooting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "fieldcraft",
+      "keywords": [
+        "field craft"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "stealth",
+      "keywords": [
+        "stealth"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "perception",
+      "keywords": [
+        "perception"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "water",
+      "keywords": [
+        "water",
+        "drink"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "medikit",
+      "keywords": [
+        "medi-kit"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "ammo",
+      "keywords": [
+        "ammunition",
+        "rounds of"
+      ],
+      "word_boundary": false
+    }
+  ],
+  "build_notes": [
+    "Phase 1 scaffold: pipeline wired end-to-end (gen_crt/ingest/draft/enrich stubs/fix_bold_cond/compile/8 QA gates); qa_state_bfs and qa_ink_harness are unwired pending Phase 2 model retarget (see decisions.log (g)).",
+    "Phase 1 census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical across all four books (decisions.log (c))."
+  ]
+}

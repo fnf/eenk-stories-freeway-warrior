@@ -1,0 +1,137 @@
+Freeway Warrior Book 1 - decisions log
+Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
+
+(a) Phase 1 scaffold and repo rules [Phase 1]
+    One public-safe repo on main. The shared pipeline/engine skeleton
+    was vendored and adapted into this repo (tools/, engine/); no
+    other book's folder was copied as a template. Local-only values
+    live in environment variables only: INKLECATE, INKCPP_CL, PYTHON,
+    FREEWAY_MATERIALS (this series' materials var, replacing any
+    other series name), SOURCE_DATE_EPOCH. tools/check_no_local_paths.py
+    bans local paths and other-series identifiers in tracked contents.
+    Never commit book prose, Materials/, EPUB/PDF/XHTML raws, or build
+    outputs (.bin/.media/.eenk/story JSON); bookNN/book.json (data
+    only) IS committed. Progression between books is manual re-entry
+    only (no cross-story saves), per the series convention this port
+    inherits.
+
+(b) Sources, codes and covers [Phase 1]
+    Project Aon series segment is fw. Codes: 01hh Highway Holocaust,
+    02smr Slaughter Mountain Run, 03toz The Omega Zone, 04cc
+    California Countdown. XHTML zips (/en/xhtml/fw/{code}/{code}.zip)
+    verified 200 for all four; the EPUB and PDF patterns
+    (/en/epub/fw/{code}.epub, /en/pdf/fw/{code}.pdf) verified 404
+    (with a same-shape control on another series returning 200), and
+    no EPUB/PDF link exists on the book pages, so the downloader and
+    the converter manifest fetch XHTML + cover only. The XHTML zips
+    contain no cover file (census: no cover-named entries; PNG art
+    and a 550x100 title banner only, which is not a cover), so a
+    per-book manifest cover download is mandatory (a missing raster
+    cover breaks eenky packing; interior art is never a fallback).
+    Covers: gamebooks.org American fronts first (data in
+    tools/download_materials.py COVER_SOURCES and the manifest),
+    British fronts as fallbacks.
+
+(c) Close Combat Results Table: one shared, distinct table [Phase 1]
+    The printed crtneg.png/crtpos.png pair is byte-identical in all
+    four books (sha256 prefixes cc899e7c and 0411b7d5), so one shared
+    table serves the series. All 130 cells (260 values) were
+    transcribed from the Book 1 scans into tools/gen_crt.py and are
+    generated as engine/crt.ink (crt_enemy_loss / crt_fw_loss,
+    K = 999 in either column, both losses unscaled). This table is
+    NOT the same as the other series' Combat Results Tables (spot
+    differences recorded during transcription, e.g. RNT 0 at ratio 0
+    costs the enemy 7 here), so it must never be copied from a
+    neighbouring series. QA pin: expected_crt_sha256 in qa_config.py.
+
+(d) Section census and chunking [Phase 1]
+    Every book has sections 1..350 complete with no gaps (downloader
+    extraction counts and tools/ingest.py agree). Book 1 ingest:
+    526 sect->sect edges, 0 unresolved targets, terminals (0
+    outgoing, pinned in qa_config expected_terminals): 17, 19, 35,
+    47, 52, 80, 106, 121, 148, 151, 236, 241, 258, 282, 283, 301,
+    323, 324, 326, 330, 345, 350. Zero-incoming sections besides the
+    start: 20 and 98 (orphan_allow, exact-match gate). Chunks for
+    every book: [[1,120],[121,240],[241,350]]. Book 1 fan-out:
+    0 links x22, 1 x159, 2 x147, 3 x15, 4 x7.
+
+(e) Printed rules baseline, verified against all four books [Phase 1]
+    gamerulz.htm and cmbtrulz.htm numeric sentences are identical in
+    all four books; sskills.htm differs only in its completion /
+    next-book sentences; equipmnt.htm and weapons.htm agree on all
+    numbers with only the starting-choice list differing (see (f)).
+    Baseline: Close Combat Skill = RNT pick + 10 (a pick of 0 counts
+    as zero, so 10..19); ENDURANCE = RNT + 20 (20..29), death at 0 or
+    below, regains capped at the initial score. Medi-kit units are
+    the exception: pick (0 equals 10) + 2, i.e. 2..12. Survival
+    Skills (Driving, Shooting, Field Craft, Stealth, Perception) are
+    point levels: start 3 each, allocate 4 more before Book 1 (19
+    total), +4 per completed book for the veteran wizard. Combat
+    Ratio = (CCS + weapon bonus) - enemy CCS in the table of (c);
+    Hunting Knife +2; close weapons carry their bonus in the text
+    (shown as a number in parentheses); at most 2 close-combat and
+    3 missile weapons; each missile weapon beyond the first costs
+    1 Stealth. Missile starts: Pistol 9mm x8 / Machine Pistol 9mm
+    x30 (6 rounds per firing) / Shotgun 12-gauge x4 / Rifle 7.62mm
+    x4. Backpack holds 10 spaces; Stealth -1 above 3 carried, -2
+    above 6, -3 at a full 10; missed Meal or missed drink when
+    instructed costs 3 END; Canteen holds exactly 2 pints (4
+    drinks); Ammo Pouch maxima 40x 9mm / 20x 7.62mm / 10x 12-gauge
+    (4x 9mm = 2x 7.62mm = 1x 12-gauge); Medi-kit unit restores 3 END
+    and never substitutes for a Meal or drink.
+
+(f) Interim rulings (Phase 1 defaults; revisit only by new entry)
+    (i) Starting Backpack: "choose up to four" counts entries picked
+    (max 4); the Three Meals entry is one pick taking 3 spaces, and
+    backpack_count() counts each Meal as one space.
+    (ii) Weapon maxima (2 close / 3 missile) are enforced at pickup
+    by enrich code (loud refusal, nothing charged); the creation
+    wizard cannot breach them by construction.
+    (iii) Stealth penalties subtract arithmetically with no clamp
+    (fw_stealth_eff); whether a floor applies is a Phase 2 census
+    question, not assumed here.
+    (iv) Maps are v1-skipped: map art is not packed and driving
+    sections are coded textually; unskip only by a new entry.
+    (v) Skill-test and shooting rolls follow the silent-boring rule
+    per knot: boring only when every branch is a pure range +
+    turn-to with no outcome text, no END loss and no post text;
+    otherwise the prompt, the pick and all losses print loudly.
+    (vi) Book 1's starting-choice list is Solar Torch, HE Grenade,
+    Binoculars, Compass, CB Radio, Signal Flare, Three Meals,
+    Flexible Saw, Geiger Counter. Books 2-4 lists differ slightly
+    (Rope appears; Book 3 swaps Signal Flare for Box of Matches) and
+    are recorded when those books are scaffolded.
+
+(g) Phase 1 draft state and Phase 2 worklist [Phase 1]
+    The pipeline runs end-to-end with --skip-qa: gen_crt, ingest,
+    draft, enrich stubs, fix_bold_cond, inklecate (inkVersion 21),
+    inkcpp_cl (.bin 415088 bytes, under the 3375000 gate). A
+    deterministic double-build reproduced identical .bin/.json
+    hashes (pre-first-commit epoch 0). Draft TODO census (counts
+    only): 416 total - mech-item 166, mech-skill 69, mech-ammo 62,
+    nav-mech 31, 1-link-other 25, mech-water 22, hand-rnt 17,
+    mech-medikit 17, temp-mods 5, mech-meal 2. Sect 342 carries a
+    digit+keyword mechanic the draft did not TODO; it is allow-listed
+    in qa_config mech_untodoed_allow pending Phase 2 coding or
+    verdict - ALLOW growth needs a new entry here. enrich_p1/p2 are
+    honest Phase 1 stubs (TODO census only); Phase 2 writes the real
+    structural then content passes fresh for this book. QA wired in
+    book.json (8 gates): qa_unvisited, qa_exploit_cycles,
+    qa_montecarlo and qa_fuzz PASS on the draft; qa_full, qa_gaps,
+    qa_signals and qa_detail FAIL only on the TODO / uncovered-signal
+    classes above (expected until enrich lands; no other gate fails).
+    qa_state_bfs and qa_ink_harness are NOT vendored or wired yet:
+    Phase 2 retargets their models (skill counters, ammo/water/
+    medikit counters, ledger invariants) and wires them with pins.
+    Measured draft pins live in qa_config.py (combat 32 knots / 33
+    blocks with per-sect params, RNT 54 knots, images 67 markers /
+    31 unique files, terminals, gated count 2, CRT sha); changing
+    them needs a deliberate pin update plus a new entry here.
+
+(h) Front matter files [Phase 1]
+    Book 1's Story-So-Far file is calstory.htm (Books 2-4 use
+    tssf.htm, per the zip census); configured per book as
+    book.json tssf_file. The Book 1 story file carries 4 figures
+    the draft skips with a WARN (decision deferred to Phase 2:
+    keep the skip or pack them). The title-page intro is cut at the
+    author paragraph using book.json author, as in the shared draft.
