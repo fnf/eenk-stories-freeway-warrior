@@ -100,6 +100,14 @@ value before any death check; refusals charge nothing. Boring RNT
 rolls (pure range + turn-to, no stakes text) are silent;
 interesting ones keep the prompt, the pick and loud losses.
 `@autocheckpoint` in the header, zero manual checkpoints.
+Knots over ~40 wrapped lines are paginated by the draft itself
+(`// P1: split long` `[Continue.]` stitches, ≤1600 chars/page;
+the `qa_full` readability gate is armed — an allow-list entry
+needs a `decisions.log` ruling). Victory terminals print the
+final Action Chart (`fw_victory_chart` in the engine plus the
+per-book `fw_chart_items` tunnel every `bookNN/rules.ink` must
+define) so a veteran character can be re-entered by hand in the
+next book.
 
 ## QA gates
 

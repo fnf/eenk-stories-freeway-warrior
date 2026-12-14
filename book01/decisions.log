@@ -135,3 +135,42 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     the draft skips with a WARN (decision deferred to Phase 2:
     keep the skip or pack them). The title-page intro is cut at the
     author paragraph using book.json author, as in the shared draft.
+
+(i) UX-convention review fixes [Phase 1 review]
+    Audit against the established series presentation rules
+    (TOOLCHAIN.md hard rules) found the shared draft/engine mostly
+    compliant (intro shape, <=85-char labels, no printed section
+    numbers, silent-boring RNT, loud combat/RNT lines, zero manual
+    checkpoints, gated-choice census pinned in (g)), with these
+    defects fixed in the generators/engine (no hand-edited outputs):
+    - Creation Backpack picker was one looping gather with 10
+      visible choices (hard rule: <=8 visible in a looping gather):
+      now paged (pack_page2; <=6 visible on page 1, <=7 on page 2,
+      Done on both pages, status line heads both pages).
+    - Readability was INFO-only in qa_full and 4 knots exceeded
+      40 wrapped lines: draft.py now paginates an over-limit
+      leading display region itself (// P1: split long stitches,
+      <=1600 chars/page, tail verbatim in the last stitch), and
+      qa_config arms readability_fail with that split marker and
+      an empty allow list (growth needs a new entry here).
+    - Combat presentation: the entry header skill now includes
+      the round-1 temp modifier it actually fights with, and the
+      round prompt/loss lines print bold like every other engine
+      line (they were plain next to the book prose).
+    - Draft loud-loss lines abbreviated the stat as END where
+      toolkit, wizard and book prose say ENDURANCE: unified
+      (presentation only, no logic change).
+    - Victory terminals printed no final chart, but progression
+      between books is manual re-entry: draft victory terminals
+      now call the engine fw_victory_chart tunnel (stats, skills
+      with effective Stealth, resources and ammo loud, then the
+      per-book fw_chart_items tunnel in rules.ink; every book
+      must define it or compilation fails loud). The creation
+      summary likewise now prints the missile weapon with its
+      ammunition and labels effective Stealth against base.
+    Pins added: readability keys in qa_config, rules_asserts
+    (picker paging, chart tunnel, summary lines), knot_asserts
+    on the two victory terminals (sects 17, 350).
+    Still Phase 2, not presentation defects: the enrich TODO
+    census of (g), including (Danger!) suffixes and entry
+    notices, which need per-section source verdicts.

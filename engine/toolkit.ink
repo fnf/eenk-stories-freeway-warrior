@@ -348,7 +348,10 @@ VAR temp_cs_mod_rounds = 0
         }
     }
 }
-{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + eff_bonus}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
+// Header skill includes temp_cs_mod: round 1 always applies it
+// (temp_cs_mod_rounds <= 0, or round 1 is within a positive limit),
+// so the header matches the first round's printed Combat Skill used.
+{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + eff_bonus + temp_cs_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
 - (round_loop)
 { foe_end <= 0:
     ~ combat_result = "win"
@@ -369,7 +372,7 @@ VAR temp_cs_mod_rounds = 0
 }
 ~ temp eff_cs = eff_base
 ~ temp evading = 0
-Choose how to fight this round.
+{" "}**Choose how to fight this round.**
 + [Fight.] **Fight.**
     ~ eff_cs = eff_base
 + {allow_evasion != 0 and (after_rounds <= 0 or combat_round > after_rounds) and (fw_combat_evasion_last_round <= 0 or combat_round <= fw_combat_evasion_last_round) and (fw_combat_evasion_cond == 0 or (combat_round > 1 and fw_combat_first_gloss < fw_combat_first_eloss))} [Evade combat.] **Evade combat.**
@@ -412,20 +415,20 @@ Choose how to fight this round.
     }
 }
 ~ check_death()
-{" "}**Round {combat_round} result.** RNT {rnt}. Combat Skill used: {eff_cs}.
+{" "}**Round {combat_round} result. RNT {rnt}. Combat Skill used: {eff_cs}.**
 { evading:
-    Enemy ENDURANCE loss: ignored this round. Enemy ENDURANCE remaining: {foe_end}.
+    {" "}**Enemy ENDURANCE loss: ignored this round. Enemy ENDURANCE remaining: {foe_end}.**
 - else:
     { eloss >= 999:
-        Enemy ENDURANCE loss: instant kill. Enemy ENDURANCE remaining: 0.
+        {" "}**Enemy ENDURANCE loss: instant kill. Enemy ENDURANCE remaining: 0.**
     - else:
-        Enemy ENDURANCE loss: {eloss}. Enemy ENDURANCE remaining: {foe_end}.
+        {" "}**Enemy ENDURANCE loss: {eloss}. Enemy ENDURANCE remaining: {foe_end}.**
     }
 }
 { gloss_raw >= 999:
-    ENDURANCE loss: fatal. ENDURANCE remaining: 0.
+    {" "}**ENDURANCE loss: fatal. ENDURANCE remaining: 0.**
 - else:
-    ENDURANCE loss: {gloss_raw}. ENDURANCE remaining: {fw_end}.
+    {" "}**ENDURANCE loss: {gloss_raw}. ENDURANCE remaining: {fw_end}.**
 }
 { fw_end <= 0:
     ~ combat_result = "dead"
@@ -454,3 +457,34 @@ Choose how to fight this round.
     ->->
 }
 -> round_loop
+
+// ---------- Victory: final Action Chart ----------
+// Series convention: progression between books is manual re-entry
+// only (no cross-story saves), so a victorious terminal prints the
+// final chart loud before ending; the player re-enters these values
+// in the next book's veteran wizard. Generic state prints here;
+// per-book item lines come from the fw_chart_items tunnel in
+// bookNN/rules.ink, which every book must define (the compile
+// fails loud if a book omits it). Missile-weapon and backpack-load
+// lines use the per-book helpers every rules.ink already defines.
+=== fw_victory_chart ===
+{" "}**Final Action Chart.**
+{" "}**Close Combat Skill: {fw_cs}. ENDURANCE: {fw_end} of {fw_end_max}.**
+{" "}**Survival Skills: Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth} (effective Stealth: {fw_stealth_eff()}), Perception {fw_perception}.**
+{" "}**Backpack: {backpack_count()} of 10. Meals: {meals}. Water: {water_drinks} drinks. Medi-kit units: {medikit_units}.**
+{" "}**Ammunition: 9mm {ammo_9mm}, 7.62mm {ammo_762}, 12-gauge {ammo_12g}.**
+{missile_weapons ? Pistol:
+    {" "}**Missile weapon: Pistol.**
+}
+{missile_weapons ? MachinePistol:
+    {" "}**Missile weapon: Machine Pistol.**
+}
+{missile_weapons ? Shotgun:
+    {" "}**Missile weapon: Shotgun.**
+}
+{missile_weapons ? Rifle:
+    {" "}**Missile weapon: Rifle.**
+}
+-> fw_chart_items ->
+{" "}**Re-enter these scores and kit when starting the next book as a veteran.**
+->->

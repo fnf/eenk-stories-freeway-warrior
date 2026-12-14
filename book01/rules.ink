@@ -179,6 +179,7 @@ Choose one starting missile weapon.
 Choose up to four Backpack items.
 ~ fw_start_picks = 0
 - (pack_loop)
+{" "}**Backpack items, page 1 of 2. Picks left: {4 - fw_start_picks}. Backpack: {backpack_count()} of 10.**
 + {fw_start_picks < 4 and not (backpack_items ? SolarTorch)} [Solar Torch.] **Solar Torch.**
     ~ backpack_items += SolarTorch
     ~ fw_start_picks = fw_start_picks + 1
@@ -199,36 +200,113 @@ Choose up to four Backpack items.
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Compass taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_loop
++ {fw_start_picks < 4} [Next page.] **Next page.**
+    -> pack_page2
++ [Done.] **Done.**
+    -> pack_done
+- (pack_page2)
+{" "}**Backpack items, page 2 of 2. Picks left: {4 - fw_start_picks}. Backpack: {backpack_count()} of 10.**
 + {fw_start_picks < 4 and not (backpack_items ? CBRadio)} [CB Radio.] **CB Radio.**
     ~ backpack_items += CBRadio
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**CB Radio taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
-    -> pack_loop
+    -> pack_page2
 + {fw_start_picks < 4 and not (backpack_items ? SignalFlare)} [Signal Flare.] **Signal Flare.**
     ~ backpack_items += SignalFlare
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Signal Flare taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
-    -> pack_loop
+    -> pack_page2
 + {fw_start_picks < 4 and not (backpack_items ? FlexibleSaw)} [Flexible Saw.] **Flexible Saw.**
     ~ backpack_items += FlexibleSaw
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Flexible Saw taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
-    -> pack_loop
+    -> pack_page2
 + {fw_start_picks < 4 and not (backpack_items ? GeigerCounter)} [Geiger Counter.] **Geiger Counter.**
     ~ backpack_items += GeigerCounter
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Geiger Counter taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
-    -> pack_loop
+    -> pack_page2
 + {fw_start_picks < 4 and meals == 0} [Three Meals.] **Three Meals.**
     ~ meals = 3
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Three Meals taken. Meals: {meals}. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
+    -> pack_page2
++ {fw_start_picks < 4} [Previous page.] **Previous page.**
     -> pack_loop
 + [Done.] **Done.**
     -> pack_done
 - (pack_done)
 {" "}**Close Combat Skill: {fw_cs}. ENDURANCE: {fw_end} of {fw_end_max}.**
 {" "}**Survival Skills: Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.**
-{" "}**Stealth with load: {fw_stealth_eff()}. Backpack: {backpack_count()} of 10. Meals: {meals}. Water: {water_drinks} drinks. Medi-kit units: {medikit_units}.**
+{" "}**Effective Stealth: {fw_stealth_eff()} (base {fw_stealth}). Backpack: {backpack_count()} of 10. Meals: {meals}. Water: {water_drinks} drinks. Medi-kit units: {medikit_units}.**
+{fw_has_knife != 0:
+    {" "}**Close-combat weapon: Hunting Knife (+2).**
+}
+{missile_weapons ? Pistol:
+    {" "}**Missile weapon: Pistol. 9mm ammunition: {ammo_9mm}.**
+}
+{missile_weapons ? MachinePistol:
+    {" "}**Missile weapon: Machine Pistol. 9mm ammunition: {ammo_9mm}. Each firing uses 6 rounds.**
+}
+{missile_weapons ? Shotgun:
+    {" "}**Missile weapon: Shotgun. 12-gauge ammunition: {ammo_12g}.**
+}
+{missile_weapons ? Rifle:
+    {" "}**Missile weapon: Rifle. 7.62mm ammunition: {ammo_762}.**
+}
 
+->->
+
+=== fw_chart_items ===
+// Per-book victory-chart lines, called by the engine
+// fw_victory_chart tunnel (manual veteran re-entry: every held
+// named item prints loud so it can be re-entered in the next book).
+~ temp chart_any = 0
+{backpack_items ? SolarTorch:
+    ~ chart_any = 1
+    {" "}**Backpack item: Solar Torch.**
+}
+{backpack_items ? HEGrenade:
+    ~ chart_any = 1
+    {" "}**Backpack item: HE Grenade.**
+}
+{backpack_items ? Binoculars:
+    ~ chart_any = 1
+    {" "}**Backpack item: Binoculars.**
+}
+{backpack_items ? Compass:
+    ~ chart_any = 1
+    {" "}**Backpack item: Compass.**
+}
+{backpack_items ? CBRadio:
+    ~ chart_any = 1
+    {" "}**Backpack item: CB Radio.**
+}
+{backpack_items ? SignalFlare:
+    ~ chart_any = 1
+    {" "}**Backpack item: Signal Flare.**
+}
+{backpack_items ? FlexibleSaw:
+    ~ chart_any = 1
+    {" "}**Backpack item: Flexible Saw.**
+}
+{backpack_items ? GeigerCounter:
+    ~ chart_any = 1
+    {" "}**Backpack item: Geiger Counter.**
+}
+{close_weapons ? HuntingKnife:
+    ~ chart_any = 1
+    {" "}**Close-combat weapon: Hunting Knife (+2).**
+}
+{close_weapons ? Machete:
+    ~ chart_any = 1
+    {" "}**Close-combat weapon: Machete.**
+}
+{standard_kit ? Map:
+    ~ chart_any = 1
+    {" "}**Map.**
+}
+{chart_any == 0:
+    {" "}**No other equipment carried.**
+}
 ->->

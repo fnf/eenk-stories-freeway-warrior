@@ -852,7 +852,7 @@ def emit_rnt_branches(L, diverts, items, indent=""):
             L.append(f"{ind}~ fw_end = fw_end - {loses[i]}")
             # Issue #3 follow-up: loud RNT END-loss feedback (presentation-only,
             # bare ** intentional — fix_bold_cond guards before compile).
-            L.append(f"{ind}**You lose {loses[i]} END. (END: {{fw_end}})**")
+            L.append(f"{ind}**You lose {loses[i]} ENDURANCE. (ENDURANCE: {{fw_end}})**")
             L.append(f"{ind}~ check_death()")
             L.append(f"{ind}{{fw_dead:")
             L.append(f"{ind}    -> game_over")
@@ -1347,7 +1347,7 @@ def emit_knot(sid, sec, fl):
         L.append(f"~ fw_end = fw_end - {n}")
         # Loud feedback for every state change (series hard rule);
         # matches the RNT-branch loss line in emit_rnt_branches.
-        L.append(f"**You lose {n} END. (END: {{fw_end}})**")
+        L.append(f"**You lose {n} ENDURANCE. (ENDURANCE: {{fw_end}})**")
         L.append("~ check_death()")
         L.append("{fw_dead:")
         L.append("    -> game_over")
@@ -1409,6 +1409,7 @@ def emit_knot(sid, sec, fl):
         else:
             # terminal victory cue (generic, no book text).
             # NOTE: bare ** intentional (fix_bold_cond guards before compile).
+            L.append("-> fw_victory_chart ->")
             L.append("**Press BACK: Save & exit, Rewind, or Restart.**")
             L.append("-> END")
         return L, diverts, todos
@@ -1532,7 +1533,7 @@ def emit_knot(sid, sec, fl):
                     L.append("    // TODO(mech-item)")
                     L.append("- else:")
                     L.append(f"    ~ fw_end = fw_end - {_end[2]}")
-                    L.append(f"    **You lose {_end[2]} END. (END: {{fw_end}})**")
+                    L.append(f"    **You lose {_end[2]} ENDURANCE. (ENDURANCE: {{fw_end}})**")
                     L.append("    ~ check_death()")
                     L.append("    {fw_dead:")
                     L.append("        -> game_over")
@@ -1543,7 +1544,7 @@ def emit_knot(sid, sec, fl):
                     L.append("    // TODO(mech-item)")
                     L.append("- else:")
                     L.append(f"    ~ fw_end = fw_end - {_end[2]}")
-                    L.append(f"    **You lose {_end[2]} END. (END: {{fw_end}})**")
+                    L.append(f"    **You lose {_end[2]} ENDURANCE. (ENDURANCE: {{fw_end}})**")
                     L.append("    ~ check_death()")
                     L.append("    {fw_dead:")
                     L.append("        -> game_over")
@@ -1556,7 +1557,7 @@ def emit_knot(sid, sec, fl):
                 else:
                     L.append(f"{{roll >= {_end[0]}:")
                 L.append(f"    ~ fw_end = fw_end - {_end[2]}")
-                L.append(f"    **You lose {_end[2]} END. (END: {{fw_end}})**")
+                L.append(f"    **You lose {_end[2]} ENDURANCE. (ENDURANCE: {{fw_end}})**")
                 L.append("    ~ check_death()")
                 L.append("    {fw_dead:")
                 L.append("        -> game_over")
@@ -1575,7 +1576,7 @@ def emit_knot(sid, sec, fl):
             if ln is not None:
                 L.append(f"{{roll >= {lo}:")
                 L.append(f"    ~ fw_end = fw_end - {ln}")
-                L.append(f"    **You lose {ln} END. (END: {{fw_end}})**")
+                L.append(f"    **You lose {ln} ENDURANCE. (ENDURANCE: {{fw_end}})**")
                 L.append("    ~ check_death()")
                 L.append("    {fw_dead:")
                 L.append("        -> game_over")
@@ -2136,6 +2137,70 @@ def tssf_pages(paras, limit=1600):
     return pages
 
 
+def split_long_knot(sid, lines, cont_next, limit=2400, page_limit=1600):
+    """Page an over-limit knot's leading display region with stitches.
+
+    Returns (lines, next_cont_id, pages). Conservative: pages only
+    the leading prose / # IMAGE lines before the first tail line
+    (code, choice, divert, brace, comment or bold-display line),
+    splits between lines at <= page_limit chars, and leaves the
+    knot untouched when the region fits the ~40-wrapped-line limit
+    (2400 chars at the QA 60-char metric) or cannot page into 2+
+    pages. Presentation only: the tail (TODOs, mechanics, choices
+    and the final divert) moves verbatim into the last stitch knot,
+    and the // P1: marker lets qa_full count the pages.
+    """
+    if not lines or not lines[0].startswith("=== sect"):
+        return lines, cont_next, 1
+    region_end = 1
+    while region_end < len(lines):
+        s = lines[region_end].strip()
+        if not s or s.startswith("# IMAGE:"):
+            region_end += 1
+            continue
+        if s.startswith(("~", "{", "}", "+", "-", "->", "//", "#",
+                         chr(42) * 2, '{"')):
+            break
+        region_end += 1
+    region = lines[1:region_end]
+
+    def _chars(ls):
+        return sum(len(x.strip()) + 1 for x in ls
+                   if x.strip() and not x.strip().startswith("#"))
+
+    if _chars(region) <= limit:
+        return lines, cont_next, 1
+    pages = []
+    cur = []
+    cur_len = 0
+    for ln in region:
+        s = ln.strip()
+        n = (len(s) + 1) if s and not s.startswith("#") else 0
+        if cur and n and cur_len + n > page_limit:
+            pages.append(cur)
+            cur = []
+            cur_len = 0
+        cur.append(ln)
+        cur_len += n
+    if cur:
+        pages.append(cur)
+    if len(pages) < 2:
+        return lines, cont_next, 1
+    tail = lines[region_end:]
+    out = [lines[0], f"// P1: split long sect{sid} ({len(pages)} pages)"]
+    cid = cont_next
+    for pi, page in enumerate(pages):
+        if pi > 0:
+            out.append(f"=== cont{cid} ===")
+            cid += 1
+        out.extend(page)
+        if pi + 1 < len(pages):
+            out.append(f"+ [Continue.] **Continue.**<br> -> cont{cid}")
+        else:
+            out.extend(tail)
+    return out, cid, len(pages)
+
+
 def run_book(book, force):
     configure(book)
     if not SRC.exists():
@@ -2165,9 +2230,17 @@ def run_book(book, force):
         ink_lines, divs, _ = emit_knot(sid, secs[sid], fl)
         knots[sid] = ink_lines
         all_divs.extend([(sid, d) for d in divs])
-    # long-knot pagination survey (no Ink change; QA verification only).
-    # Bodies emit as separate lines so no concatenation surprise; long knots
-    # with 0 choices (auto-divert) and with choices both keep link graph.
+    # Long-knot pagination (readability hard rule): a knot over ~40
+    # wrapped lines pages with [Continue.]<br> stitches in the draft
+    # itself, instead of relying on a later enrich pass to notice.
+    # Bodies emit as separate lines so pages split between paragraphs;
+    # the link graph is unchanged (stitches are intra-knot flow).
+    _cont_next = 1
+    for sid in sorted(secs):
+        _new_lines, _cont_next, _npages = split_long_knot(sid, knots[sid], _cont_next)
+        if _npages > 1:
+            knots[sid] = _new_lines
+            print(f"split-long sect{sid} pages={_npages}")
     for sid in sorted(secs):
         body_len = sum(len(b["text"]) for b in secs[sid]["bodies"])
         if body_len > 1200:

@@ -37,4 +37,25 @@ QA = {
     "orphan_allow": [20, 98],
     "signal_nocode_allow": {},
     "mech_untodoed_allow": [342],  # Phase 1 draft gap, decisions.log (g)
+    # Readability hard rule armed (decisions.log (i)): the draft
+    # paginates >40-wrapped knots with // P1: stitches; any future
+    # remainder must be allow-listed here with a decisions entry.
+    "readability_fail": True,
+    "readability_split_marker": "// P1: split long",
+    "readability_allow": [],
+    # Directed pins for the paged creation picker and the victory
+    # chart (decisions.log (i)): substring presence in rules.ink /
+    # in the victory-terminal knots.
+    "rules_asserts": [
+        "- (pack_page2)",
+        "[Next page.]",
+        "[Previous page.]",
+        "=== fw_chart_items ===",
+        "**Missile weapon: Pistol. 9mm ammunition:",
+        "**Effective Stealth:",
+    ],
+    "knot_asserts": [
+        [17, "fw_victory_chart"],
+        [350, "fw_victory_chart"],
+    ],
 }
