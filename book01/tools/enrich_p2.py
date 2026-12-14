@@ -243,7 +243,7 @@ def apply_skill_rounds(lines, ent, sid):
     new.append("- (p2_r%d)" % sid)
     for k in range(lo, hi + 1):
         lab = "%d %s%s." % (k, word, "" if k == 1 else "s")
-        new.append("+ [%s] **%s**" % (lab, lab))
+        new.append("+ [%s] **%s**<br>" % (lab, lab))
         new.append("    ~ fw_p2_rounds = %d" % k)
         new.append("    -> p2_r%d_done" % sid)
     new.append("- (p2_r%d_done)" % sid)

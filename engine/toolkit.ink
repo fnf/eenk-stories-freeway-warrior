@@ -427,9 +427,9 @@ VAR temp_cs_mod_rounds = 0
 ~ temp eff_cs = eff_base
 ~ temp evading = 0
 {" "}**Choose how to fight this round.**
-+ [Fight.] **Fight.**
++ [Fight.] **Fight.**<br>
     ~ eff_cs = eff_base
-+ {allow_evasion != 0 and (after_rounds <= 0 or combat_round > after_rounds) and (fw_combat_evasion_last_round <= 0 or combat_round <= fw_combat_evasion_last_round) and (fw_combat_evasion_cond == 0 or (combat_round > 1 and fw_combat_first_gloss < fw_combat_first_eloss))} [Evade combat.] **Evade combat.**
++ {allow_evasion != 0 and (after_rounds <= 0 or combat_round > after_rounds) and (fw_combat_evasion_last_round <= 0 or combat_round <= fw_combat_evasion_last_round) and (fw_combat_evasion_cond == 0 or (combat_round > 1 and fw_combat_first_gloss < fw_combat_first_eloss))} [Evade combat.] **Evade combat.**<br>
     ~ eff_cs = eff_base
     ~ evading = 1
 - (resolve_round)

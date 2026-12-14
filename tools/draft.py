@@ -696,12 +696,14 @@ def make_label(pre, post):
 
 
 def format_choice(cond, label, target):
-    """P8: button normal, transcript bold — `+ {cond}[Label] **Label** -> sectN` (series parity).
+    """P8: button normal, transcript bold — `+ {cond}[Label] **Label**<br> -> sectN`.
 
     cond: "" or "{...} " (with trailing space). label: make_label() output.
     Keeps gating/diverts unchanged; only splits display vs transcript.
+    The trailing <br> ends the echoed choice line on eenk: without it
+    the bold choice glues onto the next paragraph.
     """
-    return f"+ {cond}[{label}] **{label}** -> sect{target}"
+    return f"+ {cond}[{label}] **{label}**<br> -> sect{target}"
 
 
 # trailing filler words stripped after any label cut (articles,
@@ -2455,9 +2457,9 @@ def run_book(book, force):
                         # output glues onto the next page's first paragraph.
                         f.write("+ [Continue.] **Continue.**<br> -> story_so_far_%d\n\n" % (_i + 2))
                     else:
-                        f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
+                        f.write("+ [Begin your journey.] **Begin your journey.**<br> -> start\n\n")
             else:
-                f.write("+ [Begin your journey.] **Begin your journey.** -> start\n\n")
+                f.write("+ [Begin your journey.] **Begin your journey.**<br> -> start\n\n")
             f.write("=== start ===\n")
             f.write("-> new_character ->\n")
             f.write("-> sect1\n")

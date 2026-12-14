@@ -43,7 +43,7 @@ TODO_RE = re.compile(r"// TODO\(([^)]+)\)")
 COMBAT_LINE_RE = re.compile(r"^(\s*)->\s*combat\(")
 CHOICE_RE = re.compile(r"^(\s*)\+\s+(.*)$")
 DIVERT_RE = re.compile(r"->\s*sect(\d+)")
-BOLD_LABEL_RE = re.compile(r"\*\*(.+)\*\*\s*->\s*sect\d+\s*$")
+BOLD_LABEL_RE = re.compile(r"\*\*(.+)\*\*(?:<br>)?\s*->\s*sect\d+\s*$")
 
 MISSILE_GATE = "missile_weapon_count() > 0"
 CLOSE_GATE = "close_weapon_count() > 0"

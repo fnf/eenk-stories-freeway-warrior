@@ -888,3 +888,33 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
       census: no pick/total report in the chunks or rules.ink;
       remaining You pick lines only in the loud-interesting
       sect92/sect117.
+
+(ab) Chosen-choice line break [FINAL]
+    Owner ruling: after picking a choice, the bold echoed choice
+    prints correctly but the next paragraph glues onto it; the
+    chosen choice must print on its own line after selecting.
+    - Cause/census: only the [Continue.] page-turn choices carried
+      the trailing <br> that ends the echoed line on eenk (14 of
+      203 choices); every other choice (section diverts, intro,
+      wizard, combat, rounds menus) lacked it. Post-fix census:
+      203/203 choices carry **Label**<br> (179 in the generated
+      chunks+main file, 22 in book01/rules.ink, 2 in
+      engine/toolkit.ink).
+    - Code: tools/draft.py format_choice and the Begin-your-journey
+      lines; book01/tools/enrich_p2.py rounds-menu choice;
+      tools/fw_ops.py danger/ungated choice patterns now accept
+      and re-emit <br>; book01/tools/enrich_p1.py BOLD_LABEL_RE
+      accepts it; hand-written choices in engine/toolkit.ink
+      (combat) and book01/rules.ink (creation wizard). Presentation
+      only: labels, gating conditions and divert targets unchanged.
+    - QA: qa_full GATE choice_newline scans the section chunks,
+      the main file, engine/toolkit.ink and book01/rules.ink for
+      a bold-echo choice without the trailing <br> (mutation-proven:
+      stripping <br> from one chunk choice fails choice_newline
+      rc 1, restored passes); qa_full/qa_detail label-stripping
+      regexes accept the trailing <br>.
+    - Verification (2026-12-14): full build, all 10 wired gates
+      pass; BFS visited=49083 violations=0 strict (unchanged),
+      TODOs 0; deterministic double ship build byte-identical
+      (.bin 456816 B sha256 81667ae7, .media 693848 B,
+      .eenk 384495 B, at SOURCE_DATE_EPOCH of the pre-commit HEAD).

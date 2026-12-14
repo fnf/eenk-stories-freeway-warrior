@@ -144,19 +144,19 @@ Allocate 4 additional Survival Skill points (3 points in each skill to start).
 {" "}**Survival Skills: Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}. Total 19.**
 
 Choose one starting missile weapon.
-+ [Pistol.] **Pistol.**
++ [Pistol.] **Pistol.**<br>
     ~ missile_weapons += Pistol
     ~ ammo_9mm = 8
     {" "}**Pistol taken with 8 rounds of 9mm ammunition. 9mm ammunition: {ammo_9mm}.**
-+ [Machine Pistol.] **Machine Pistol.**
++ [Machine Pistol.] **Machine Pistol.**<br>
     ~ missile_weapons += MachinePistol
     ~ ammo_9mm = 30
     {" "}**Machine Pistol taken with 30 rounds of 9mm ammunition. 9mm ammunition: {ammo_9mm}. Each firing uses 6 rounds.**
-+ [Shotgun.] **Shotgun.**
++ [Shotgun.] **Shotgun.**<br>
     ~ missile_weapons += Shotgun
     ~ ammo_12g = 4
     {" "}**Shotgun taken with 4 rounds of 12-gauge ammunition. 12-gauge ammunition: {ammo_12g}.**
-+ [Rifle.] **Rifle.**
++ [Rifle.] **Rifle.**<br>
     ~ missile_weapons += Rifle
     ~ ammo_762 = 4
     {" "}**Rifle taken with 4 rounds of 7.62mm ammunition. 7.62mm ammunition: {ammo_762}.**
@@ -166,60 +166,60 @@ Choose up to four Backpack items.
 ~ fw_start_picks = 0
 - (pack_loop)
 {" "}**Backpack items, page 1 of 2. Picks left: {4 - fw_start_picks}. Backpack: {backpack_count()} of 10.**
-+ {fw_start_picks < 4 and not (backpack_items ? SolarTorch)} [Solar Torch.] **Solar Torch.**
++ {fw_start_picks < 4 and not (backpack_items ? SolarTorch)} [Solar Torch.] **Solar Torch.**<br>
     ~ backpack_items += SolarTorch
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Solar Torch taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_loop
-+ {fw_start_picks < 4 and not (backpack_items ? HEGrenade)} [HE Grenade.] **HE Grenade.**
++ {fw_start_picks < 4 and not (backpack_items ? HEGrenade)} [HE Grenade.] **HE Grenade.**<br>
     ~ backpack_items += HEGrenade
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**HE Grenade taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_loop
-+ {fw_start_picks < 4 and not (backpack_items ? Binoculars)} [Binoculars.] **Binoculars.**
++ {fw_start_picks < 4 and not (backpack_items ? Binoculars)} [Binoculars.] **Binoculars.**<br>
     ~ backpack_items += Binoculars
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Binoculars taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_loop
-+ {fw_start_picks < 4 and not (backpack_items ? Compass)} [Compass.] **Compass.**
++ {fw_start_picks < 4 and not (backpack_items ? Compass)} [Compass.] **Compass.**<br>
     ~ backpack_items += Compass
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Compass taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_loop
-+ {fw_start_picks < 4} [Next page.] **Next page.**
++ {fw_start_picks < 4} [Next page.] **Next page.**<br>
     -> pack_page2
-+ [Done.] **Done.**
++ [Done.] **Done.**<br>
     -> pack_done
 - (pack_page2)
 {" "}**Backpack items, page 2 of 2. Picks left: {4 - fw_start_picks}. Backpack: {backpack_count()} of 10.**
-+ {fw_start_picks < 4 and not (backpack_items ? CBRadio)} [CB Radio.] **CB Radio.**
++ {fw_start_picks < 4 and not (backpack_items ? CBRadio)} [CB Radio.] **CB Radio.**<br>
     ~ backpack_items += CBRadio
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**CB Radio taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_page2
-+ {fw_start_picks < 4 and not (backpack_items ? SignalFlare)} [Signal Flare.] **Signal Flare.**
++ {fw_start_picks < 4 and not (backpack_items ? SignalFlare)} [Signal Flare.] **Signal Flare.**<br>
     ~ backpack_items += SignalFlare
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Signal Flare taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_page2
-+ {fw_start_picks < 4 and not (backpack_items ? FlexibleSaw)} [Flexible Saw.] **Flexible Saw.**
++ {fw_start_picks < 4 and not (backpack_items ? FlexibleSaw)} [Flexible Saw.] **Flexible Saw.**<br>
     ~ backpack_items += FlexibleSaw
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Flexible Saw taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_page2
-+ {fw_start_picks < 4 and not (backpack_items ? GeigerCounter)} [Geiger Counter.] **Geiger Counter.**
++ {fw_start_picks < 4 and not (backpack_items ? GeigerCounter)} [Geiger Counter.] **Geiger Counter.**<br>
     ~ backpack_items += GeigerCounter
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Geiger Counter taken. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_page2
-+ {fw_start_picks < 4 and meals == 0} [Three Meals.] **Three Meals.**
++ {fw_start_picks < 4 and meals == 0} [Three Meals.] **Three Meals.**<br>
     ~ meals = 3
     ~ fw_start_picks = fw_start_picks + 1
     {" "}**Three Meals taken. Meals: {meals}. Backpack: {backpack_count()} of 10. Picks left: {4 - fw_start_picks}.**
     -> pack_page2
-+ {fw_start_picks < 4} [Previous page.] **Previous page.**
++ {fw_start_picks < 4} [Previous page.] **Previous page.**<br>
     -> pack_loop
-+ [Done.] **Done.**
++ [Done.] **Done.**<br>
     -> pack_done
 - (pack_done)
 {" "}**Close Combat Skill: {fw_cs}. ENDURANCE: {fw_end} of {fw_end_max}.**
@@ -256,27 +256,27 @@ Choose up to four Backpack items.
     ->->
 }
 {" "}**Skill points to allocate: {fw_skill_points_left}.** Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.
-+ [Driving +1.] **Driving +1.**
++ [Driving +1.] **Driving +1.**<br>
     ~ fw_driving = fw_driving + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
     {" "}**Driving: {fw_driving}. Points to allocate: {fw_skill_points_left}.**
     -> skill_loop
-+ [Shooting +1.] **Shooting +1.**
++ [Shooting +1.] **Shooting +1.**<br>
     ~ fw_shooting = fw_shooting + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
     {" "}**Shooting: {fw_shooting}. Points to allocate: {fw_skill_points_left}.**
     -> skill_loop
-+ [Field Craft +1.] **Field Craft +1.**
++ [Field Craft +1.] **Field Craft +1.**<br>
     ~ fw_fieldcraft = fw_fieldcraft + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
     {" "}**Field Craft: {fw_fieldcraft}. Points to allocate: {fw_skill_points_left}.**
     -> skill_loop
-+ [Stealth +1.] **Stealth +1.**
++ [Stealth +1.] **Stealth +1.**<br>
     ~ fw_stealth = fw_stealth + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
     {" "}**Stealth: {fw_stealth}. Points to allocate: {fw_skill_points_left}.**
     -> skill_loop
-+ [Perception +1.] **Perception +1.**
++ [Perception +1.] **Perception +1.**<br>
     ~ fw_perception = fw_perception + 1
     ~ fw_skill_points_left = fw_skill_points_left - 1
     {" "}**Perception: {fw_perception}. Points to allocate: {fw_skill_points_left}.**
