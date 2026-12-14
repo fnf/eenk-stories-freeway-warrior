@@ -124,6 +124,11 @@ PACK_ITEMS = list(DEFAULT_PACK_ITEMS)
 PACK_CODE = {name: i + 1 for i, name in enumerate(PACK_ITEMS)}
 CLOSE_ITEMS = list(DEFAULT_CLOSE_ITEMS)
 MISSILE_ITEMS = list(DEFAULT_MISSILE_ITEMS)
+# Pack codes whose give/take carries the flat Stealth penalty
+# (Book 2 code 14 Leviathan Missile). Per-book via qa_config
+# state_bfs_stealth_pack_codes; empty unless a book opts in, so
+# Books 1 and 3 (no such leg in their rules.ink) are unpenalised.
+STEALTH_PACK_CODES = ()
 
 
 def _pack_all_mask():
@@ -144,12 +149,13 @@ def _apply_book_model(book_dir, cfg):
     parameters (stored on the Model for auditability).
     """
     global PACK_ITEMS, PACK_CODE, CLOSE_ITEMS, MISSILE_ITEMS
-    global SKILL_LO, SKILL_HI, CREATION_MED
+    global SKILL_LO, SKILL_HI, CREATION_MED, STEALTH_PACK_CODES
     PACK_ITEMS = list(DEFAULT_PACK_ITEMS)
     CLOSE_ITEMS = list(DEFAULT_CLOSE_ITEMS)
     MISSILE_ITEMS = list(DEFAULT_MISSILE_ITEMS)
     SKILL_LO, SKILL_HI = DEFAULT_SKILL_RANGE
     CREATION_MED = DEFAULT_CREATION_MED
+    STEALTH_PACK_CODES = ()
     rules = ""
     try:
         rules = (pathlib.Path(book_dir) / "rules.ink").read_text(
@@ -193,11 +199,18 @@ def _apply_book_model(book_dir, cfg):
                 CREATION_MED = (mlo, mhi)
         except (TypeError, ValueError):
             pass
+    spc = cfg.get("state_bfs_stealth_pack_codes")
+    if isinstance(spc, (list, tuple)):
+        try:
+            STEALTH_PACK_CODES = tuple(int(c) for c in spc)
+        except (TypeError, ValueError):
+            STEALTH_PACK_CODES = ()
     return {"pack_items": list(PACK_ITEMS),
             "close_items": list(CLOSE_ITEMS),
             "missile_items": list(MISSILE_ITEMS),
             "skill_range": (SKILL_LO, SKILL_HI),
-            "creation_med": CREATION_MED}
+            "creation_med": CREATION_MED,
+            "stealth_pack_codes": STEALTH_PACK_CODES}
 SKILL_VARS = ("fw_driving", "fw_shooting", "fw_fieldcraft",
               "fw_stealth", "fw_perception")
 
@@ -1139,7 +1152,7 @@ class Model:
                 bb = b.copy()
                 top = min(b.items_hi, 9 - b.meals)
                 bb.items_lo, bb.items_hi = b.items_lo + 1, top + 1
-                if lits[0] == 14:
+                if lits[0] in STEALTH_PACK_CODES:
                     bb.loc["fw_stealth_extra_penalty"] = (2, 2)
                 outs.append(("fall", None, bb))
             return outs
@@ -1165,7 +1178,7 @@ class Model:
             if b.items_hi >= 1:
                 bb = b.copy()
                 bb.items_lo, bb.items_hi = max(b.items_lo, 1) - 1, b.items_hi - 1
-                if lits[0] == 14:
+                if lits[0] in STEALTH_PACK_CODES:
                     bb.loc["fw_stealth_extra_penalty"] = (0, 0)
                 outs.append(("fall", None, bb))
             return outs
@@ -1364,6 +1377,18 @@ class Model:
             s = sk("fw_shooting")
             r = b.loc.get("fw_p2_weapon_adj", (-1, 2))
             return (s[0] + r[0], s[1] + r[1])
+        if kind == 19:
+            # Book 3 sect12: ENDURANCE + Driving. (Book 2 kind 17
+            # is Driving+Shooting above; Book 3 does not define
+            # kinds 17/18, so the fresh number cannot collide.)
+            d = sk("fw_driving")
+            return (b.end_lo + d[0], b.end_hi + d[1])
+        if kind == 20:
+            # Book 3 sect264: ENDURANCE + base Stealth (printed
+            # "ignoring any encumbrance penalties"), i.e. raw
+            # fw_stealth, not the effective value.
+            s = sk("fw_stealth")
+            return (b.end_lo + s[0], b.end_hi + s[1])
         if kind == 16:
             if eff[1] < 4:
                 return (0, 0)

@@ -61,6 +61,24 @@
           "dest": "02 - Slaughter Mountain Run/cover.jpg"
         }
       ]
+    },
+    {
+      "id": "03",
+      "title": "Book 3: The Omega Zone",
+      "lastUpdateTime": "2026-12-14T18:53:03Z",
+      "outputInk": "book03/build/full/book03_full.ink",
+      "outputName": "freeway03",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/xhtml/fw/03toz/03toz.zip",
+          "dest": "03 - The Omega Zone/03toz.xhtml.zip",
+          "extractTo": "03 - The Omega Zone/xhtml"
+        },
+        {
+          "url": "https://gamebooks.org/gallery/freewar3a.jpg",
+          "dest": "03 - The Omega Zone/cover.jpg"
+        }
+      ]
     }
   ]
 }

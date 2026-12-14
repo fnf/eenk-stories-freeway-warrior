@@ -30,7 +30,12 @@ charged firings, sect349 weapon-kind totals, LIST codes
 and the ship build produces `.bin`/`.media`/`.eenk`
 under `book01/build/full/` and `book02/build/full/`
 (gitignored) for SD `/stories/freeway01/` and
-`/stories/freeway02/`. Books 3–4 are not scaffolded yet.
+`/stories/freeway02/`. Book 3 shipped alongside them
+(Phases 1–4 complete; see `book03/decisions.log` (g)/(h)) —
+enrich passes implemented (TODOs 0), all 10 wired QA gates
+pass, and the ship build produces `.bin`/`.media`/`.eenk`
+under `book03/build/full/` (gitignored) for SD
+`/stories/freeway03/`. Book 4 is not scaffolded yet.
 Progression between books is manual re-entry (no cross-story
 saves): finish a book, then start the next as a veteran and
 re-enter your scores, skills and kit (both wizard paths).
@@ -43,6 +48,7 @@ python tools/build.py --book 01 --skip-qa   # compile check
 python tools/build.py --book 01             # + 10 QA gates
 python tools/build.py --book 01 --with-media --with-eenk  # ship artifacts
 python tools/build.py --book 02 --with-media --with-eenk  # Book 2 ship artifacts
+python tools/build.py --book 03 --with-media --with-eenk  # Book 3 ship artifacts
 ```
 
 Local tool paths go in environment variables only

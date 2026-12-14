@@ -1,0 +1,165 @@
+{
+  "id": "03",
+  "code": "03toz",
+  "number": 3,
+  "title": "The Omega Zone",
+  "author": "Joe Dever",
+  "materials_dir": "03 - The Omega Zone",
+  "source_subdir": "xhtml/en/xhtml/fw/03toz",
+  "cover_src": "cover.jpg",
+  "cover_epub": null,
+  "cover_name": "cover.jpg",
+  "tssf_file": "tssf.htm",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo",
+    "qa_exploit_cycles",
+    "qa_gaps",
+    "qa_unvisited",
+    "qa_detail",
+    "qa_signals",
+    "qa_state_bfs",
+    "qa_ink_harness"
+  ],
+  "summary_title": "Book 3",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "death",
+      "keywords": [
+        "death",
+        "you die",
+        "you are dead"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "endurance",
+      "keywords": [
+        "endurance"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "skill",
+      "keywords": [
+        "skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "driving",
+      "keywords": [
+        "driving"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "shooting",
+      "keywords": [
+        "shooting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "fieldcraft",
+      "keywords": [
+        "field craft"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "stealth",
+      "keywords": [
+        "stealth"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "perception",
+      "keywords": [
+        "perception"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "water",
+      "keywords": [
+        "water",
+        "drink"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "medikit",
+      "keywords": [
+        "medi-kit"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "ammo",
+      "keywords": [
+        "ammunition",
+        "rounds of"
+      ],
+      "word_boundary": false
+    }
+  ],
+  "build_notes": [
+    "Phase 1 scaffold: book03 mirrors book02 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are honest Phase 1 census stubs (TODO census only, change nothing) and tools/verdicts_p2.json is {}.",
+    "Book 3 deltas: tssf.htm story file; new-hero starting list swaps Signal Flare out and Box of Matches in (codes 1-17 unchanged); veteran entry is manual re-entry of the final Book 2 chart with +4 Survival Skill points (see decisions.log)."
+  ]
+}

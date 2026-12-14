@@ -784,6 +784,11 @@ QA = {
     # Wide veteran-aware sect-1 entry presets (meals/drinks exact
     # keys enumerated; see qa_state_bfs.py soundness notes).
     "state_bfs_veteran_initial": True,
+    # Book-2-only pack Stealth penalty: code 14 (Leviathan
+    # Missile) charges fw_stealth_extra_penalty = 2 on give and
+    # clears it on take in this book's rules.ink. Parametrised
+    # in qa_state_bfs.py (Book 3 sets [] - decisions (e) there).
+    "state_bfs_stealth_pack_codes": [14],
     # No graph-only sects measured on this build (uncapped BFS:
     # graph_only=0 with every concrete-play sect state-reached);
     # the only state-unreachable sects are the orphan cluster
