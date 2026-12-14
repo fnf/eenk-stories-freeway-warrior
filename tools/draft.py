@@ -2166,11 +2166,15 @@ def extract_title_intro():
 def extract_story_so_far():
     """Parse tssf.htm 'The Story So Far' recap (shared, stdlib only).
 
-    Returns the maintext paras (prose only, no headings) or None when
-    tssf.htm is missing/unparsed/empty. Project Aon tssf files are linear
-    prose: 0 figures, 0 signposts, 0 section links in books 1-14, so no
-    choice/divert handling is needed; figure paras, if ever present, are
-    skipped with a WARN (never silently dropped). No book text embedded.
+    Returns ordered maintext items (prose strings, no headings) or None
+    when tssf.htm is missing/unparsed/empty. Source figures ride along
+    at their source position as "# IMAGE: <file>" marker strings (the
+    same bare tag-line form section bodies use), so the writer can
+    emit them inline between paras: Freeway story files do carry
+    spot art (Book 1 calstory.htm, Book 2 tssf.htm; Book 3 tssf.htm
+    has none - its img tags are title/nav chrome), and keeping them
+    keeps the long recap faithful to the source layout. No book text
+    embedded.
     """
     t_p = SRC / CFG.get("tssf_file", "tssf.htm")
     if not t_p.exists():
@@ -2184,24 +2188,27 @@ def extract_story_so_far():
         print(f"WARN: tssf.htm read failed: {e}, skipping story-so-far", file=sys.stderr)
         return None
     texts = []
-    n_ill = 0
     for _cls, _html in parser.paras:
         if _cls == "__ill__":
-            n_ill += 1
+            # Ordered figure marker (inner = illN/smallN.png), kept at
+            # source position among the prose paras.
+            texts.append(f"# IMAGE: {_html}")
             continue
         if _cls == "__list__":
             _html = ", ".join(_html.split("\x1f"))
         t = to_text(_html)
         if t:
             texts.append(t)
-    if n_ill:
-        print(f"WARN: tssf.htm {n_ill} figure(s) skipped in {t_p}", file=sys.stderr)
-    if not texts:
+    if not any(not _t.startswith("# IMAGE:") for _t in texts):
         print(f"WARN: empty story-so-far in {t_p}, skipping", file=sys.stderr)
         return None
     # Series hard rule: section numbers are never printed; drop a
-    # trailing "turn to Section N" navigation instruction.
-    texts[-1] = re.sub(r",?\s+turn to Section \d+\.?\s*$", ".", texts[-1].strip(), flags=re.I)
+    # trailing "turn to Section N" navigation instruction from the
+    # last prose item (a trailing figure marker must not eat it).
+    for _i in range(len(texts) - 1, -1, -1):
+        if not texts[_i].startswith("# IMAGE:"):
+            texts[_i] = re.sub(r",?\s+turn to Section \d+\.?\s*$", ".", texts[_i].strip(), flags=re.I)
+            break
     return texts
 
 
@@ -2209,7 +2216,9 @@ def tssf_pages(paras, limit=1600):
     """Group recap paras into pages (<=limit chars/page, split between
     paras only) so long recaps (B9-B13 ~1400-2300 words) paginate with
     [Continue.] instead of one over-long knot. ~1600 chars stays well
-    under the 40-wrapped-line readability ceiling (2400 chars)."""
+    under the 40-wrapped-line readability ceiling (2400 chars).
+    "# IMAGE:" marker items ride along in source order at face
+    length, exactly as split_long_knot pages section bodies."""
     pages = []
     cur = []
     cur_len = 0
@@ -2468,7 +2477,13 @@ def run_book(book, force):
                     if _i == 0:
                         f.write(chr(123) + chr(34) * 2 + chr(125) + "**The Story So Far**\n\n")
                     for _pa in _page:
-                        f.write(ink_escape_body(_pa) + "\n\n")
+                        if _pa.startswith("# IMAGE: "):
+                            # Bare tag line, same form as section art:
+                            # the next line (para, choice or knot tail)
+                            # follows directly, no blank line between.
+                            f.write(_pa + "\n")
+                        else:
+                            f.write(ink_escape_body(_pa) + "\n\n")
                     if _i + 1 < len(_pages):
                         # <br> = newline in eenk: without it the choice
                         # output glues onto the next page's first paragraph.

@@ -980,3 +980,26 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     combat-flag RESET hygiene, probes P54/P57-P60 (tags
     47 -> 52) and harness_min_obs = 49. Book 1 build 10/10 PASS,
     BFS visited 49083 identical.
+
+(ag) Story-So-Far figures packed [owner ruling]
+    Owner ruling: the story-file spot illustrations ship inline at
+    their source position - faithful to the source layout, and they
+    break up the long recap. This supersedes the (h)/(o) deferral
+    and the (w) reaffirmation of the skip. tools/draft.py
+    extract_story_so_far now keeps the calstory.htm figure paras as
+    "# IMAGE:" marker items in source order (small1/small8/small4/
+    small5, 4 total; the trailing turn-to strip now applies to the
+    last prose item), tssf_pages pages them along (11 pages,
+    unchanged), and the main-file writer emits the bare tag-line
+    form section art uses. qa_full image census now also scans the
+    main file (story_so_far knots are invisible to load_knots, so
+    TSSF art previously escaped the pin and the missing-file check
+    alike). Pins: expected_image_markers 67 -> 71, files 31 -> 32
+    (small5 newly referenced and packed; the other three were
+    already referenced from sects). Verification: ship build 10/10
+    PASS, IMAGE_CENSUS 71/32 missing=[], BFS visited/expansions
+    49083 identical, deterministic double ship builds
+    byte-identical (bin 454288 B, media 701218 B / 34 entries, eenk
+    388101 B). Nothing committed; the shared draft.py touch
+    advances converter timestamps at commit time (TOOLCHAIN
+    sequence).

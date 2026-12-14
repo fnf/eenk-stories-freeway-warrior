@@ -728,3 +728,20 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     combat-flag RESET hygiene, probes P54/P57-P60 (tags
     52 -> 57) and harness_min_obs/veteran floors 30/30. Book 2
     build 10/10 PASS, BFS visited 1292021 identical.
+
+(m) Story-So-Far figure packed [owner ruling]
+    Owner ruling: the story-file spot illustration ships inline at
+    its source position - faithful to the source layout, and it
+    breaks up the long recap. This supersedes the KEEP-SKIP verdict
+    in (e). Shared tools/draft.py change (see book01 (ag)):
+    extract_story_so_far keeps the tssf.htm figure (small3, between
+    prose paras) as an "# IMAGE:" marker item, tssf_pages pages it
+    along (12 pages, unchanged), and the writer emits the bare
+    tag-line form; qa_full census now also scans the main file.
+    Pins: expected_image_markers 50 -> 51; files unchanged at 31
+    (small3 was already referenced from sects, so the packed set
+    is unchanged). Verification: ship build 10/10 PASS,
+    IMAGE_CENSUS 51/31 missing=[], BFS visited/expansions 1292021
+    identical, deterministic double ship builds byte-identical
+    (bin 540416 B, media 715356 B / 33 entries, eenk 633496 B).
+    Nothing committed; converter timestamps follow at commit time.

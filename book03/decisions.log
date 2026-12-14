@@ -966,3 +966,19 @@ Plain-text rulings for the Book 3 port. Short rule facts only; no book prose.
     artifacts are gitignored build outputs. Still pending:
     manual device/SD sanity-play (any book), stealth floor
     uninvented.
+
+(l) Shared Story-So-Far figure change: no Book 3 delta [owner ruling]
+    Owner ruling (recorded in full at book01 (ag), book02 (m)): the
+    story-file spot illustrations ship inline. Shared tools/draft.py
+    now keeps story-file figures as "# IMAGE:" marker items and
+    qa_full census also scans the main file. Book 3 delta: none -
+    tssf.htm carries 0 maintext figures (its img tags are title/nav
+    chrome, per (a)), so the recap is prose-only exactly as before
+    (13 pages) and the image pins are unchanged (44 markers / 33
+    files; the widened census adds 0 from the main file).
+    Verification: ship build 10/10 PASS, IMAGE_CENSUS 44/33
+    missing=[], BFS visited/expansions 1342342 identical (dead
+    terminals 256050), deterministic double ship builds
+    byte-identical (bin 563984 B, media 741418 B / 35 entries, eenk
+    620582 B). Nothing committed; the shared draft.py touch still
+    advances this book converter timestamp at commit time.

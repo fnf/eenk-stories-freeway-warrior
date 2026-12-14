@@ -135,12 +135,23 @@ def main():
     # draft.py (# IMAGE: illN.png / smallN.png at source position);
     # every referenced file must sit beside the chunks for
     # package_media/eenky to pack, and per-book pins lock the census
-    # so a later draft/enrich change cannot silently drop art.
+    # so a later draft/enrich change cannot silently drop art. The
+    # census covers the section chunks PLUS the main file: the
+    # Story-So-Far figures live in the main file (story_so_far knots
+    # are not sect knots, so load_knots never sees them) and would
+    # otherwise escape both the pin and the missing-file check.
     IMAGE_RE = re.compile(r"#\s*IMAGE:\s*(\S+)")
     image_paths = []
     for _lines in knots.values():
         for _ln in _lines:
             image_paths.extend(IMAGE_RE.findall(_ln))
+    _main_for_images = full / ("book%s_full.ink" % book)
+    try:
+        _main_lines = _main_for_images.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        _main_lines = []
+    for _ln in _main_lines:
+        image_paths.extend(IMAGE_RE.findall(_ln))
     image_missing = sorted({p for p in image_paths if not (full / p).exists()})
     exp_im = cfg.get("expected_image_markers")
     exp_if = cfg.get("expected_image_files")
