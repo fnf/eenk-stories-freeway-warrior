@@ -466,7 +466,7 @@ def main():
           % ",".join("%s=%d" % (k, applied[k]) for k in sorted(applied)) or "none")
     print("enrich_p2 before: %s"
           % ",".join("%s=%d" % (k, before[k]) for k in sorted(before)) or "none")
-    return 0
+    return 1 if sum(after.values()) > 0 else 0
 
 
 if __name__ == "__main__":

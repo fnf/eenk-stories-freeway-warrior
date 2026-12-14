@@ -693,3 +693,113 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     value here and the updater runs after this commit lands
     (converter-only follow-up).  README status updated to
     match; no game-logic change in Phase 4.
+
+(y) Post-ship review round: printed-mechanic defects and QA vacuity fixes [Review]
+    Adversarial re-audit (source census vs coded behaviour, engine/
+    wizard rules, pipeline/QA mutation probes) found defects the
+    shipped gates could not see. All fixes are in the generator /
+    engine / enrich passes (build/full regenerated, never
+    hand-edited); ship build twice byte-identical, 10/10 gates
+    pass: .bin 460832 bytes, .media 693848 bytes (33 entries),
+    .eenk 385466 bytes; qa_state_bfs visited=49083 violations=0.
+    - Wizard: the skill-allocation choices sat inside a conditional
+    block, which does not pause the weave: execution fell through
+    to the missile choices (9 visible; picking one skipped the
+    allocation entirely). Allocation is now the fw_allocate_skills
+    tunnel: direct gather under the loop stitch with an
+    early-return guard at 0 points. qa_ink_harness now FAILs any
+    PLAY prompt offering >8 choices (max is now 6, the paged
+    Backpack picker) and reads harness_seed from qa_config.
+    - Sect10 hand formula coded: entry lose 3 ENDURANCE, then pick
+    (0 counts as 10) + current ENDURANCE, <=14 -> 148 else 272
+    (was a plain pick). Entry losses also coded at sect118 (-3)
+    and sect263 (-4), each before its pick (enrich ENTRY_LOSS;
+    the draft plain-body loss gap for other shapes remains a
+    note for future books, closed here per-section).
+    - Weapon windows: fw_weapon_delay_rounds suppresses the
+    close-weapon bonus for the opening round(s) at sects 109,
+    129, 130, 183, 206, 212 (1 round) and 341, 275 (2 rounds);
+    sect275 also carries temp CS -2 for rounds 1-2 (TEMP_MODS;
+    draft TEMP_CS_RE widened for the printed 'reduced by' form).
+    - Round-count win gates: post-combat free choices replaced
+    by conditional diverts on combat_rounds (sects 16/64/81 fast
+    <=3 rounds, 32/259 fast <=4; slow destinations unchanged)
+    and, at sect286, on fw_rounds_total (summed across both
+    combats) <=7. Sect25: caller-set combat_round_limit=1 and
+    the inverse-void flag (round-1 player loss exceeding enemy
+    loss is voided, loud); post-combat gate enemy-loss >
+    player-loss -> 266 else 157. Print gives no equal-losses
+    branch: the tie defaults to the 157 leg without void
+    (recorded default, engine stores raw round-1 losses).
+    - Sect31: Flexible Saw possession gate -> 346 else 294
+    (File is unlisted-inert per (u); the gate is exact over
+    coded state).
+    - Footnotes: draft.py now captures div#footnotes text into
+    the 13 footnote sects (display only; excluded from the link
+    graph/choices). Sect97 footnote gate coded: <1 Medi-kit
+    unit -> 283 direct before the pick. Sect90's 0-unit skip is
+    satisfied by the spend tunnel's loud refusal. Remaining
+    footnote mechanics are clarifications with no code (sects
+    76/152/209/255/305, order at 287) or new deferrals below.
+    - Medi-kit: fw_give_medikit is capped at the printed
+    maximum 12 (all-or-nothing loud refusal per (s); was
+    uncapped). New fw_spend_medikit (spend 1 unit, no END
+    restore, loud refusal at 0) replaces fw_offer_medikit at
+    sects 44/90/133 (printed spend-only) and 45 (spend, then
+    lose 1): no printed END-restore amount exists at any of
+    the five sites, so the old +3 heals were miscoded (Book 1
+    now has zero fw_offer_medikit callsites). Sect234 prints
+    erase 0: its Medi-kit call is removed (inert verdict).
+    - Machete (+3): fw_has_machete mirror added beside the
+    knife mirror (give/take/take-all/wizard); the combat
+    default bonus is now fw_default_close_bonus() (best
+    carried close weapon, +3/+2/0) and the victory chart
+    prints Machete (+3).
+    - Skill-rounds: fw_shoot_n refusal zeroes fw_p2_rounds, so
+    kind-15 skill totals credit only rounds actually fired
+    (menus stay ungated; (s) refusal semantics unchanged).
+    - fw_refill_water_cost1 refuses loud at a full canteen
+    charging nothing; fw_take_all_meals prints the taken count
+    and the post-total.
+    - Engine hardening (shared): clear_combat_flags() also
+    clears temp_cs_mod/temp_cs_mod_rounds on every combat
+    exit (amends (k): post-return caller clears are now
+    harmless no-ops); restore_end/use_medikit are dead-
+    guarded; the combat loop-top checks death before win.
+    - Backpack ammunition spill adjudicated: the printed
+    option to carry pouch overflow in the Backpack (1 space
+    per pouch-maximum quantity) is NOT modelled for Book 1;
+    the weighted pouch cap of 40 stands as the total cap
+    under (s). Stacks are an explicit deferral, not an
+    oversight.
+    - QA hardenings (mutation-proven vacuity closed):
+    qa_gaps/qa_signals CODE_RE retargeted to the fw_* tunnels
+    with signal_nocode_allow re-measured exact (ammo 16,
+    meal 2, water 21, medikit 13) and stale-allow FAIL;
+    gated choices pinned by choice_asserts (17 choices, 15
+    sects) plus knot_asserts for the mechanics above and
+    knot_asserts_ordered for entry-cost-before-roll order
+    (sects 10/118/263/97/45/275); qa_full stitch-choice
+    label audit (CHOICE_ANY) and a measured-empty (Danger!)
+    pin (danger_choices={}, ruling (w)); BFS models
+    fw_spend_medikit, the widened combat_rounds /
+    first-round-loss intervals, fw_rounds_total, machete
+    and weapon-delay bonus options, with fw_allocate_skills
+    in the creation-knot exemption, a machete mirror static
+    check, and a state_bfs_allow stale FAIL; RNT partition
+    parsers (qa_full/qa_fuzz) scoped to roll-controlled
+    blocks so the sect97 footnote gate is excluded;
+    enrich_p1 skips P2-processed knots (p1-after-p2 now
+    idempotent) and its combat-tracker window widened;
+    enrich_p2 exits 1 if TODOs remain; fw_common warns on a
+    malformed book.json; the converter timestamp updater
+    counts tools/build.py as substantive (the runtime
+    entrypoint).
+    - Deferred count 26 -> 29 (supersedes the count in (w);
+    (w) acceptance otherwise stands): sect297 water
+    (footnote optional canteen-fill, no choice structure
+    invented) and sects 265/289 ammo (footnote weapon-pick
+    before the branch choice; weapon kind path-dependent,
+    same reason as sect206 in (u)). Stealth floor (o) still
+    pending with no code invented, and no device playtest
+    yet (manual SD sanity-play remains the follow-up).

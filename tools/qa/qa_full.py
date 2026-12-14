@@ -62,6 +62,55 @@ def main():
     RNT_RE = re.compile(r"roll_rnt\(\)")
     CAPPED_RE = re.compile(cfg["capped_re"])
     RNT_COND_RE = re.compile(r"roll\d*\s*(<=|>=|>|<|==)\s*(\d+)")
+    _ROLL_BLOCK_COND_RE = re.compile(
+        r"\b(?:roll\d*|fw_skill_test_total)\s*(<=|>=|>|<|==)\s*(\d+)")
+
+    def _scoped_rnt(lines):
+        # Partition inputs scoped to roll-controlled conditional
+        # blocks only: outermost {...} groups carrying a comparison
+        # on roll*/fw_skill_test_total. Non-roll gates in the same
+        # knot (e.g. a medikit footnote gate or fw_dead entry block
+        # before the roll block) contribute no divs/conds. Conds are
+        # aggregated across roll-controlled groups (a roll-adjust
+        # group with no divert still contributes its cond, as
+        # before). Falls back to whole-knot divs/conds when no
+        # roll-controlled group carries a sect divert (1-way cost
+        # knots), preserving prior behaviour there.
+        text = "\n".join(_strip(ln) for ln in lines)
+        blocks = []
+        depth = 0
+        start = None
+        instr = False
+        for idx, ch in enumerate(text):
+            if instr:
+                if ch == '"':
+                    instr = False
+            elif ch == '"':
+                instr = True
+            elif ch == "{":
+                if depth == 0:
+                    start = idx
+                depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0 and start is not None:
+                        blocks.append(text[start:idx + 1])
+                        start = None
+        divs = []
+        conds = []
+        for blk in blocks:
+            bconds = _ROLL_BLOCK_COND_RE.findall(blk)
+            if not bconds:
+                continue
+            conds.extend(bconds)
+            divs.extend(int(m.group(1)) for m in DIVERT_RE.finditer(blk))
+        if not divs:
+            divs = [int(m.group(1)) for ln in lines
+                    for m in DIVERT_RE.finditer(_strip(ln))]
+            conds = RNT_COND_RE.findall(chr(10).join(lines))
+        return divs, conds
+
     MECH_KW = re.compile(cfg["mech_kw_re"], re.IGNORECASE)
     MECH_CODE_RE = re.compile(cfg["mech_code_re"])
     DIGIT = re.compile(r"\d")
@@ -278,6 +327,32 @@ def main():
     for nm, lst in (("choice_many", viol_many_eff), ("choice_dup", viol_dup),
                     ("choice_long", viol_long), ("choice_digits", viol_digits)):
         print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
+    # CHOICE_ANY audit: CHOICE_AUDIT above only sees same-line
+    # sect-target choices (CHOICE_RE); stitch-target choices escape
+    # it. Audit every '+' choice line in sect knots via its bold
+    # label (skip lines without bold), deduped per sect.
+    _BOLD_RE = re.compile(r"\*\*(.+)\*\*")
+    _viol_any_long = set()
+    _viol_any_digits = set()
+    for sid, lines in knots.items():
+        for ln in lines:
+            _cs = _strip(ln)
+            if not _cs.strip().startswith("+"):
+                continue
+            _bm = _BOLD_RE.search(_cs)
+            if not _bm:
+                continue
+            _lab = _bm.group(1)
+            if len(_lab) > 85:
+                _viol_any_long.add(sid)
+            if LABEL_DIGIT_RE.search(_lab):
+                _viol_any_digits.add(sid)
+    _viol_any_long = sorted(_viol_any_long)
+    _viol_any_digits = sorted(_viol_any_digits)
+    print(f"CHOICE_ANY viol_long(>85)={_viol_any_long} viol_digits={_viol_any_digits}")
+    for nm, lst in (("choice_any_long", _viol_any_long),
+                    ("choice_any_digits", _viol_any_digits)):
+        print(f"GATE {nm} {fail_tag(nm, bool(lst))} list={lst}")
     # LOOP_STATIC (INFO): raw '+' counts incl stitch targets (shops/gambles
     # divert to shop/... not sectNN, so CHOICE_RE misses them).
     # The choice_many gate above cannot enforce the loop-rule on stitch
@@ -360,6 +435,18 @@ def main():
                 bad_danger.append(f"{sid}->{tgt}" if len(tgts) > 1 else sid)
     print(f"DANGER legs={sorted((cfg.get('danger_choices') or {}).items())} missing={bad_danger}")
     print(f"GATE danger {fail_tag('danger', bool(bad_danger))}")
+    # Measured pin: the gate above only verifies cfg-listed legs
+    # exist (vacuous when danger_choices is absent/empty). Census
+    # sects carrying DANGER_TAG on a '+' choice line and FAIL
+    # unless that set is exactly the cfg danger_choices keys.
+    _measured_danger = sorted(
+        sid for sid, lines in knots.items()
+        if any(_strip(ln).strip().startswith("+") and DANGER_TAG in _strip(ln)
+               for ln in lines))
+    _cfg_danger = sorted(int(k) for k in (cfg.get("danger_choices") or {}))
+    _danger_exact_bad = sorted(set(_measured_danger) ^ set(_cfg_danger))
+    print(f"DANGER_EXACT measured={_measured_danger} cfg={_cfg_danger} diff={_danger_exact_bad}")
+    print(f"GATE danger_exact {fail_tag('danger_exact', bool(_danger_exact_bad))} list={_danger_exact_bad}")
     bad_notice = []
     for sid, substr in sorted((cfg.get("notice_texts") or {}).items()):
         code = chr(10).join(_strip(ln) for ln in knots.get(sid, []))
@@ -402,9 +489,7 @@ def main():
             continue
         if s in mix_skip:
             continue
-        txt3 = chr(10).join(knots[s])
-        divs = [int(m.group(1)) for ln in knots[s] for m in DIVERT_RE.finditer(_strip(ln))]
-        conds = RNT_COND_RE.findall(txt3)
+        divs, conds = _scoped_rnt(knots[s])
         if s == 21 and expect21 is not None:
             if set(divs) != set(expect21):
                 rnt_part_viol.append((s, f"divs={sorted(set(divs))} want {sorted(expect21)}"))

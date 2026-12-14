@@ -163,7 +163,8 @@ LOSE_N_RE = re.compile(
     re.IGNORECASE,
 )
 TEMP_CS_RE = re.compile(
-    r"\b(deduct|reduce|add|increase)\b.{0,80}\bcombat skill\b",
+    r"\b(deduct|reduce|add|increase)\b.{0,80}\bcombat skill\b"
+    r"|\bcombat skill\b.{0,80}\breduced by \d+\b",
     re.IGNORECASE | re.DOTALL,
 )
 AMMO_RE = re.compile(r"\b(ammunition|rounds?)\b", re.IGNORECASE)
@@ -298,6 +299,13 @@ class MaintextParser(HTMLParser):
         self.cur_class = ""
         self.cur_html = ""
         self.paras = []
+        # Footnote div (sibling after maintext): captured separately
+        # so its text never enters paras/links/choices/TODO logic.
+        self.in_foot = False
+        self.foot_depth = 0
+        self.in_foot_p = False
+        self.cur_foot_html = ""
+        self.footnotes = []
         # signpost divs in order (0 sect-links, text-only bodies).
         self.signposts = []
         self.in_sign = False
@@ -315,6 +323,22 @@ class MaintextParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         d = dict(attrs)
+        if tag == "div" and d.get("id") == "footnotes" and not self.in_foot:
+            self.in_foot = True
+            self.foot_depth = 1
+            return
+        if self.in_foot:
+            if tag == "div":
+                self.foot_depth += 1
+                return
+            if tag == "p" and not self.in_foot_p:
+                self.in_foot_p = True
+                self.cur_foot_html = ""
+                return
+            if self.in_foot_p:
+                attr_s = "".join(f' {k}="{html.escape(v, quote=True)}"' for k, v in attrs)
+                self.cur_foot_html += f"<{tag}{attr_s}>"
+            return
         if tag == "div" and "maintext" in d.get("class", ""):
             self.in_main = True
             self.depth = 1
@@ -387,6 +411,25 @@ class MaintextParser(HTMLParser):
             self.cur_html += f"<{tag}{attr_s}>"
 
     def handle_endtag(self, tag):
+        if self.in_foot:
+            if tag == "div":
+                self.foot_depth -= 1
+                if self.foot_depth <= 0:
+                    if self.in_foot_p and self.cur_foot_html.strip():
+                        self.footnotes.append(self.cur_foot_html)
+                    self.in_foot = False
+                    self.in_foot_p = False
+                    self.cur_foot_html = ""
+                    self.foot_depth = 0
+                return
+            if tag == "p" and self.in_foot_p:
+                self.footnotes.append(self.cur_foot_html)
+                self.in_foot_p = False
+                self.cur_foot_html = ""
+                return
+            if self.in_foot_p:
+                self.cur_foot_html += f"</{tag}>"
+            return
         if tag == "div" and self.in_main:
             if self.in_sign:
                 self.signposts.append(self.cur_sign_html)
@@ -441,6 +484,10 @@ class MaintextParser(HTMLParser):
             self.cur_html += f"</{tag}>"
 
     def handle_data(self, data):
+        if self.in_foot:
+            if self.in_foot_p:
+                self.cur_foot_html += data
+            return
         if not self.in_main or self.in_fig > 0 or self.in_sup > 0:
             return
         if self.in_sign:
@@ -985,6 +1032,13 @@ def build_sections():
             txt = to_text(raw_sign)
             if txt:
                 signposts.append(txt)
+        # Footnotes: plain text only (to_text strips every tag/anchor,
+        # so no sect-link can leak into choices/graph/TODO logic).
+        footnotes = []
+        for raw_foot in pr.footnotes:
+            txt = to_text(raw_foot)
+            if txt:
+                footnotes.append(txt)
         out[sid] = {
             "bodies": bodies,
             "combats": combats,
@@ -992,6 +1046,7 @@ def build_sections():
             "dead": dead,
             "has_prompt": has_prompt,
             "signposts": signposts,
+            "footnotes": footnotes,
         }
     return out
 
@@ -1297,6 +1352,11 @@ def emit_knot(sid, sec, fl):
             if not _btxt.strip():
                 continue
         t = ink_escape_body(_btxt)
+        if t:
+            L.append(t)
+    # Footnotes as plain prose paras (never choices/TODOs/graph).
+    for _ft in sec.get("footnotes", []):
+        t = ink_escape_body(_ft)
         if t:
             L.append(t)
     # signposts as ink-escaped body lines (0 sect-links, graph unchanged).

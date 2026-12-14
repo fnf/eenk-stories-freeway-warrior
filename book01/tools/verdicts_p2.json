@@ -411,11 +411,11 @@
    "s": 44,
    "c": "medikit",
    "d": "coded",
-   "l": "offer-medikit",
+   "l": "spend-medikit",
    "op": "top",
    "calls": [
     [
-     "fw_offer_medikit",
+     "fw_spend_medikit",
      []
     ]
    ],
@@ -431,12 +431,12 @@
    "s": 45,
    "c": "medikit",
    "d": "coded",
-   "l": "offer-medikit-before-lose1",
+   "l": "spend-medikit-before-lose1",
    "op": "before_lose",
    "lose": 1,
    "calls": [
     [
-     "fw_offer_medikit",
+     "fw_spend_medikit",
      []
     ]
    ]
@@ -892,11 +892,11 @@
    "s": 90,
    "c": "medikit",
    "d": "coded",
-   "l": "offer-medikit",
+   "l": "spend-medikit",
    "op": "top",
    "calls": [
     [
-     "fw_offer_medikit",
+     "fw_spend_medikit",
      []
     ]
    ],
@@ -1419,11 +1419,11 @@
    "s": 133,
    "c": "medikit",
    "d": "coded",
-   "l": "offer-medikit",
+   "l": "spend-medikit",
    "op": "top",
    "calls": [
     [
-     "fw_offer_medikit",
+     "fw_spend_medikit",
      []
     ]
    ],
@@ -2766,16 +2766,8 @@
   {
    "s": 234,
    "c": "medikit",
-   "d": "coded",
-   "l": "offer-medikit-before-lose1",
-   "op": "before_lose",
-   "lose": 1,
-   "calls": [
-    [
-     "fw_offer_medikit",
-     []
-    ]
-   ]
+   "d": "inert",
+   "l": "use-no-erase-printed"
   },
   {
    "s": 234,
@@ -3035,6 +3027,12 @@
    ]
   },
   {
+   "s": 265,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "footnote-weapon-pick"
+  },
+  {
    "s": 266,
    "c": "water",
    "d": "coded",
@@ -3278,6 +3276,12 @@
    "seq": 10
   },
   {
+   "s": 289,
+   "c": "ammo",
+   "d": "deferred",
+   "l": "footnote-weapon-pick"
+  },
+  {
    "s": 290,
    "c": "ammo",
    "d": "inert",
@@ -3342,8 +3346,8 @@
   {
    "s": 297,
    "c": "water",
-   "d": "inert",
-   "l": "scenery"
+   "d": "deferred",
+   "l": "footnote-optional-refill"
   },
   {
    "s": 300,

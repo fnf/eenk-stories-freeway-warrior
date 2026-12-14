@@ -89,18 +89,29 @@ if sorted(set(combat_true) - set(combat_sig)):
     fails.append("combat_true_no_signal")
 
 CODE_RE = {
-    "ammo": re.compile(r"add_9mm\(|add_762\(|add_12g\(|fire_weapon\(|can_fire\(|ammo_9mm\s*=|ammo_762\s*=|ammo_12g\s*="),
-    "meal": re.compile(r"require_meal\(|\bmeals\s*=\s*meals\s*[+-]"),
-    "water": re.compile(r"require_drink\(|water_drinks\s*=\s*water_drinks\s*[+-]"),
-    "medikit": re.compile(r"use_medikit\(|medikit_units\s*=\s*medikit_units\s*[+-]"),
+    "ammo": re.compile(r"add_9mm\(|add_762\(|add_12g\(|fire_weapon\(|can_fire\(|ammo_9mm\s*=|ammo_762\s*=|ammo_12g\s*=|fw_give_ammo\(|fw_shoot\(|fw_shoot_n\("),
+    "meal": re.compile(r"require_meal\(|\bmeals\s*=\s*meals\s*[+-]|fw_offer_meal|fw_give_meals\("),
+    "water": re.compile(r"require_drink\(|water_drinks\s*=\s*water_drinks\s*[+-]|fw_offer_drink|fw_refill_water|fw_give_drinks\("),
+    "medikit": re.compile(r"use_medikit\(|medikit_units\s*=\s*medikit_units\s*[+-]|fw_offer_medikit|fw_spend_medikit|fw_give_medikit\("),
     "rnt": re.compile(r"roll_rnt\(\)"),
 }
 allow = cfg.get("signal_nocode_allow", {}) or {}
 for cat, code_re in CODE_RE.items():
     sects = sorted(set(sig.get(cat, [])))
-    bad = [s for s in sects if not code_re.search(txts.get(s, "")) and s not in allow.get(cat, [])]
-    print(f"{cat}: signal={len(sects)} uncovered={bad}")
-    if bad:
+    uncovered = [s for s in sects if not code_re.search(txts.get(s, ""))]
+    allowed = sorted(set(allow.get(cat, [])))
+    bad = [s for s in uncovered if s not in allowed]
+    print(f"{cat}: signal={len(sects)} uncovered={bad} allow={allowed}")
+    if cat in allow:
+        # Exact-match stale-allow gate (qa_unvisited style): the
+        # allow set must equal the uncovered set, so a stale entry
+        # (a sect that became covered) fails like a missing entry.
+        stale = [s for s in allowed if s not in uncovered]
+        symdiff = sorted(set(uncovered) ^ set(allowed))
+        print(f"INFO {cat} allow_exact stale={stale} symdiff={symdiff}")
+        if symdiff:
+            fails.append(f"{cat}_allow_symdiff={symdiff}")
+    elif bad:
         fails.append(f"{cat}_uncovered={bad}")
 
 terminals = sorted(s for s in knots if not outgoing[s])

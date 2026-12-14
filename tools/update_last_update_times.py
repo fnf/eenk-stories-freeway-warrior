@@ -7,11 +7,12 @@ the most recent commit that changed that book's output-determining files:
     bookNN/rules.ink   bookNN/tools/   bookNN/book.json
     engine/toolkit.ink   engine/crt.ink   tools/draft.py
     tools/ingest.py   tools/fix_bold_cond.py   tools/fw_common.py
-    tools/fw_ops.py   tools/gen_crt.py
+    tools/fw_ops.py   tools/gen_crt.py   tools/build.py
     (shared: count for every book; draft.py emits the .ink output,
     ingest feeds draft, fix_bold_cond rewrites chunks pre-compile,
     fw_common/fw_ops are imported by every book's enrich scripts,
-    gen_crt.py generates crt.ink)
+    gen_crt.py generates crt.ink, build.py is the converter
+    runtime entrypoint)
 
 Doc-only touches (``README.md``, ``decisions.log``, ``qa_config.py``,
 ``build.sh`` mode/content) do not count, and neither does editing
@@ -42,7 +43,7 @@ SUBSTANTIVE = ("rules.ink", "tools", "book.json")
 SHARED_SUBSTANTIVE = ("engine/toolkit.ink", "engine/crt.ink", "tools/draft.py",
                       "tools/ingest.py", "tools/fix_bold_cond.py",
                       "tools/fw_common.py", "tools/fw_ops.py",
-                      "tools/gen_crt.py")
+                      "tools/gen_crt.py", "tools/build.py")
 
 
 def last_change_unix(book_dir):

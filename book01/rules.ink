@@ -112,6 +112,7 @@ VAR fw_start_picks = 0
 ~ ammo_762 = 0
 ~ ammo_12g = 0
 ~ fw_has_knife = 0
+~ fw_has_machete = 0
 ~ fw_weapon_bonus = 0
 ~ backpack_items = ()
 ~ close_weapons = ()
@@ -139,39 +140,7 @@ VAR fw_start_picks = 0
 {" "}**Map taken.**
 
 Allocate 4 additional Survival Skill points (3 points in each skill to start).
-~ fw_skill_points_left = 4
-- (skill_loop)
-{ fw_skill_points_left > 0:
-    {" "}**Skill points to allocate: {fw_skill_points_left}.** Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.
-    + [Driving +1.] **Driving +1.**
-        ~ fw_driving = fw_driving + 1
-        ~ fw_skill_points_left = fw_skill_points_left - 1
-        {" "}**Driving: {fw_driving}. Points to allocate: {fw_skill_points_left}.**
-        -> skill_loop
-    + [Shooting +1.] **Shooting +1.**
-        ~ fw_shooting = fw_shooting + 1
-        ~ fw_skill_points_left = fw_skill_points_left - 1
-        {" "}**Shooting: {fw_shooting}. Points to allocate: {fw_skill_points_left}.**
-        -> skill_loop
-    + [Field Craft +1.] **Field Craft +1.**
-        ~ fw_fieldcraft = fw_fieldcraft + 1
-        ~ fw_skill_points_left = fw_skill_points_left - 1
-        {" "}**Field Craft: {fw_fieldcraft}. Points to allocate: {fw_skill_points_left}.**
-        -> skill_loop
-    + [Stealth +1.] **Stealth +1.**
-        ~ fw_stealth = fw_stealth + 1
-        ~ fw_skill_points_left = fw_skill_points_left - 1
-        {" "}**Stealth: {fw_stealth}. Points to allocate: {fw_skill_points_left}.**
-        -> skill_loop
-    + [Perception +1.] **Perception +1.**
-        ~ fw_perception = fw_perception + 1
-        ~ fw_skill_points_left = fw_skill_points_left - 1
-        {" "}**Perception: {fw_perception}. Points to allocate: {fw_skill_points_left}.**
-        -> skill_loop
-- else:
-    -> skill_done
-}
-- (skill_done)
+-> fw_allocate_skills ->
 {" "}**Survival Skills: Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}. Total 19.**
 
 Choose one starting missile weapon.
@@ -274,6 +243,45 @@ Choose up to four Backpack items.
 
 ->->
 
+=== fw_allocate_skills ===
+// Skill-allocation tunnel (extracted from new_character so the
+// following missile choices in that knot cannot accumulate with the
+// allocation choices). Direct gather under the loop stitch with an
+// early-return guard: choices wrapped in a conditional block do not
+// pause the weave, so execution fell through to the missile choices
+// and accumulated 9 visible choices. Canonical: 3 each + 4 points.
+~ fw_skill_points_left = 4
+- (skill_loop)
+{fw_skill_points_left <= 0:
+    ->->
+}
+{" "}**Skill points to allocate: {fw_skill_points_left}.** Driving {fw_driving}, Shooting {fw_shooting}, Field Craft {fw_fieldcraft}, Stealth {fw_stealth}, Perception {fw_perception}.
++ [Driving +1.] **Driving +1.**
+    ~ fw_driving = fw_driving + 1
+    ~ fw_skill_points_left = fw_skill_points_left - 1
+    {" "}**Driving: {fw_driving}. Points to allocate: {fw_skill_points_left}.**
+    -> skill_loop
++ [Shooting +1.] **Shooting +1.**
+    ~ fw_shooting = fw_shooting + 1
+    ~ fw_skill_points_left = fw_skill_points_left - 1
+    {" "}**Shooting: {fw_shooting}. Points to allocate: {fw_skill_points_left}.**
+    -> skill_loop
++ [Field Craft +1.] **Field Craft +1.**
+    ~ fw_fieldcraft = fw_fieldcraft + 1
+    ~ fw_skill_points_left = fw_skill_points_left - 1
+    {" "}**Field Craft: {fw_fieldcraft}. Points to allocate: {fw_skill_points_left}.**
+    -> skill_loop
++ [Stealth +1.] **Stealth +1.**
+    ~ fw_stealth = fw_stealth + 1
+    ~ fw_skill_points_left = fw_skill_points_left - 1
+    {" "}**Stealth: {fw_stealth}. Points to allocate: {fw_skill_points_left}.**
+    -> skill_loop
++ [Perception +1.] **Perception +1.**
+    ~ fw_perception = fw_perception + 1
+    ~ fw_skill_points_left = fw_skill_points_left - 1
+    {" "}**Perception: {fw_perception}. Points to allocate: {fw_skill_points_left}.**
+    -> skill_loop
+
 === fw_chart_items ===
 // Per-book victory-chart lines, called by the engine
 // fw_victory_chart tunnel (manual veteran re-entry: every held
@@ -325,7 +333,7 @@ Choose up to four Backpack items.
 }
 {close_weapons ? Machete:
     ~ chart_any = 1
-    {" "}**Close-combat weapon: Machete.**
+    {" "}**Close-combat weapon: Machete (+3).**
 }
 {standard_kit ? Map:
     ~ chart_any = 1
@@ -351,6 +359,9 @@ Choose up to four Backpack items.
 VAR fw_skill_test_pick = 0
 VAR fw_skill_test_total = 0
 VAR fw_p2_rounds = 0
+// Summed combat rounds (fw_ prefix: BFS untracked class) for the
+// sect286 two-combat gate.
+VAR fw_rounds_total = 0
 
 === fw_give_pack(code) ===
 { code == 1:
@@ -529,6 +540,7 @@ VAR fw_p2_rounds = 0
         {" "}**Close-combat weapon maximum reached: Machete not taken.**
     - else:
         ~ close_weapons += Machete
+        ~ fw_has_machete = 1
         {" "}**Machete taken.**
     }
 }
@@ -542,6 +554,7 @@ VAR fw_p2_rounds = 0
 }
 { code == 2 and (close_weapons ? Machete):
     ~ close_weapons -= Machete
+    ~ fw_has_machete = 0
     {" "}**Machete removed.**
 }
 ->->
@@ -617,6 +630,7 @@ VAR fw_p2_rounds = 0
 ~ close_weapons -= HuntingKnife
 ~ close_weapons -= Machete
 ~ fw_has_knife = 0
+~ fw_has_machete = 0
 ~ missile_weapons -= Pistol
 ~ missile_weapons -= MachinePistol
 ~ missile_weapons -= Shotgun
@@ -650,13 +664,31 @@ VAR fw_p2_rounds = 0
 ->->
 
 === fw_take_all_meals ===
-{" "}**All Meals removed: {meals} removed.**
+~ temp taken_meals = meals
 ~ meals = 0
+{" "}**All Meals removed: {taken_meals} removed. Meals: {meals}.**
 ->->
 
 === fw_give_medikit(n) ===
-~ medikit_units = medikit_units + n
-{" "}**Medi-kit units taken: {n}. Medi-kit units: {medikit_units}.**
+// All-or-nothing against the Medi-kit maximum of 12: a refusal
+// charges nothing and never silently truncates.
+{ medikit_units + n <= 12:
+    ~ medikit_units = medikit_units + n
+    {" "}**Medi-kit units taken: {n}. Medi-kit units: {medikit_units}.**
+- else:
+    {" "}**Medi-kit units not taken: {n} requested, {medikit_units} held, maximum 12. Medi-kit units: {medikit_units}.**
+}
+->->
+
+=== fw_spend_medikit ===
+// Spend-only Medi-kit use: spend 1 unit with NO ENDURANCE change;
+// loud refusal with nothing charged when no unit is held.
+{ medikit_units > 0:
+    ~ medikit_units = medikit_units - 1
+    {" "}**Medi-kit unit spent. Medi-kit units: {medikit_units}.**
+- else:
+    {" "}**No Medi-kit unit held: nothing spent. Medi-kit units: {medikit_units}.**
+}
 ->->
 
 === fw_give_drinks(n) ===
@@ -675,13 +707,18 @@ VAR fw_p2_rounds = 0
 
 === fw_refill_water_cost1 ===
 // Refill charged at 1 Medi-kit unit (no ENDURANCE restore); loud
-// refusal with nothing charged when no unit is held.
-{ medikit_units > 0:
-    ~ medikit_units = medikit_units - 1
-    ~ water_drinks = 4
-    {" "}**Water Canteen refilled for 1 Medi-kit unit. Medi-kit units: {medikit_units}. Water: {water_drinks} drinks.**
+// refusal with nothing charged when the Canteen is already full
+// (checked first) or when no unit is held.
+{ water_drinks >= 4:
+    {" "}**Water Canteen refill refused: already full. Water: {water_drinks} drinks.**
 - else:
-    {" "}**Refill refused: no Medi-kit unit held. Water: {water_drinks} drinks.**
+    { medikit_units > 0:
+        ~ medikit_units = medikit_units - 1
+        ~ water_drinks = 4
+        {" "}**Water Canteen refilled for 1 Medi-kit unit. Medi-kit units: {medikit_units}. Water: {water_drinks} drinks.**
+    - else:
+        {" "}**Refill refused: no Medi-kit unit held. Water: {water_drinks} drinks.**
+    }
 }
 ->->
 
@@ -782,6 +819,7 @@ VAR fw_p2_rounds = 0
         {" "}**Fired {n} times: {p2_cost} rounds of 7.62mm ammunition used. 7.62mm ammunition: {ammo_762}.**
     }
 - else:
+    ~ fw_p2_rounds = 0
     {" "}**Cannot fire {n} times: weapon or ammunition not held. Nothing used.**
 }
 ->->

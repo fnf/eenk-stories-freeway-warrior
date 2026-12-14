@@ -730,19 +730,69 @@ def main():
     mix_skip = set(cfg.get("rnt_mix_skip", []))
     loop_skip = set(cfg.get("rnt_unit_loop_skip", []))
 
+    _ROLL_BLOCK_COND_RE = re.compile(
+        r"\b(?:roll\d*|fw_skill_test_total)\s*(<=|>=|>|<|==)\s*(\d+)")
+    _RNT_COND_RE = re.compile(r"roll\d*\s*(<=|>=|>|<|==)\s*(\d+)")
+
+    def _scoped_rnt(lines):
+        # RNT_UNIT inputs scoped to roll-controlled conditional
+        # blocks only: outermost {...} groups carrying a comparison
+        # on roll*/fw_skill_test_total. Non-roll gates in the same
+        # knot (e.g. a medikit footnote gate or fw_dead entry block
+        # before the roll block) contribute no divs/conds. Conds are
+        # aggregated across roll-controlled groups (a roll-adjust
+        # group with no divert still contributes its cond, as
+        # before). Falls back to whole-knot divs/conds when no
+        # roll-controlled group carries a sect divert (1-way cost
+        # knots), preserving prior behaviour there. The walk parser
+        # (parse_knot) is unchanged.
+        text = "\n".join(_strip(ln) for ln in lines)
+        blocks = []
+        depth = 0
+        start = None
+        instr = False
+        for idx, ch in enumerate(text):
+            if instr:
+                if ch == '"':
+                    instr = False
+            elif ch == '"':
+                instr = True
+            elif ch == "{":
+                if depth == 0:
+                    start = idx
+                depth += 1
+            elif ch == "}":
+                if depth > 0:
+                    depth -= 1
+                    if depth == 0 and start is not None:
+                        blocks.append(text[start:idx + 1])
+                        start = None
+        divs = []
+        conds = []
+        for blk in blocks:
+            bconds = _ROLL_BLOCK_COND_RE.findall(blk)
+            if not bconds:
+                continue
+            conds.extend(bconds)
+            divs.extend(int(m.group(1)) for m in DIVERT_RE.finditer(blk))
+        if not divs:
+            divs = [int(m.group(1)) for ln in lines
+                    for m in DIVERT_RE.finditer(_strip(ln))]
+            conds = _RNT_COND_RE.findall(chr(10).join(lines))
+        return divs, conds
+
     def rnt_unit_test():
         rnt_sids = sorted([x for x in knots if info[x]['has_rnt']])
         print("RNT_UNIT static 0-9 enumeration (deterministic, not walk-based):")
         passed = 0
         for sid in rnt_sids:
             txt = chr(10).join(knots[sid])
-            divs = info[sid]['divs']
-            conds = info[sid]['rnt_conds']
             nroll = txt.count('roll_rnt()')
             if sid in mix_skip:
                 print(f"  sect{sid} mixed 1-gated+2-way RNT (manually verified) OK (by-design skip)")
                 passed += 1
                 continue
+            divs, conds = _scoped_rnt(knots[sid])
             if len(divs) == 1:
                 ok = (nroll >= 1)
                 if ok:

@@ -17,11 +17,13 @@ the printed scans — see decisions (c)); Meals, Water Canteen
 drinks and Medi-kit units as counted resources; calibre-based
 ammunition with the printed pouch equivalence.
 
-Status: Book 1 shipped (Phases 0–4 complete) — enrich passes
-implemented (TODOs 0), all 10 wired QA gates pass, and the ship
-build produces `.bin`/`.media`/`.eenk` under `book01/build/full/`
+Status: Book 1 shipped (Phases 0–4 complete, plus a post-ship
+review round fixing printed-mechanic defects and QA vacuity —
+see decisions (y)) — enrich passes implemented (TODOs 0), all
+10 wired QA gates pass, and the ship build produces
+`.bin`/`.media`/`.eenk` under `book01/build/full/`
 (gitignored) for SD `/stories/freeway01/` (see
-`book01/decisions.log` (v)/(w)/(x)). Books 2–4 are not scaffolded
+`book01/decisions.log` (v)/(w)/(x)/(y)). Books 2–4 are not scaffolded
 yet. Progression between books is manual re-entry (no cross-story
 saves): finish a book, then start the next as a veteran and
 re-enter your scores, skills and kit.

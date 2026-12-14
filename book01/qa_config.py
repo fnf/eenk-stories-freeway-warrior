@@ -13,7 +13,7 @@ QA = {
     # that does not exist here).
     "capped_re": r'combat_capped\(\s*"[^"]*"\s*,\s*\d+\s*,\s*\d+\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)',
     "mech_kw_re": r"endurance|combat skill|random number|driving|shooting|field craft|stealth|perception|meals?|water|drink|medi-kit|ammunition|rounds?\b",
-    "mech_code_re": r"fw_cs|fw_end|fw_end_max|fw_driving|fw_shooting|fw_fieldcraft|fw_stealth|fw_perception|\bmeals\b|water_drinks|medikit_units|ammo_9mm|ammo_762|ammo_12g|roll_rnt\(|require_meal\(|require_drink\(|use_medikit\(|check_death\(|combat\(|backpack_items|close_weapons|missile_weapons|backpack_count\(|close_weapon_count\(|missile_weapon_count\(|can_fire\(|fire_weapon\(|has_missile_weapon\(|temp_cs_mod|combat_round_limit|combat_rounds|fw_has_knife|fw_weapon_bonus|fw_stealth_eff\(|fw_last_combat_loss|fw_combat_end_before|fw_give_pack\(|fw_take_pack\(|fw_give_close\(|fw_take_close\(|fw_give_missile\(|fw_take_missile\(|fw_take_all_weapons|fw_take_all_pack|fw_give_meals\(|fw_take_all_meals|fw_give_medikit\(|fw_give_drinks\(|fw_refill_water|fw_give_ammo\(|fw_shoot\(|fw_shoot_n\(|fw_offer_meal|fw_offer_drink|fw_offer_medikit|fw_skill_test\(|fw_p2_rounds",
+    "mech_code_re": r"fw_cs|fw_end|fw_end_max|fw_driving|fw_shooting|fw_fieldcraft|fw_stealth|fw_perception|\bmeals\b|water_drinks|medikit_units|ammo_9mm|ammo_762|ammo_12g|roll_rnt\(|require_meal\(|require_drink\(|use_medikit\(|check_death\(|combat\(|backpack_items|close_weapons|missile_weapons|backpack_count\(|close_weapon_count\(|missile_weapon_count\(|can_fire\(|fire_weapon\(|has_missile_weapon\(|temp_cs_mod|combat_round_limit|combat_rounds|fw_has_knife|fw_weapon_bonus|fw_stealth_eff\(|fw_last_combat_loss|fw_combat_end_before|fw_give_pack\(|fw_take_pack\(|fw_give_close\(|fw_take_close\(|fw_give_missile\(|fw_take_missile\(|fw_take_all_weapons|fw_take_all_pack|fw_give_meals\(|fw_take_all_meals|fw_give_medikit\(|fw_give_drinks\(|fw_refill_water|fw_give_ammo\(|fw_shoot\(|fw_shoot_n\(|fw_offer_meal|fw_offer_drink|fw_offer_medikit|fw_skill_test\(|fw_p2_rounds|fw_spend_medikit|fw_weapon_delay_rounds|fw_rounds_total|fw_combat_first_gloss|fw_combat_first_eloss|fw_combat_ignore_if_player_outdamaged",
     # Combat model gates (qa_montecarlo / qa_fuzz use the Freeway
     # ratio model; there is no legacy branch any more).
     "fw_combat_model": True,
@@ -35,16 +35,15 @@ QA = {
     "expected_crt_sha256": "c26ff5d7b233436e7c6b667863952738152e355315a0bb3fa9d7d382618ce18e",
     "expected_gated_count": 15,
     "orphan_allow": [20, 98],
-    # Phase 2 signal verdicts (decisions.log (t)): every uncovered
-    # signal sect below is coded via a Phase 2 tunnel (its regex
-    # token lives in rules.ink, not the sect knot), inert, or
-    # deferred per book01/tools/verdicts_p2.json. Sects 28/320 keep
-    # their can_fire( token and need no entry.
+    # Measured uncovered signal sects under the qa_gaps/qa_signals
+    # CODE_REs (Book-1 tunnel tokens); exact-match stale-allow is
+    # enforced by both gates. Sects 28/320 keep their can_fire(
+    # token and need no entry.
     "signal_nocode_allow": {
-        "ammo": [1, 5, 15, 51, 62, 68, 70, 77, 112, 116, 119, 136, 143, 153, 162, 163, 175, 203, 211, 216, 261, 262, 269, 275, 290, 303, 318, 321, 341, 344, 348],
-        "meal": [163, 175, 216, 222, 232, 295, 303, 305, 321],
-        "water": [1, 45, 48, 50, 52, 75, 86, 94, 112, 119, 127, 139, 143, 144, 149, 150, 156, 163, 175, 179, 181, 185, 198, 202, 207, 216, 222, 226, 231, 234, 246, 258, 266, 270, 280, 283, 284, 294, 297, 303, 314, 319, 321, 335, 346],
-        "medikit": [27, 44, 45, 48, 66, 90, 97, 106, 119, 133, 143, 157, 175, 207, 216, 220, 234, 270, 274, 283, 303, 321, 328, 330],
+        "ammo": [1, 15, 51, 68, 70, 112, 116, 163, 175, 203, 211, 262, 275, 290, 318, 341],
+        "meal": [232, 305],
+        "water": [1, 48, 50, 52, 94, 127, 139, 144, 149, 181, 185, 207, 246, 258, 280, 283, 284, 294, 297, 319, 335],
+        "medikit": [27, 48, 97, 106, 157, 207, 220, 234, 270, 274, 283, 328, 330],
     },
     # Skill-sum / skill-compare RNT sects (decisions.log (m)/(q)):
     # the static 0-9 enumeration in qa_fuzz/qa_full cannot model
@@ -53,7 +52,7 @@ QA = {
     "rnt_mix_skip": [2, 26, 34, 40, 41, 42, 43, 55, 60, 63, 72, 87, 88, 89, 93, 101, 102, 108, 118, 124, 126, 131, 145, 150, 155, 157, 159, 161, 166, 172, 177, 178, 207, 211, 214, 227, 233, 242, 252, 254, 261, 263, 268, 274, 284, 298, 308, 319, 333, 335, 336, 337, 338, 343, 349],  # Phase 1 sects plus Phase 2 skill-test tunnel sects
     # (decisions.log (t)): totals are RNT+skill / rounds / medikit
     # counts, not modelled by the static 0-9 pick enumeration.
-    "mech_untodoed_allow": [342, 1, 22, 174, 205],  # +sect1 inert-verdict digit-keyword hit  # 342 false-positive + Phase 2 inert/deferred digit-keyword sects, decisions.log (t)
+    "mech_untodoed_allow": [342, 1, 22, 174, 205, 209],  # 342 false-positive + Phase 2 inert/deferred digit-keyword sects (t); 209 footnote digit+keyword hit; sect90 covered by fw_spend_medikit mech-code token
     # Readability hard rule armed (decisions.log (i)): the draft
     # paginates >40-wrapped knots with // P1: stitches; any future
     # remainder must be allow-listed here with a decisions entry.
@@ -77,21 +76,76 @@ QA = {
         "=== fw_offer_drink ===",
         "=== fw_skill_test(pick, kind) ===",
         "VAR fw_p2_rounds = 0",
+        "=== fw_allocate_skills ===",
+        "=== fw_spend_medikit ===",
+        "VAR fw_rounds_total",
+        "fw_has_machete = 1",
+        "medikit_units + n <= 12",
     ],
     "knot_asserts": [
         [17, "fw_victory_chart"],
         [350, "fw_victory_chart"],
         [117, "p2_loss = 10"],
         [72, "fw_skill_test(roll, 15)"],
-        [45, "fw_offer_medikit"],
+        [45, "fw_spend_medikit"],
         [28, "fw_shoot(4)"],
         [216, "fw_give_pack(10)"],
+        [44, "fw_spend_medikit"],
+        [90, "fw_spend_medikit"],
+        [133, "fw_spend_medikit"],
+        [10, "roll + fw_end"],
+        [10, "P1: entry-loss sect10"],
+        [118, "P1: entry-loss sect118"],
+        [263, "P1: entry-loss sect263"],
+        [25, "fw_combat_ignore_if_player_outdamaged"],
+        [25, "combat_round_limit = 1"],
+        [25, "fw_combat_first_eloss > fw_combat_first_gloss"],
+        [97, "medikit_units < 1"],
+        [16, "combat_rounds <= 3"],
+        [32, "combat_rounds <= 4"],
+        [64, "combat_rounds <= 3"],
+        [81, "combat_rounds <= 3"],
+        [259, "combat_rounds <= 4"],
+        [286, "fw_rounds_total <= 7"],
+        [275, "temp_cs_mod = -2"],
+        [275, "fw_weapon_delay_rounds = 2"],
+        [109, "fw_weapon_delay_rounds = 1"],
+        [341, "fw_weapon_delay_rounds = 2"],
+        [31, "backpack_items ? FlexibleSaw"],
     ],
+    "knot_asserts_ordered": [
+        [10, "P1: entry-loss sect10", "roll + fw_end"],
+        [118, "P1: entry-loss sect118", "fw_skill_test(roll, 16)"],
+        [263, "P1: entry-loss sect263", "fw_skill_test(roll, 2)"],
+        [97, "medikit_units < 1", "~ temp roll = roll_rnt()"],
+        [45, "fw_spend_medikit", "fw_end = fw_end - 1"],
+        [275, "fw_weapon_delay_rounds = 2", "-> combat("],
+    ],
+    "choice_asserts": [
+        [28, 190, "can_fire(4)"],
+        [46, 339, "backpack_items ? Binoculars"],
+        [53, 112, "missile_weapon_count() > 0"],
+        [53, 25, "close_weapon_count() > 0"],
+        [57, 193, "missile_weapon_count() > 0"],
+        [67, 341, "fw_perception <= 4"],
+        [114, 193, "missile_weapon_count() > 0"],
+        [125, 341, "fw_perception <= 3"],
+        [128, 107, "missile_weapon_count() > 0"],
+        [239, 186, "backpack_items ? FlexibleSaw"],
+        [239, 13, "backpack_items ? SignalFlare"],
+        [281, 14, "missile_weapon_count() > 0"],
+        [290, 132, "missile_weapon_count() > 0"],
+        [307, 237, "missile_weapon_count() > 0"],
+        [309, 107, "missile_weapon_count() > 0"],
+        [320, 190, "can_fire(3)"],
+        [322, 107, "missile_weapon_count() > 0"],
+    ],
+    "danger_choices": {},  # measured (Danger!) census is 0 by deferred ruling (w); any future tag must pin here
     # --- qa_state_bfs / qa_ink_harness (Phase 3, decisions.log (v)) ---
     # BFS strict: fails on invariant violations, capped searches,
     # unallowed graph-only/unreachable sects, definite dead-ends and
-    # static-check failures.  Expansion cap pin: measured 38110
-    # expansions in ~1s (2026-12-14); 400000 is ~10x headroom for
+    # static-check failures.  Expansion cap pin: 400000, well above
+    # measured usage on the current build (see BFS INFO line), for
     # deliberate model changes, still far below the old default.
     "state_bfs_strict": True,
     "state_bfs_max_expansions": 400000,

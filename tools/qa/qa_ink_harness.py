@@ -587,7 +587,7 @@ def main(argv=None):
         description="qa_ink_harness (executable Ink pilot)")
     ap.add_argument("--book", required=True, help="book number 01..04")
     ap.add_argument("--steps", type=int, default=None)
-    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--policy",
                     choices=("first", "last", "advance", "random"),
                     default=None)
@@ -608,6 +608,8 @@ def main(argv=None):
         print("ERROR: --rnt wants 0..9", file=sys.stderr)
         return 2
     cfg = _load_cfg(args.book)
+    if args.seed is None:
+        args.seed = int(cfg.get("harness_seed", 1))
     wired = not any([args.ledger, args.probes, args.rnt is not None,
                      args.policy is not None, args.steps is not None,
                      args.snapshot_at is not None])
@@ -684,6 +686,9 @@ def main(argv=None):
             fails.append("play_stderr_bytes=%d" % err_bytes)
         if res.prompts == 0:
             fails.append("play_no_prompts")
+        over8 = sum(n for size, n in res.choice_hist.items() if size > 8)
+        if over8:
+            fails.append("choices_over8=%d" % over8)
         obs, probes_seen = _parse_snaps(res.stdout)
         if args.probes:
             _lines, expected = _build_probe_lines()

@@ -95,7 +95,15 @@ Section numbers are never printed. Everything that is not book
 prose prints bold (line-start `**` is guarded by
 `tools/fix_bold_cond.py` after every draft/enrich regeneration).
 Choices are the core action, ≤85 chars, ≤8 visible in a looping
-gather. Every state change prints loudly with its post-change
+gather. The ≤8 rule is also asserted at runtime by
+`qa_ink_harness` on every PLAY prompt: static audits cannot see
+weave accumulation across tunnels/stitches (choices wrapped in a
+conditional block do not pause the weave and fall through to the
+next gather — the Book 1 wizard bug behind decisions (y)).
+Source footnotes (`div#footnotes`) are captured by the draft as
+display text in their section (excluded from the link graph and
+choices); footnote mechanics are coded per decisions.log or
+recorded as explicit deferrals. Every state change prints loudly with its post-change
 value before any death check; refusals charge nothing. Boring RNT
 rolls (pure range + turn-to, no stakes text) are silent;
 interesting ones keep the prompt, the pick and loud losses.
@@ -115,19 +123,26 @@ next book.
 wired gate passes**. QA is stdlib-only and never prints prose
 (counts/section numbers only), exit 0 pass / 1 violation / 2 usage.
 
-Wired (Phase 1): `qa_full` (structure, diverts, RNT partitions,
-bold phantom, image census, `inkVersion` 21 pin, CRT hash),
+Wired (Phase 1): `qa_full` (structure, diverts, RNT partitions
+scoped to roll-controlled blocks, bold phantom, choice-label
+audit incl. stitch-target choices, directed/gated-choice and
+ordered-cost asserts from qa_config, image census,
+`inkVersion` 21 pin, CRT hash),
 `qa_fuzz` (random walks + static RNT 0–9 enumeration),
 `qa_montecarlo` (combat simulation from `engine/crt.ink`),
 `qa_exploit_cycles` (same-visit free re-roll census),
-`qa_gaps` / `qa_signals` (signal-vs-code censuses),
+`qa_gaps` / `qa_signals` (signal-vs-code censuses with
+stale-allow exact-match FAIL; tunnel tokens live in each
+gate's CODE_RE and must name this series' tunnels),
 `qa_unvisited` (exact orphan set), `qa_detail` (per-knot numbers).
 
 Wired (Phase 3): `qa_state_bfs` (path-sensitive may-reach BFS over
-the Freeway ledger with the Phase 2 tunnels modelled; strict via
-qa_config) and `qa_ink_harness` (drives the real compiled runtime
-with ledger tracker, tunnel boundary probes and snapshot/restore;
-needs `inkcpp_cl`). See `book01/decisions.log` (v).
+the Freeway ledger with the Phase 2 tunnels modelled, combat-
+derived vars as widened intervals, stale `state_bfs_allow`
+FAIL; strict via qa_config) and `qa_ink_harness` (drives the
+real compiled runtime with ledger tracker, tunnel boundary
+probes, snapshot/restore and the ≤8-visible-choices assert;
+needs `inkcpp_cl`). See `book01/decisions.log` (v)/(y).
 
 ## eenky converter manifest
 

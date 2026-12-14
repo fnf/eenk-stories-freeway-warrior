@@ -54,8 +54,23 @@ TEMP_MODS = {
     83: (2, 0),
     142: (-2, 1),
     259: (-4, 0),
+    275: (-2, 2),
     306: (2, 0),
 }
+
+# Sect -> weapon-bonus delay rounds (fw_weapon_delay_rounds set/clear
+# around the sect's single combat call).
+WEAPON_DELAY = {109: 1, 129: 1, 130: 1, 183: 1, 206: 1, 212: 1,
+                341: 2, 275: 2}
+
+# Sect -> ENDURANCE lost on entry, before the sect's roll.
+ENTRY_LOSS = {10: 3, 118: 3, 263: 4}
+
+# Sect -> (round threshold, [fast target, slow target]) post-combat
+# round-count gates. Sect286 sums both combats (fw_rounds_total).
+ROUND_GATES = {16: (3, [113, 291]), 32: (4, [187, 230]),
+               64: (3, [113, 291]), 81: (3, [314, 192]),
+               259: (4, [187, 230]), 286: (7, [3, 316])}
 
 # Hand-RNT menu sects: printed roll replaces the draft menu.
 # "expr" is the full roll expression; "adjust" is an optional
@@ -111,6 +126,7 @@ HAND_DEFERRED = [117]
 # either-of-two-items temp-flag block emitted by nav_divert_block.
 PAIR_TELESCOPE_BINOCULARS = "PAIR_TELESCOPE_BINOCULARS"
 NAV_DIVERT = {
+    31: ("backpack_items ? FlexibleSaw", [346, 294]),
     51: (MISSILE_GATE, [130, 212]),
     65: ("backpack_items ? CBRadio", [116, 99]),
     68: (MISSILE_GATE, [135, 288]),
@@ -205,14 +221,14 @@ def wrap_combat_loss_tracker(lines):
     """Wrap every combat() call with last-combat-loss tracking.
 
     Idempotent: a call already preceded (within the previous
-    three lines, allowing temp-mod set lines between) by the P1
+    six lines, allowing temp-mod/weapon-delay set lines between) by the P1
     before-marker is left alone. Returns number of calls wrapped this run.
     """
     out = []
     wrapped = 0
     for ln in lines:
         m = COMBAT_LINE_RE.match(ln)
-        already = any("P1: combat-loss before" in ln for ln in out[-3:])
+        already = any("P1: combat-loss before" in ln for ln in out[-6:])
         if m and not already:
             indent = m.group(1)
             out.append("%s~ fw_combat_end_before = fw_end "
@@ -249,6 +265,51 @@ def apply_temp_mod(lines, sid):
                            "// P1: temp-mod rounds clear" % indent)
     lines[i:i] = set_lines
     lines[i + 1 + len(set_lines):i + 1 + len(set_lines)] = clear_lines
+    return True
+
+
+def apply_weapon_delay(lines, sid):
+    """Set/clear fw_weapon_delay_rounds around the sect's combat call."""
+    if sid not in WEAPON_DELAY:
+        return False
+    if any("P1: weapon-delay set sect%d" % sid in ln for ln in lines):
+        return False
+    idxs = [i for i, ln in enumerate(lines) if COMBAT_LINE_RE.match(ln)]
+    if len(idxs) != 1:
+        raise PatchError(
+            "sect%d: weapon-delay needs exactly 1 combat call" % sid)
+    i = idxs[0]
+    indent = COMBAT_LINE_RE.match(lines[i]).group(1)
+    lines[i:i] = ["%s~ fw_weapon_delay_rounds = %d "
+                  "// P1: weapon-delay set sect%d"
+                  % (indent, WEAPON_DELAY[sid], sid)]
+    lines[i + 2:i + 2] = ["%s~ fw_weapon_delay_rounds = 0 "
+                          "// P1: weapon-delay clear sect%d"
+                          % (indent, sid)]
+    return True
+
+
+def apply_entry_loss(lines, sid):
+    """Loud ENDURANCE loss on entry, before the sect's roll line."""
+    if sid not in ENTRY_LOSS:
+        return False
+    if any("P1: entry-loss sect%d" % sid in ln for ln in lines):
+        return False
+    n = ENTRY_LOSS[sid]
+    idxs = [i for i, ln in enumerate(lines)
+            if ln.strip() == "~ temp roll = roll_rnt()"]
+    if len(idxs) != 1:
+        raise PatchError(
+            "sect%d: entry-loss needs a unique roll line" % sid)
+    block = [
+        "~ fw_end = fw_end - %d // P1: entry-loss sect%d" % (n, sid),
+        "**You lose %d ENDURANCE. (ENDURANCE: {fw_end})**" % n,
+        "~ check_death()",
+        "{fw_dead:",
+        "    -> game_over",
+        "}",
+    ]
+    lines[idxs[0]:idxs[0]] = block
     return True
 
 
@@ -369,6 +430,66 @@ def apply_hand92(lines, sid):
     return True
 
 
+def apply_hand10(lines, sid):
+    """Sect10 roll: 0->10, then roll + fw_end gates 148/272."""
+    if sid != 10:
+        return False
+    if any("P1: hand-rnt sect10" in ln for ln in lines):
+        return False
+    ridx = None
+    for i, ln in enumerate(lines):
+        if ln.strip() == "~ temp roll = roll_rnt()":
+            ridx = i
+            break
+    if ridx is None:
+        raise PatchError("sect10: roll line not found")
+    start = None
+    for j in range(ridx + 1, len(lines)):
+        if lines[j].strip().startswith("{"):
+            start = j
+            break
+    if start is None:
+        raise PatchError("sect10: conditional block not found")
+    depth = 0
+    end = None
+    for j in range(start, len(lines)):
+        s = lines[j].strip()
+        if s.startswith("{"):
+            depth += 1
+        elif s == "}":
+            depth -= 1
+            if depth == 0:
+                end = j
+                break
+    if end is None:
+        raise PatchError("sect10: conditional block unbalanced")
+    span = lines[ridx:end + 1]
+    divs = [int(m.group(1)) for ln in span for m in DIVERT_RE.finditer(ln)]
+    if divs != [148, 272]:
+        raise PatchError("sect10: roll block targets drifted")
+    block = [
+        "// P1: hand-rnt sect10",
+        "~ temp roll = roll_rnt()",
+        "{roll == 0:",
+        "    ~ roll = 10",
+        "}",
+        "~ roll = roll + fw_end",
+    ]
+    for ln in span:
+        if "You pick" in ln:
+            block.append(ln)
+            break
+    block.extend([
+        "{roll <= 14:",
+        "    -> sect148",
+        "- else:",
+        "    -> sect272",
+        "}",
+    ])
+    lines[ridx:end + 1] = block
+    return True
+
+
 def nav_divert_block(sid, cond, targets):
     out = ["// P1: nav-gate sect%d" % sid]
     if cond == PAIR_TELESCOPE_BINOCULARS:
@@ -441,14 +562,142 @@ def apply_nav113(lines, sid):
     raise PatchError("sect113: draft threshold line not found")
 
 
+def _moved_bold_labels(lines, idxs, sid, indent):
+    out = []
+    for i in idxs:
+        m = BOLD_LABEL_RE.search(lines[i])
+        if not m:
+            raise PatchError("sect%d: choice label not found" % sid)
+        out.append("%s**%s**" % (indent, m.group(1)))
+    return out
+
+
+def apply_round_gate(lines, sid):
+    """Post-combat round-count gate replacing the win/lose menu."""
+    entry = ROUND_GATES.get(sid)
+    if entry is None:
+        return False
+    if any("P1: round-gate sect%d" % sid in ln for ln in lines):
+        return False
+    thresh, targets = entry
+    idxs = find_choice_lines(lines)
+    choice_range_check(lines, idxs, sid)
+    if choice_targets(lines, idxs) != targets:
+        raise PatchError("sect%d: round-gate menu targets drifted" % sid)
+    indent = CHOICE_RE.match(lines[idxs[0]]).group(1)
+    out = _moved_bold_labels(lines, idxs, sid, indent)
+    out.append("%s// P1: round-gate sect%d" % (indent, sid))
+    if sid == 286:
+        cond = "fw_rounds_total <= %d" % thresh
+    else:
+        cond = "combat_rounds <= %d" % thresh
+    out.append("%s{%s:" % (indent, cond))
+    out.append("%s    -> sect%d" % (indent, targets[0]))
+    out.append("%s- else:" % indent)
+    out.append("%s    -> sect%d" % (indent, targets[1]))
+    out.append("%s}" % indent)
+    lines[idxs[0]:idxs[-1] + 1] = out
+    return True
+
+
+def apply_rounds286(lines, sid):
+    """Accumulate fw_rounds_total over sect286's two combats."""
+    if sid != 286:
+        return False
+    if any("P1: rounds-total reset sect286" in ln for ln in lines):
+        return False
+    idxs = [i for i, ln in enumerate(lines) if COMBAT_LINE_RE.match(ln)]
+    if len(idxs) != 2:
+        raise PatchError("sect286: rounds-total needs exactly 2 combat calls")
+    combat_set = set(idxs)
+    out = []
+    for i, ln in enumerate(lines):
+        m = COMBAT_LINE_RE.match(ln)
+        indent = m.group(1) if m else ""
+        if i == idxs[0]:
+            out.append("%s~ fw_rounds_total = 0 "
+                       "// P1: rounds-total reset sect286" % indent)
+        out.append(ln)
+        if i in combat_set:
+            out.append("%s~ fw_rounds_total = fw_rounds_total + "
+                       "combat_rounds // P1: rounds-total add sect286"
+                       % indent)
+    lines[:] = out
+    return True
+
+
+def apply_sect25(lines, sid):
+    """One-round combat; first-round gloss/eloss gate replaces menu."""
+    if sid != 25:
+        return False
+    if any("P1: sect25 gate" in ln for ln in lines):
+        return False
+    idxs = find_choice_lines(lines)
+    choice_range_check(lines, idxs, sid)
+    if choice_targets(lines, idxs) != [266, 157]:
+        raise PatchError("sect25: menu targets drifted")
+    indent = CHOICE_RE.match(lines[idxs[0]]).group(1)
+    block = _moved_bold_labels(lines, idxs, sid, indent)
+    block.append("%s{fw_combat_first_eloss > fw_combat_first_gloss:" % indent)
+    block.append("%s    -> sect266" % indent)
+    block.append("%s- else:" % indent)
+    block.append("%s    -> sect157" % indent)
+    block.append("%s}" % indent)
+    lines[idxs[0]:idxs[-1] + 1] = block
+    cidxs = [i for i, ln in enumerate(lines) if COMBAT_LINE_RE.match(ln)]
+    if len(cidxs) != 1:
+        raise PatchError("sect25: needs exactly 1 combat call")
+    i = cidxs[0]
+    cindent = COMBAT_LINE_RE.match(lines[i]).group(1)
+    lines[i:i] = [
+        "%s// P1: sect25 gate" % cindent,
+        "%s~ fw_combat_ignore_if_player_outdamaged = 1 "
+        "// P1: sect25 void flag" % cindent,
+        "%s~ combat_round_limit = 1 // P1: sect25 one-round limit" % cindent,
+    ]
+    return True
+
+
+def apply_foot97(lines, sid):
+    """Sect97 footnote gate: under 1 Medi-kit unit diverts direct."""
+    if sid != 97:
+        return False
+    if any("P1: footnote sect97 gate" in ln for ln in lines):
+        return False
+    divs = [int(m.group(1)) for ln in lines for m in DIVERT_RE.finditer(ln)]
+    if 283 not in divs or 44 not in divs:
+        raise PatchError("sect97: footnote gate targets missing")
+    ridx = None
+    for i, ln in enumerate(lines):
+        if ln.strip() == "~ temp roll = roll_rnt()":
+            ridx = i
+            break
+    if ridx is None:
+        raise PatchError("sect97: roll line not found")
+    indent = lines[ridx][:len(lines[ridx]) - len(lines[ridx].lstrip())]
+    lines[ridx:ridx] = [
+        "%s{medikit_units < 1: // P1: footnote sect97 gate" % indent,
+        "%s    -> sect283" % indent,
+        "%s}" % indent,
+    ]
+    return True
+
+
 def process_knot(sid, text):
     """Return (new_text, applied_counts) for one knot. Raises PatchError."""
     lines = text.split("\n")
     counts = collections.Counter()
+    if any("// P2:" in ln for ln in lines):
+        counts["already-applied"] += 1
+        return text, counts
     counts["combat-tracker"] = wrap_combat_loss_tracker(lines)
     if apply_temp_mod(lines, sid):
         counts["temp-mods"] += 1
         remove_todo(lines, "temp-mods", sid, expect=True)
+    if apply_weapon_delay(lines, sid):
+        counts["weapon-delay"] += 1
+    if apply_entry_loss(lines, sid):
+        counts["entry-loss"] += 1
     if sid in HAND_MENU:
         if apply_hand_menu(lines, sid):
             counts["hand-rnt"] += 1
@@ -460,11 +709,24 @@ def process_knot(sid, text):
         if apply_hand92(lines, sid):
             counts["hand-rnt"] += 1
             remove_todo(lines, "hand-rnt", sid, expect=True)
+    elif sid == 10:
+        if apply_hand10(lines, sid):
+            counts["hand-rnt"] += 1
+            remove_todo(lines, "hand-rnt", sid, expect=False)
     if sid in HAND_DEFERRED:
         counts["hand-rnt-deferred"] += 1
+    if apply_sect25(lines, sid):
+        counts["sect25-gate"] += 1
+    if apply_foot97(lines, sid):
+        counts["footnote-gate"] += 1
+    if apply_round_gate(lines, sid):
+        counts["round-gate"] += 1
+    if apply_rounds286(lines, sid):
+        counts["rounds-total"] += 1
     if apply_nav_divert(lines, sid):
         counts["nav-mech"] += 1
-        remove_todo(lines, "nav-mech", sid, expect=True)
+        # Sect31 draft carries no nav-mech TODO (mech-item only).
+        remove_todo(lines, "nav-mech", sid, expect=(sid != 31))
     if apply_nav_gate(lines, sid):
         counts["nav-mech-gate"] += 1
         remove_todo(lines, "nav-mech", sid, expect=True)

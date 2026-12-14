@@ -32,6 +32,7 @@ Per-book scripts bootstrap with::
 import json
 import os
 import re
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
@@ -93,8 +94,10 @@ def book_paths(book_dir):
             rng = cfg.get("chunks")
             if rng:
                 chunks = chunk_names_from_ranges(rng)
-    except Exception:
-        pass
+    except Exception as exc:
+        print(f"WARNING: book_paths: failed to read book.json "
+              f"({type(exc).__name__}: {exc}); using default chunks",
+              file=sys.stderr)
     return SimpleNamespace(
         root=root,
         full=root / "build" / "full",

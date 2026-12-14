@@ -1,12 +1,13 @@
 # Book 1 — Highway Holocaust
 
 Freeway Warrior Book 1 (Project Aon code `01hh`, 350 sections),
-ported to eenk/Ink. Status: shipped (Phases 0–4 complete) — enrich
-passes implemented (TODOs 0), all 10 wired QA gates pass, and the
-ship build produces gitignored artifacts under `build/full/` for
-SD `/stories/freeway01/`: `book01_full.bin` (455920 bytes),
+ported to eenk/Ink. Status: shipped (Phases 0–4 complete, plus a
+post-ship review round — see decisions (y)) — enrich passes
+implemented (TODOs 0), all 10 wired QA gates pass, and the ship
+build produces gitignored artifacts under `build/full/` for
+SD `/stories/freeway01/`: `book01_full.bin` (460832 bytes),
 `book01_full.media` (693848 bytes, 33 entries), `book01_full.eenk`
-(384140 bytes), plus `.ink`/`.json` (see decisions (v)/(w)/(x)).
+(385466 bytes), plus `.ink`/`.json` (see decisions (v)/(w)/(x)/(y)).
 
 - `book.json` — build/QA configuration (data only, committed)
 - `rules.ink` — Book 1 item LISTs, Backpack counter, and the

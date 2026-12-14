@@ -584,6 +584,12 @@ class Branch:
         b.loc["temp_cs_mod"] = (0, 0)
         b.loc["temp_cs_mod_rounds"] = (0, 0)
         b.loc["combat_round_limit"] = (0, 0)
+        b.loc["combat_rounds"] = (0, 0)
+        b.loc["fw_combat_first_gloss"] = (0, 0)
+        b.loc["fw_combat_first_eloss"] = (0, 0)
+        b.loc["fw_rounds_total"] = (0, 0)
+        b.loc["fw_weapon_delay_rounds"] = (0, 0)
+        b.loc["fw_combat_ignore_if_player_outdamaged"] = (0, 0)
         b.loc["combat_result"] = ""
         return b
 
@@ -603,6 +609,7 @@ class Model:
         self.unknown_target = set()
         self.unknown_lines = set()
         self.crt_fw = self._load_crt(cfg)
+        self.crt_enemy = self._load_crt(cfg, "crt_enemy_loss")
         self.knots, self.order = _common.load_knots(book_dir)
         self.programs = {}
         self.labels = {}
@@ -614,7 +621,7 @@ class Model:
         self.terminals = set(cfg.get("expected_terminals") or [])
         self.future_mask = self._future_masks()
 
-    def _load_crt(self, cfg):
+    def _load_crt(self, cfg, anchor="crt_fw_loss"):
         rel = cfg.get("crt_path", "../engine/crt.ink")
         path = (self.book_dir / rel).resolve()
         if not path.exists():
@@ -622,7 +629,7 @@ class Model:
         tbl = [[0] * 10 for _ in range(13)]
         try:
             text = path.read_text(encoding="utf-8", errors="replace")
-            part = text.split("crt_fw_loss", 1)[1].split("=== function", 1)[0]
+            part = text.split(anchor, 1)[1].split("=== function", 1)[0]
             rnt = None
             for ln in part.splitlines():
                 m = re.search(r"-\s*rnt\s*==\s*(\d+)", ln)
@@ -1167,6 +1174,16 @@ class Model:
             if b.med_lo == 0 or can_full:
                 outs.append(("fall", None, b))
             return outs or fall
+        if name == "fw_spend_medikit":
+            outs = []
+            if b.med_hi > 0:
+                bb = b.copy()
+                bb.med_lo = bb.med_lo - 1 if bb.med_lo > 0 else 0
+                bb.med_hi = max(0, bb.med_hi - 1)
+                outs.append(("fall", None, bb))
+            if b.med_lo == 0:
+                outs.append(("fall", None, b))
+            return outs or fall
         if name == "fw_skill_test" and len(args) >= 2:
             pick = self.atom_interval(("var", args[0]), b) \
                 if _lit_int(args[0]) is None else \
@@ -1227,8 +1244,15 @@ class Model:
         ecs = _lit_int(args[1]) if len(args) > 1 else None
         allow = _lit_int(args[3]) if len(args) > 3 else 0
         bonus = _lit_int(args[5]) if len(args) > 5 else -1
-        bonuses = [bonus] if bonus is not None and bonus >= 0 \
-            else [(2 if b.knife else 0)]
+        if bonus is not None and bonus >= 0:
+            bonuses = [bonus]
+        else:
+            base = 3 if b.close_mask & (1 << CLOSE_ITEMS.index("Machete")) \
+                else (2 if b.knife else 0)
+            bonus_opts = {base}
+            if b.loc.get("fw_weapon_delay_rounds", (0, 0))[0] > 0:
+                bonus_opts.add(0)
+            bonuses = sorted(bonus_opts)
         temps = {b.loc.get("temp_cs_mod", (0, 0))[0]}
         if b.loc.get("temp_cs_mod_rounds", (0, 0))[0] > 0:
             temps.add(0)
@@ -1258,6 +1282,19 @@ class Model:
                 results.append("survived")
         if not results:
             results.append("win")
+        # Round-1 loss ranges over the reachable cols x RNT 0..9, as
+        # deliberate widened intervals (BFS may-reach semantics):
+        # finite min/max per table, with 999 included as the max when
+        # that table holds a sentinel in any reachable col.
+        def _loss_range(tbl):
+            fin = [tbl[c][r] for c in cols for r in range(10)
+                   if tbl[c][r] < 999]
+            sent = any(tbl[c][r] >= 999 for c in cols for r in range(10))
+            if not fin:
+                return (999, 999) if sent else (0, 0)
+            return (min(fin), 999 if sent else max(fin))
+        gloss_rng = _loss_range(self.crt_fw)
+        eloss_rng = _loss_range(self.crt_enemy)
         for res in results:
             bb = b.copy()
             if res == "dead":
@@ -1268,6 +1305,9 @@ class Model:
                 bb.end_hi = max(bb.end_lo, b.end_hi - ming)
                 bb.end_hi = min(bb.end_hi, bb.end_max)
             bb.loc["combat_result"] = res
+            bb.loc["combat_rounds"] = (1, 999)
+            bb.loc["fw_combat_first_gloss"] = gloss_rng
+            bb.loc["fw_combat_first_eloss"] = eloss_rng
             outs.append(("fall", None, bb))
         return outs
 
@@ -1545,20 +1585,21 @@ def _static_checks(book_dir, knots, order):
     for var in SKILL_VARS:
         skill_sites += len(re.findall(
             r"~\s*(?:temp\s+)?%s\s*(\+=|-=|=)" % var, sect_text))
-    # split rules.ink by knot headers; check every knot except
-    # new_character for skill assignments
+    # split rules.ink by knot headers; check every knot except the
+    # creation knots new_character / fw_allocate_skills for skill
+    # assignments
     parts = re.split(r"(?m)^===+\s*(?:function\s+)?(\w+)\s*(?:\([^)]*\))?"
                      r"\s*===+\s*$", rules)
     for i in range(1, len(parts), 2):
         kname, body = parts[i], parts[i + 1] if i + 1 < len(parts) else ""
-        if kname == "new_character":
+        if kname in {"new_character", "fw_allocate_skills"}:
             continue
         for var in SKILL_VARS:
             skill_sites += len(re.findall(
                 r"~\s*(?:temp\s+)?%s\s*(\+=|-=|=)" % var, body))
     if skill_sites:
         fails.append("skill_writes:%d" % skill_sites)
-    # knife mirror static pairing per rules knot
+    # knife/machete mirror static pairing per rules knot
     mirror_bad = 0
     for i in range(1, len(parts), 2):
         body = parts[i + 1] if i + 1 < len(parts) else ""
@@ -1567,6 +1608,12 @@ def _static_checks(book_dir, knots, order):
             mirror_bad += 1
         if "close_weapons -= HuntingKnife" in body \
                 and "fw_has_knife = 0" not in body:
+            mirror_bad += 1
+        if "close_weapons += Machete" in body \
+                and "fw_has_machete = 1" not in body:
+            mirror_bad += 1
+        if "close_weapons -= Machete" in body \
+                and "fw_has_machete = 0" not in body:
             mirror_bad += 1
     if mirror_bad:
         fails.append("knife_mirror_static:%d" % mirror_bad)
@@ -1798,6 +1845,7 @@ def main():
     graph_only = sorted((graph_seen - visited_sects) - orphan_allow)
     unallowed_graph = [s for s in graph_only if s not in allowed]
     unallowed_unreach = [s for s in unreachable if s not in allowed]
+    stale = sorted(allowed - set(graph_only) - set(unreachable))
 
     print("INFO visited=%d expansions=%d capped=%d sects_seen=%d "
           "graph_only=%d unreachable=%d dead_ends=%s deadend_menu=%s "
@@ -1819,6 +1867,7 @@ def main():
               % (_s, _ps, [1 if _x in visited_sects else 0 for _x in _ps]))
     print("INFO GRAPH_ONLY list=%s" % graph_only[:60])
     print("INFO UNREACHABLE list=%s" % unreachable[:60])
+    print("INFO STATE_BFS_ALLOW stale=[%s]" % ", ".join(str(s) for s in stale))
     print("INFO UNKNOWN_COND count=%d list=%s"
           % (len(model.unknown_cond), sorted(model.unknown_cond)[:20]))
     print("INFO UNKNOWN_EFF count=%d list=%s"
@@ -1837,6 +1886,7 @@ def main():
 
     strict_fail = bool(static_fails or violations or capped
                        or unallowed_graph or unallowed_unreach
+                       or stale
                        or dead_end_sects or deadend_sects
                        or model.unknown_lines or model.unknown_target)
     strict = args.strict or cfg.get("state_bfs_strict")

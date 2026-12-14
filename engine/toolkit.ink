@@ -55,16 +55,26 @@ VAR ammo_9mm = 0
 VAR ammo_762 = 0
 VAR ammo_12g = 0
 
-// Hunting Knife mirror (the HuntingKnife member of the per-book
-// close-combat LIST is the source of truth; enrich keeps this mirror
-// in sync wherever a pickup/removal is coded, as with side weapons in
-// other series). Drives the default weapon bonus in combat() below.
+// Hunting Knife / Machete mirrors (the HuntingKnife / Machete
+// members of the per-book close-combat LIST are the source of
+// truth; enrich keeps these mirrors in sync wherever a
+// pickup/removal is coded, as with side weapons in other series).
+// Drive the default weapon bonus in combat() below via
+// fw_default_close_bonus() (Machete +3, else Hunting Knife +2).
 VAR fw_has_knife = 0
+VAR fw_has_machete = 0
 // Caller-set weapon bonus for the next combat (0 = use the carried
-// default: Hunting Knife +2 when held, otherwise 0). Set by enrich
-// around a combat() call whose section names a specific weapon and
-// cleared by combat() on every return exit, like the other flags.
+// default: Machete +3 when held, else Hunting Knife +2 when held,
+// otherwise 0). Set by enrich around a combat() call whose section
+// names a specific weapon and cleared by combat() on every return
+// exit, like the other flags.
 VAR fw_weapon_bonus = 0
+// Weapon delay for the next combat (0 = none): for the opening
+// fw_weapon_delay_rounds rounds the weapon bonus is suppressed
+// (unarmoured opening rounds) in both the header skill and the
+// round skill. Set/cleared by enrich around the combat() call and
+// cleared by combat() on every return exit (clear_combat_flags()).
+VAR fw_weapon_delay_rounds = 0
 
 VAR combat_result = "" // "win" | "dead" | "evaded" | "survived" (round limit)
 VAR combat_rounds = 0 // rounds fought in the last combat
@@ -88,8 +98,15 @@ VAR fw_ignore_end_loss = 0
 // evasion only when round 1's END loss was smaller than the enemy
 // loss (stored in the fw_combat_first_* counters at round 1).
 // fw_combat_evasion_last_round > 0 stops the evasion offer after
-// that round. All cleared by combat() on every return exit.
+// that round. fw_combat_ignore_if_player_outdamaged = 1 is the
+// inverse void: it voids the round's END loss when the player's
+// END loss exceeds the enemy loss (gloss_raw > eloss, sentinel
+// gloss_raw = 999 aside). fw_combat_first_gloss /
+// fw_combat_first_eloss capture the RAW round-1 losses immediately
+// after the CRT lookup, before any ignore adjustment.
+// All cleared by combat() on every return exit.
 VAR fw_combat_ignore_if_outdamaged = 0
+VAR fw_combat_ignore_if_player_outdamaged = 0
 VAR fw_combat_evasion_cond = 0
 VAR fw_combat_evasion_last_round = 0
 VAR fw_combat_first_gloss = 0
@@ -125,9 +142,12 @@ VAR temp_cs_mod_rounds = 0
 ~ check_death()
 
 === function restore_end(n) ===
-~ fw_end = fw_end + n
-{ fw_end > fw_end_max:
-    ~ fw_end = fw_end_max
+// No-op when dead (fw_dead != 0): a dead character gains no END.
+{ fw_dead == 0:
+    ~ fw_end = fw_end + n
+    { fw_end > fw_end_max:
+        ~ fw_end = fw_end_max
+    }
 }
 
 // ---------- Meals / water / Medi-kit (mutation only; call sites print) ----------
@@ -151,8 +171,9 @@ VAR temp_cs_mod_rounds = 0
 
 === function use_medikit() ===
 // Use 1 Medi-kit unit: restore 3 END (capped at the initial score).
-// Returns 1 when a unit was spent, 0 when none was (nothing charged).
-{ medikit_units > 0 and fw_end < fw_end_max:
+// Returns 1 when a unit was spent, 0 when none was (nothing charged,
+// including when dead: fw_dead != 0 spends nothing).
+{ medikit_units > 0 and fw_dead == 0 and fw_end < fw_end_max:
     ~ medikit_units = medikit_units - 1
     ~ restore_end(3)
     ~ return 1
@@ -292,18 +313,38 @@ VAR temp_cs_mod_rounds = 0
 === function fw_stealth_eff() ===
 ~ return fw_stealth - stealth_penalty_load() - stealth_penalty_missiles()
 
+// ---------- Close weapons ----------
+// Default carried close-combat bonus: Machete +3 when held, else
+// Hunting Knife +2 when held, else 0. combat() uses this only when
+// no caller-set weapon bonus applies (see combat() below).
+=== function fw_default_close_bonus() ===
+{ fw_has_machete != 0:
+    ~ return 3
+}
+{ fw_has_knife != 0:
+    ~ return 2
+}
+~ return 0
+
 // ---------- Combat ----------
 === function clear_combat_flags() ===
-// Clears every caller-set combat global; combat() runs this on every
-// return exit so a modifier can never leak into a later fight.
+// Clears every caller-set combat global, including
+// temp_cs_mod / temp_cs_mod_rounds, fw_weapon_delay_rounds and
+// fw_combat_ignore_if_player_outdamaged; combat() runs this on
+// every return exit so a modifier can never leak into a later
+// fight (callers clearing again afterwards is harmless).
 ~ combat_round_limit = 0
 ~ combat_win_at_limit = 0
 ~ combat_ignore_first = 0
 ~ fw_ignore_end_loss = 0
 ~ fw_combat_ignore_if_outdamaged = 0
+~ fw_combat_ignore_if_player_outdamaged = 0
 ~ fw_combat_evasion_cond = 0
 ~ fw_combat_evasion_last_round = 0
 ~ fw_weapon_bonus = 0
+~ fw_weapon_delay_rounds = 0
+~ temp_cs_mod = 0
+~ temp_cs_mod_rounds = 0
 
 === combat(foe_name, enemy_cs, enemy_end, allow_evasion, after_rounds, weapon_bonus) ===
 // Tunnel knot. Call exactly as the draft emits (6 positional args):
@@ -316,13 +357,18 @@ VAR temp_cs_mod_rounds = 0
 //     any round when after_rounds <= 0 (printed evasion rule: a round
 //     must already have been engaged).
 //   weapon_bonus: -1 = use the carried default (fw_weapon_bonus when
-//     set by enrich, else the Hunting Knife +2 when held, else 0);
-//     a value >= 0 is the printed bonus of the weapon this fight
-//     specifies (close weapons appear in the text with their bonus,
-//     e.g. a weapon shown as (3) contributes +3).
+//     set by enrich, else fw_default_close_bonus(): Machete +3 when
+//     held, else Hunting Knife +2 when held, else 0); a value >= 0
+//     is the printed bonus of the weapon this fight specifies
+//     (close weapons appear in the text with their bonus, e.g. a
+//     weapon shown as (3) contributes +3). fw_weapon_bonus, when
+//     set by enrich, takes precedence over the carried default.
 //   Temporary modifiers: eff_base = fw_cs + weapon bonus +
 //   temp_cs_mod (whole combat, or opening temp_cs_mod_rounds rounds
 //   when > 0). Enrich sets and clears temp_cs_mod around the call.
+//   fw_weapon_delay_rounds: while combat_round <= that count the
+//   weapon bonus is suppressed (eff_base = fw_cs, with any
+//   temp_cs_mod addition still applied after).
 // CRT sentinel 999 (either column) is honoured before any loss is
 // applied: enemy 999 = instant kill, Cal Phoenix 999 = death.
 // Outcome on return is in combat_result: "win" | "dead" | "evaded" |
@@ -341,32 +387,40 @@ VAR temp_cs_mod_rounds = 0
     { fw_weapon_bonus != 0:
         ~ eff_bonus = fw_weapon_bonus
     - else:
-        { fw_has_knife != 0:
-            ~ eff_bonus = 2
-        - else:
-            ~ eff_bonus = 0
-        }
+        ~ eff_bonus = fw_default_close_bonus()
     }
+}
+// Header bonus: 0 while a weapon delay of >= 1 round applies,
+// otherwise the effective weapon bonus.
+~ temp header_bonus = eff_bonus
+{ fw_weapon_delay_rounds >= 1:
+    ~ header_bonus = 0
 }
 // Header skill includes temp_cs_mod: round 1 always applies it
 // (temp_cs_mod_rounds <= 0, or round 1 is within a positive limit),
 // so the header matches the first round's printed Combat Skill used.
-{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + eff_bonus + temp_cs_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
+// Under a weapon delay the header bonus is 0 (see header_bonus).
+{" "}**Combat: {foe_name}.** Close Combat Skill {fw_cs + header_bonus + temp_cs_mod}, ENDURANCE {fw_end}. Enemy Close Combat Skill {enemy_cs}, ENDURANCE {enemy_end}.
 - (round_loop)
-{ foe_end <= 0:
-    ~ combat_result = "win"
-    ~ clear_combat_flags()
-    ->->
-}
+// Dead takes precedence over a same-round win: check the player
+// first at the loop top.
 { fw_end <= 0:
     ~ combat_result = "dead"
     ~ fw_dead = 1
     ~ clear_combat_flags()
     ->->
 }
+{ foe_end <= 0:
+    ~ combat_result = "win"
+    ~ clear_combat_flags()
+    ->->
+}
 ~ combat_round = combat_round + 1
 ~ combat_rounds = combat_round
 ~ temp eff_base = fw_cs + eff_bonus
+{ combat_round <= fw_weapon_delay_rounds:
+    ~ eff_base = fw_cs
+}
 { temp_cs_mod_rounds <= 0 or combat_round <= temp_cs_mod_rounds:
     ~ eff_base = eff_base + temp_cs_mod
 }
@@ -384,6 +438,13 @@ VAR temp_cs_mod_rounds = 0
 ~ temp col = ratio_to_col(eff_cs - enemy_cs)
 ~ temp eloss = crt_enemy_loss(col, rnt)
 ~ temp gloss_raw = crt_fw_loss(col, rnt)
+// Capture the RAW round-1 losses immediately after the CRT lookup,
+// before any ignore adjustment below (the evasion-window check
+// compares these raw values).
+{ combat_round == 1:
+    ~ fw_combat_first_gloss = gloss_raw
+    ~ fw_combat_first_eloss = eloss
+}
 { combat_ignore_first != 0 and combat_round == 1:
     ~ gloss_raw = 0
     {" "}**First-round ENDURANCE loss ignored.**
@@ -395,9 +456,9 @@ VAR temp_cs_mod_rounds = 0
     ~ gloss_raw = 0
     {" "}**Enemy ENDURANCE loss exceeds yours: your loss is ignored.**
 }
-{combat_round == 1:
-    ~ fw_combat_first_gloss = gloss_raw
-    ~ fw_combat_first_eloss = eloss
+{ fw_combat_ignore_if_player_outdamaged != 0 and gloss_raw < 999 and gloss_raw > eloss:
+    ~ gloss_raw = 0
+    {" "}**Your ENDURANCE loss exceeds the enemy ENDURANCE loss: your loss is ignored.**
 }
 { gloss_raw >= 999:
     ~ fw_end = 0
