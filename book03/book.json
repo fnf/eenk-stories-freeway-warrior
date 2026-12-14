@@ -159,7 +159,7 @@
     }
   ],
   "build_notes": [
-    "Phase 1 scaffold: book03 mirrors book02 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are honest Phase 1 census stubs (TODO census only, change nothing) and tools/verdicts_p2.json is {}.",
+    "Shipped: book03 mirrors book02 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 implemented (TODOs 0), all 10 QA gates pass on measured pins (see decisions.log (g)/(h); review round (i)).",
     "Book 3 deltas: tssf.htm story file; new-hero starting list swaps Signal Flare out and Box of Matches in (codes 1-17 unchanged); veteran entry is manual re-entry of the final Book 2 chart with +4 Survival Skill points (see decisions.log)."
   ]
 }

@@ -145,7 +145,7 @@ def call_line(call, sid, tag):
 def find_lose_start(lines, n, sid):
     want = "~ fw_end = fw_end - %d" % n
     for i, ln in enumerate(lines):
-        if ln.strip() == want:
+        if ln.strip() == want and "// P1:" not in ln:
             return i
     raise PatchError("sect%d: lose-%d block not found" % (sid, n))
 

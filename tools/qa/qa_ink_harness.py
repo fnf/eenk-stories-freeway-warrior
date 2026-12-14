@@ -209,7 +209,7 @@ _RESET = ["~ fw_dead = 0", "~ temp_cs_mod = 0", "~ fw_end_max = 20",
           "~ fw_skill_test_pick = 0", "~ fw_p2_rounds = 0"]
 
 
-def _scenarios():
+def _scenarios(extra_kinds=()):
     """(lines, expected) pairs; expected maps tag -> exact fields."""
     groups = []
 
@@ -282,6 +282,15 @@ def _scenarios():
         ["-> fw_skill_test(2, 16) ->"], "P24", {"skill_total": 3})
     grp(["~ medikit_units = 4"], ["-> fw_skill_test(5, 14) ->"], "P25",
         {"skill_total": 9})
+    # Book-gated extra skill kinds (qa_config harness_skill_probe_kinds;
+    # kinds 19/20 exist only in Book 3 rules. RESET: END 20, Driving 4,
+    # Stealth 6, pick 3. Kind 20 setup fills the Backpack (Meals 10)
+    # so effective Stealth would be 3: expected 29 pins raw Stealth.
+    if 19 in extra_kinds:
+        grp([], ["-> fw_skill_test(3, 19) ->"], "P32", {"skill_total": 27})
+    if 20 in extra_kinds:
+        grp(["~ meals = 10"], ["-> fw_skill_test(3, 20) ->"], "P33",
+            {"skill_total": 29})
     # knife mirror pair shares state (no reset between give and take)
     groups.append((list(_RESET) + ["-> fw_give_close(1) ->",
                                    _probe_line("P26"),
@@ -308,11 +317,11 @@ def _scenarios():
     return groups
 
 
-def _build_probe_lines():
+def _build_probe_lines(extra_kinds=()):
     """Deterministic probe block: reset, calls, snapshot per tag."""
     out = []
     expected = {}
-    for glines, gexp in _scenarios():
+    for glines, gexp in _scenarios(extra_kinds):
         tags = list(gexp.keys())
         if tags in (["P26", "P27"],) or set(tags) == {"P26", "P27"}:
             out.extend(glines)  # snapshots embedded for the knife pair
@@ -525,7 +534,7 @@ def play_fixed(cpp, json_path, snap_path, n_choices, timeout_s=120):
 
 
 def build_variant(book, inklecate, td, rnt_digit=None, ledger=False,
-                  probes=False):
+                  probes=False, extra_probe_kinds=()):
     root = pathlib.Path(td) / "fw"
     engine_dst = root / "engine"
     engine_dst.mkdir(parents=True)
@@ -537,7 +546,7 @@ def build_variant(book, inklecate, td, rnt_digit=None, ledger=False,
                     book_dst / "rules.ink")
     full_dst = book_dst / "build" / "full"
     full_dst.mkdir(parents=True)
-    probe_lines, _exp = _build_probe_lines() if probes else ([], {})
+    probe_lines, _exp = (_build_probe_lines(extra_probe_kinds) if probes else ([], {}))
     n_injected = 0
     for ink in (FW_ROOT / ("book" + book) / "build" / "full").glob("*.ink"):
         if ledger and ink.name.startswith("sections_"):
@@ -684,7 +693,8 @@ def main(argv=None):
                 play_json = build_variant(args.book, inklecate, td,
                                           rnt_digit=args.rnt,
                                           ledger=args.ledger,
-                                          probes=args.probes)
+                                          probes=args.probes,
+                                          extra_probe_kinds=[int(k) for k in cfg.get("harness_skill_probe_kinds", [])])
             except Exception as exc:
                 print("ERROR: variant build failed: %s" % exc,
                       file=sys.stderr)
@@ -721,7 +731,7 @@ def main(argv=None):
             fails.append("choices_over8=%d" % over8)
         obs, probes_seen = _parse_snaps(res.stdout)
         if args.probes:
-            _lines, expected = _build_probe_lines()
+            _lines, expected = _build_probe_lines([int(k) for k in cfg.get("harness_skill_probe_kinds", [])])
             bad_tags = []
             for tag in sorted(expected):
                 got = probes_seen.get(tag)

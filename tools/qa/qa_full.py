@@ -656,10 +656,27 @@ def main():
     if _rules_for_silent.exists():
         _rules_text_silent = _rules_for_silent.read_text(
             encoding="utf-8", errors="replace")
-        if "**RNT pick" in _rules_text_silent:
+        if any(_ndl in _rules_text_silent for _ndl in ("**You pick", "**RNT pick", "**If")):
             silent_rnt_viol.append("rules:fw_skill_test")
     print(f"SILENT_RNT viol count={len(silent_rnt_viol)} list={silent_rnt_viol} (want [])")
     print(f"GATE silent_rnt {fail_tag('silent_rnt', bool(silent_rnt_viol))}")
+
+    # Parenthesis lose phrases in sect prose ("(lose N ENDURANCE
+    # points)") are unconditional losses: every such amount must
+    # have a coded "~ fw_end = fw_end - N" line in the same knot
+    # (count per amount). Draft codes only the first lose match
+    # per body and enrich replace_lose can consume a block, so a
+    # remaining parenthetical can silently go uncoded (Book 3
+    # sect103, review round). Sect numbers only, never prose.
+    _paren_viol = []
+    for _sid in sorted(knots):
+        _ktext = chr(10).join(knots[_sid])
+        _need = collections.Counter(re.findall(r"\(lose (?:an additional )?(\d+) ENDURANCE", _ktext))
+        _coded = collections.Counter(re.findall(r"~ fw_end = fw_end - (\d+)\b", _ktext))
+        if any(_coded[a] < n for a, n in _need.items()):
+            _paren_viol.append(_sid)
+    print(f"PAREN_LOSE viol count={len(_paren_viol)} list={_paren_viol} (want [])")
+    print(f"GATE paren_lose {fail_tag('paren_lose', bool(_paren_viol))}")
 
     exp_ck = args.expect_combat_knots if args.expect_combat_knots is not None else cfg.get("expected_combat_knots")
     exp_cb = args.expect_combat_blocks if args.expect_combat_blocks is not None else cfg.get("expected_combat_blocks")

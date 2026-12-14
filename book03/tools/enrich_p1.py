@@ -97,6 +97,14 @@ EVASION_LAST = {120: 1}
 ENTRY_LOSS = {349: 1}
 # Sect -> ENDURANCE lost on entry, before the sect's combat call.
 ENTRY_LOSS_COMBAT = {13: 2, 122: 2, 162: 2, 348: 2}
+# Sect -> [ENDURANCE amounts] lost unconditionally in prose,
+# coded before the sect's first unmarked fw_end-lose line (the
+# draft block enrich_p2 may replace). Sect103 prints two
+# parenthetical losses (3, then an additional 2) in one body:
+# draft codes only the first match per body, and enrich_p2's
+# meal replace_lose consumed that block, leaving both losses
+# uncoded (review round, decisions.log (i)).
+EXTRA_LOSS = {103: [3, 2]}
 
 # Sect -> (round threshold, [fast target, slow target]) post-combat
 # round-count gates on combat_rounds.
@@ -346,6 +354,26 @@ def apply_entry_loss_combat(lines, sid):
     indent = COMBAT_LINE_RE.match(lines[idxs[0]]).group(1)
     lines[idxs[0]:idxs[0]] = entry_loss_block(
         ENTRY_LOSS_COMBAT[sid], sid, indent)
+    return True
+
+
+def apply_extra_loss(lines, sid):
+    """Loud unconditional ENDURANCE losses before the first
+    unmarked draft fw_end-lose line (or fail loud if none)."""
+    if sid not in EXTRA_LOSS:
+        return False
+    if any("P1: entry-loss sect%d" % sid in ln for ln in lines):
+        return False
+    idxs = [i for i, ln in enumerate(lines)
+            if ln.strip().startswith("~ fw_end = fw_end -")
+            and "// P1:" not in ln]
+    if len(idxs) != 1:
+        raise PatchError(
+            "sect%d: extra-loss needs exactly 1 unmarked lose line" % sid)
+    blk = []
+    for n in EXTRA_LOSS[sid]:
+        blk.extend(entry_loss_block(n, sid))
+    lines[idxs[0]:idxs[0]] = blk
     return True
 
 
@@ -740,6 +768,8 @@ def process_knot(sid, text):
         counts["entry-loss"] += 1
     if apply_entry_loss_combat(lines, sid):
         counts["entry-loss-combat"] += 1
+    if apply_extra_loss(lines, sid):
+        counts["extra-loss"] += 1
     if apply_temp_mod(lines, sid):
         counts["temp-mods"] += 1
         remove_todo(lines, "temp-mods", sid, expect=True)

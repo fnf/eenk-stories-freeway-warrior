@@ -761,7 +761,7 @@ Choose up to four Backpack items.
     {" "}**Missile weapons entered: {missile_weapon_count()} of 3.**
     -> vet_pack1
 - (vet_pack1)
-{" "}**Veteran Backpack items, page 1 of 2. Backpack: {backpack_count()} of 10.**
+{" "}**Veteran Backpack items, page 1 of 4. Backpack: {backpack_count()} of 10.**
 + {not (backpack_items ? SolarTorch) and backpack_count() < 10} [Take Solar Torch.] **Take Solar Torch.**<br>
     ~ backpack_items += SolarTorch
     {" "}**Solar Torch taken. Backpack: {backpack_count()} of 10.**
@@ -807,7 +807,7 @@ Choose up to four Backpack items.
 + [Done.] **Done.**<br>
     -> vet_packdone
 - (vet_pack2)
-{" "}**Veteran Backpack items, page 2 of 2. Backpack: {backpack_count()} of 10.**
+{" "}**Veteran Backpack items, page 2 of 4. Backpack: {backpack_count()} of 10.**
 + {not (backpack_items ? SignalFlare) and backpack_count() < 10} [Take Signal Flare.] **Take Signal Flare.**<br>
     ~ backpack_items += SignalFlare
     {" "}**Signal Flare taken. Backpack: {backpack_count()} of 10.**
@@ -850,6 +850,78 @@ Choose up to four Backpack items.
     -> vet_pack2
 + [Previous page.] **Previous page.**<br>
     -> vet_pack1
++ [Next page.] **Next page.**<br>
+    -> vet_pack3
++ [Done.] **Done.**<br>
+    -> vet_packdone
+- (vet_pack3)
+{" "}**Veteran Backpack items, page 3 of 4. Backpack: {backpack_count()} of 10.**
++ {not (backpack_items ? WeldingTorch) and backpack_count() < 10} [Take Welding Torch.] **Take Welding Torch.**<br>
+    ~ backpack_items += WeldingTorch
+    {" "}**Welding Torch taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {(backpack_items ? WeldingTorch)} [Drop Welding Torch.] **Drop Welding Torch.**<br>
+    ~ backpack_items -= WeldingTorch
+    {" "}**Welding Torch removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {not (backpack_items ? Oxyacetylene) and backpack_count() < 10} [Take Oxyacetylene.] **Take Oxyacetylene.**<br>
+    ~ backpack_items += Oxyacetylene
+    {" "}**Oxyacetylene taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {(backpack_items ? Oxyacetylene)} [Drop Oxyacetylene.] **Drop Oxyacetylene.**<br>
+    ~ backpack_items -= Oxyacetylene
+    {" "}**Oxyacetylene removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {not (backpack_items ? Siren) and backpack_count() < 10} [Take Siren.] **Take Siren.**<br>
+    ~ backpack_items += Siren
+    {" "}**Siren taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {(backpack_items ? Siren)} [Drop Siren.] **Drop Siren.**<br>
+    ~ backpack_items -= Siren
+    {" "}**Siren removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {not (backpack_items ? LeviathanMissile) and backpack_count() < 10} [Take Leviathan Missile.] **Take Leviathan Missile.**<br>
+    ~ backpack_items += LeviathanMissile
+    {" "}**Leviathan Missile taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ {(backpack_items ? LeviathanMissile)} [Drop Leviathan Missile.] **Drop Leviathan Missile.**<br>
+    ~ backpack_items -= LeviathanMissile
+    {" "}**Leviathan Missile removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack3
++ [Previous page.] **Previous page.**<br>
+    -> vet_pack2
++ [Next page.] **Next page.**<br>
+    -> vet_pack4
++ [Done.] **Done.**<br>
+    -> vet_packdone
+- (vet_pack4)
+{" "}**Veteran Backpack items, page 4 of 4. Backpack: {backpack_count()} of 10.**
++ {not (backpack_items ? BoltCutters) and backpack_count() < 10} [Take Bolt Cutters.] **Take Bolt Cutters.**<br>
+    ~ backpack_items += BoltCutters
+    {" "}**Bolt Cutters taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ {(backpack_items ? BoltCutters)} [Drop Bolt Cutters.] **Drop Bolt Cutters.**<br>
+    ~ backpack_items -= BoltCutters
+    {" "}**Bolt Cutters removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ {not (backpack_items ? FireExtinguisher) and backpack_count() < 10} [Take Fire Extinguisher.] **Take Fire Extinguisher.**<br>
+    ~ backpack_items += FireExtinguisher
+    {" "}**Fire Extinguisher taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ {(backpack_items ? FireExtinguisher)} [Drop Fire Extinguisher.] **Drop Fire Extinguisher.**<br>
+    ~ backpack_items -= FireExtinguisher
+    {" "}**Fire Extinguisher removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ {not (backpack_items ? BoxOfMatches) and backpack_count() < 10} [Take Box of Matches.] **Take Box of Matches.**<br>
+    ~ backpack_items += BoxOfMatches
+    {" "}**Box of Matches taken. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ {(backpack_items ? BoxOfMatches)} [Drop Box of Matches.] **Drop Box of Matches.**<br>
+    ~ backpack_items -= BoxOfMatches
+    {" "}**Box of Matches removed. Backpack: {backpack_count()} of 10.**
+    -> vet_pack4
++ [Previous page.] **Previous page.**<br>
+    -> vet_pack3
 + [Done.] **Done.**<br>
     -> vet_packdone
 - (vet_packdone)

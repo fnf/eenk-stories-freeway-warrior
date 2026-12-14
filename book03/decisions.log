@@ -653,3 +653,77 @@ Plain-text rulings for the Book 3 port. Short rule facts only; no book prose.
     /stories/freeway03/ - nothing was git-added. book03/README.md
     and the root README status are updated to shipped. Nothing
     committed in this phase.
+(i) First post-ship review round [Review-1]
+    Baseline HEAD 8024cc0 (port (h)) re-audited by three
+    parallel read-only audits (rules/wizard/engine parity,
+    section mechanics and verdicts vs print signals, QA pin
+    coverage vs Book 2 post-review scale); every candidate
+    verified against generated code and print numbers before
+    coding. Verdicts stand (358 rows: 123 coded / 210 inert /
+    25 deferred; all 25 deferred re-checked unresolvable from
+    print). Confirmed defects and improvements:
+    Sect103 unconditional losses were uncoded (verified bug):
+    print gives two parenthetical ENDURANCE losses in the
+    first body (3, then an additional 2) before the meal-or-
+    lose instruction; generated code deducted neither. Root
+    cause: draft codes only the first lose match per body,
+    and enrich_p2's meal replace_lose(3) consumed that first
+    block. Fix in generators only: enrich_p1 EXTRA_LOSS
+    {103: [3, 2]} inserts both loud loss blocks before the
+    first unmarked draft lose line, and enrich_p2
+    find_lose_start now skips // P1: lines, so the meal offer
+    replaces the draft block after them (print order: -3,
+    -2, then offer). New shared qa_full GATE paren_lose
+    (every parenthetical lose amount needs a coded fw_end
+    line in the same knot, count per amount; census clean in
+    Books 1-2, sect103 the sole violator); mutation-proven.
+    Veteran Backpack toggles now cover codes 11-17 (pages 3-4
+    of 4 in veteran_character; supersedes the (c) 2-page
+    census copied from Book 2, whose predecessor chart had
+    only codes 1-10): the predecessor Book 2 final chart
+    carries codes 11-17 and fw_chart_items already enumerated
+    all 17, so a veteran could not re-enter Welding Torch /
+    Oxyacetylene / Siren / Leviathan Missile / Bolt Cutters /
+    Fire Extinguisher / Box of Matches. BFS entry presets
+    unchanged (pack mask saturated).
+    Suspects adjudicated inert on print reads (no code):
+    Siren mentions in sects 5/164/324 are environmental sound;
+    Rope hits at sects 190/216/239/290 are a substring inside
+    another word (no Rope mechanic printed; sect26 remains
+    the coded bonus leg); sect106 erase target is unnamed in
+    print (0 LIST item names in the section); sect111
+    binocular-like glasses are enemy-held narrative.
+    QA pin backport to Book 2 review scale (all generated
+    from this book's chunks/rules, deduped): knot_asserts
+    159 -> 336 (exact-arg loot/charge calls incl. sect54
+    per-code take legs, END-loss lines, can_fire combined
+    conditions at all 11 sects, offer_drink sects, sect253
+    temp-mod set/clear), knot_asserts_ordered 8 -> 67
+    (53 skill thresholds bound to their targets, sect103
+    loss order, sect253 temp before combat, rounds resets
+    before fw_shoot_n), absent 90 -> 93 (bare restore_end
+    cells at sects 110/238/256), rules_asserts 74 -> 79
+    (kind-13 block, vet_pack3/4 pages), rules counts +3
+    (BoxOfMatches += 3, SignalFlare += 2, stealth penalty
+    = 2 count 0). Shared harness gains cfg-gated probe
+    kinds (harness_skill_probe_kinds [19, 20], Book 3 only):
+    P32 kind-19 total 27, P33 kind-20 total 29 with a full
+    Backpack (pins raw Stealth over effective); probe tags
+    33 -> 35 for Book 3, unchanged Books 1-2. Shared
+    silent_rnt gate now scans rules.ink for all three loud
+    needles (**You pick / **RNT pick / **If), mutation-
+    proven. book.json build_notes[0] updated to shipped
+    wording; stale Phase-1 qa_config header trimmed.
+    Verification: full build 10/10 QA gates PASS; BFS
+    visited=expansions=1342342 strict (unchanged; dead
+    terminals 248990 after the sect103 losses); deterministic
+    double ship builds byte-identical (bin 567904 B md5
+    d16091d17e18f9cbd7f36ea025e2d614, media 741418 B md5
+    94ec62ebcde54734995beb630d47a0a5 unchanged, eenk 618387 B
+    md5 162d7ef9705c457c313c0163f67310b2; /stories/freeway03/);
+    Book 1 + Book 2 regression PASS with BFS 49083 / 1292021
+    identical and 33 probe tags. Mutations (both FAIL then
+    restored PASS): paren_lose via sect103 -2 line,
+    silent_rnt via a rules.ink needle. Ship artifacts are
+    gitignored build outputs. Still pending: manual device/
+    SD sanity-play (any book), stealth floor uninvented.
