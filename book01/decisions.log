@@ -803,3 +803,49 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     same reason as sect206 in (u)). Stealth floor (o) still
     pending with no code invented, and no device playtest
     yet (manual SD sanity-play remains the follow-up).
+
+(z) Quiet hand-coded RNT presentation [FINAL]
+    Owner ruling: the possible random branches must be hidden --
+    boring hand-coded (skill-sum / skill-compare) RNT sects print
+    no branch labels and no pick line; the silent roll and the
+    conditional diverts alone run (silent-boring rule (v)).
+    Supersedes the (m) presentation for these sects ("roll and
+    loud pick always print"); (m) mechanics coding (expressions,
+    bounds, targets, adjust legs) is unchanged.
+    - Census: HAND_MENU sects 34, 108, 145, 155, 166, 173, 177,
+      178, 211, 227, 230, 268, 284, 298, 329. Source-verified per
+      sect (draft choice parse): every branch is a pure range
+      (34: pick-vs-Perception compare) plus turn-to, with no END
+      loss and no trailing post text. Sect34's first branch
+      exceeds the draft classifier's 70-char heuristic; in
+      substance it is the same pure compare + turn-to shape.
+    - Code: enrich_p1 HAND_SILENT classification (unclassified
+      hand sects fail loud); hand_menu_block suppresses labels
+      and the pick line for silent sects and emits the silent
+      marker; strip_hand_prompts removes residual RNT prompt
+      sentences from prose lines (pinned drops: sect34 = 1,
+      others 0). tools/draft.py's prompt stripper gains the
+      generic add-together skill-sum sentence shape (applied
+      to silent-classified knots only). The sect211 example is
+      fixed end to end: prompt sentence, both branch labels and
+      the pick line are gone; roll bounds and diverts unchanged.
+    - Unchanged by design: sect10 (already silent; its entry
+      loss stays loud), sect92 (tiered END losses) and sect117
+      (loss equals the pick) stay loud-interesting; non-random
+      gates (thresh-diverts, weapon/perception choices) are out
+      of scope for this ruling.
+    - QA: new qa_full GATE silent_rnt (a silent-marked RNT knot
+      must not print a loud pick line; mutation-proven --
+      re-adding the pick line to sect211 fails silent_rnt and
+      directed_asserts with rc 1); book01 pins (knot_asserts
+      silent marker plus knot_asserts_absent for the pick line
+      and bold branch labels, 15 sects).
+    - Verification (2026-12-14): full build, all 10 wired gates
+      pass; BFS visited=49083 violations=0 strict (unchanged),
+      TODOs 0, enrich_p1 rerun idempotent; deterministic double
+      ship build byte-identical (.bin 456352 B sha256 b9071343,
+      .media 693848 B, .eenk 384468 B, at SOURCE_DATE_EPOCH of
+      the pre-commit HEAD). Post-fix census: 15/15 hand sects
+      carry the silent marker with pick/label/prompt counts 0;
+      sampled out-of-scope knots (10, 23, 67, 92, 117, 125, 138,
+      193, 229, 260) byte-identical to the pre-fix build.

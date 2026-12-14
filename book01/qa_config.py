@@ -112,6 +112,25 @@ QA = {
         [109, "fw_weapon_delay_rounds = 1"],
         [341, "fw_weapon_delay_rounds = 2"],
         [31, "backpack_items ? FlexibleSaw"],
+        # Quiet hand-RNT (decisions.log (z)): the silent marker is
+        # pinned per sect here, and knot_asserts_absent below
+        # forbids the loud pick line and the bold branch labels
+        # ("**If ...") in the same knots.
+        [34, "silent (boring turn-to"],
+        [108, "silent (boring turn-to"],
+        [145, "silent (boring turn-to"],
+        [155, "silent (boring turn-to"],
+        [166, "silent (boring turn-to"],
+        [173, "silent (boring turn-to"],
+        [177, "silent (boring turn-to"],
+        [178, "silent (boring turn-to"],
+        [211, "silent (boring turn-to"],
+        [227, "silent (boring turn-to"],
+        [230, "silent (boring turn-to"],
+        [268, "silent (boring turn-to"],
+        [284, "silent (boring turn-to"],
+        [298, "silent (boring turn-to"],
+        [329, "silent (boring turn-to"],
     ],
     "knot_asserts_ordered": [
         [10, "P1: entry-loss sect10", "roll + fw_end"],
@@ -120,6 +139,26 @@ QA = {
         [97, "medikit_units < 1", "~ temp roll = roll_rnt()"],
         [45, "fw_spend_medikit", "fw_end = fw_end - 1"],
         [275, "fw_weapon_delay_rounds = 2", "-> combat("],
+    ],
+    # Quiet hand-RNT negative pins (decisions.log (z)): in the
+    # classified silent-boring hand sects neither the loud pick
+    # nor any bold branch label may print.
+    "knot_asserts_absent": [
+        [34, "**You pick"], [34, "**If"],
+        [108, "**You pick"], [108, "**If"],
+        [145, "**You pick"], [145, "**If"],
+        [155, "**You pick"], [155, "**If"],
+        [166, "**You pick"], [166, "**If"],
+        [173, "**You pick"], [173, "**If"],
+        [177, "**You pick"], [177, "**If"],
+        [178, "**You pick"], [178, "**If"],
+        [211, "**You pick"], [211, "**If"],
+        [227, "**You pick"], [227, "**If"],
+        [230, "**You pick"], [230, "**If"],
+        [268, "**You pick"], [268, "**If"],
+        [284, "**You pick"], [284, "**If"],
+        [298, "**You pick"], [298, "**If"],
+        [329, "**You pick"], [329, "**If"],
     ],
     "choice_asserts": [
         [28, 190, "can_fire(4)"],

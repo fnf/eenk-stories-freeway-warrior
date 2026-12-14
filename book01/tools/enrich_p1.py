@@ -121,6 +121,33 @@ HAND92_TARGET = 188
 # Sect117: explicit deferral, see decisions.log (m). Untouched here.
 HAND_DEFERRED = [117]
 
+# Quiet (silent-boring) classification for HAND_MENU sects,
+# decisions.log (z): supersedes the (m) "loud pick always prints"
+# presentation for the sects below. Every branch of each listed
+# sect is a pure range (sect34: pick-vs-Perception compare) plus
+# turn-to, with no outcome text, no END loss and no post text in
+# the source choices, so branch labels and the pick line are
+# suppressed and only the silent roll + conditional diverts
+# print. A future HAND_MENU sect must be classified here (or in
+# HAND_LOUD) before apply_hand_menu will code it.
+HAND_SILENT = [34, 108, 145, 155, 166, 173, 177, 178, 211, 227, 230,
+               268, 284, 298, 329]
+HAND_LOUD = []
+# Prompt sentences the draft leaves in silent hand knots (the
+# draft silent calc cannot see these shapes): generic RNT /
+# skill-sum instruction sentences, stripped at sentence level
+# from prose lines only. HAND_PROMPT_DROPS pins the measured
+# per-sect drop count (all other silent hand sects: 0, the draft
+# stripper already removed their prompt sentences); a mismatch
+# fails loud so a draft change forces a deliberate pin update.
+HAND_PROMPT_RES = [
+    re.compile(r"^\s*pick a number from the random number table\b",
+               re.IGNORECASE),
+    re.compile(r"^\s*add together\b.*\b(levels?|skills?|totals?)\b",
+               re.IGNORECASE),
+]
+HAND_PROMPT_DROPS = {34: 1}
+
 # Nav-mech possess-fact conditional diverts: sect -> (condition,
 # [then target, else target]). The PAIR sentinel means the
 # either-of-two-items temp-flag block emitted by nav_divert_block.
@@ -342,23 +369,73 @@ def branches_block(spec):
     return out
 
 
-def hand_menu_block(lines, idxs, spec, sid):
-    """Label prose lines (moved from the draft menu) plus roll block."""
-    out = ["// P1: hand-rnt sect%d" % sid]
+def hand_menu_block(lines, idxs, spec, sid, silent=False):
+    """Roll block replacing the draft menu.
+
+    Loud (default shape): label prose lines (moved from the draft
+    menu) plus the loud pick. Silent (decisions.log (z), boring
+    branches only): labels are validated against the draft menu
+    but never emitted, and no pick line prints -- only the silent
+    roll, any adjust, and the conditional diverts. Diverts,
+    bounds and adjust logic are identical either way.
+    """
+    if silent:
+        out = ["// P1: hand-rnt sect%d silent (boring turn-to, "
+               "no stakes text)" % sid]
+    else:
+        out = ["// P1: hand-rnt sect%d" % sid]
     for i in idxs:
         m = BOLD_LABEL_RE.search(lines[i])
         if not m:
             raise PatchError("sect%d: choice label not found" % sid)
-        out.append("**%s**" % m.group(1))
+        if not silent:
+            out.append("**%s**" % m.group(1))
     out.append("~ temp roll = %s" % spec["expr"])
     if "adjust" in spec:
         cond, amt = spec["adjust"]
         out.append("{%s:" % cond)
         out.append("    ~ roll = roll + %d" % amt)
         out.append("}")
-    out.append("**You pick {roll}.**")
+    if not silent:
+        out.append("**You pick {roll}.**")
     out.extend(branches_block(spec))
     return out
+
+
+def strip_hand_prompts(lines, sid):
+    """Drop residual RNT prompt sentences from prose lines.
+
+    Silent hand sects only: the draft stripper cannot see every
+    shape (e.g. a pick-vs-skill compare knot). Sentence-level,
+    prose lines only; code/choice/bold lines are untouched and a
+    line with no drop is kept byte-identical. The drop count
+    must match HAND_PROMPT_DROPS (default 0) or PatchError.
+    """
+    drops = 0
+    out = []
+    for ln in lines:
+        s = ln.strip()
+        if (not s or s.startswith("**") or s.startswith(
+                ("~", "{", "}", "-", "//", "+", "*", "->", "#"))):
+            out.append(ln)
+            continue
+        sents = re.split(r"(?<=[.!?])\s+", s)
+        kept = [x for x in sents
+                if not any(rx.search(x) for rx in HAND_PROMPT_RES)]
+        n = len(sents) - len(kept)
+        drops += n
+        if n == 0:
+            out.append(ln)
+        elif kept:
+            indent = ln[:len(ln) - len(ln.lstrip())]
+            out.append(indent + " ".join(kept))
+        # else: the whole line was a prompt sentence; drop it.
+    want = HAND_PROMPT_DROPS.get(sid, 0)
+    if drops != want:
+        raise PatchError(
+            "sect%d: hand prompt drops %d != pinned %d" % (sid, drops, want))
+    lines[:] = out
+    return drops
 
 
 def apply_hand_menu(lines, sid):
@@ -367,12 +444,22 @@ def apply_hand_menu(lines, sid):
         return False
     if any("P1: hand-rnt sect%d" % sid in ln for ln in lines):
         return False
+    if sid in HAND_SILENT:
+        silent = True
+    elif sid in HAND_LOUD:
+        silent = False
+    else:
+        raise PatchError(
+            "sect%d: hand-menu sect unclassified for quiet/loud "
+            "presentation (decisions.log (z))" % sid)
     idxs = find_choice_lines(lines)
     choice_range_check(lines, idxs, sid)
     if choice_targets(lines, idxs) != spec["targets"]:
         raise PatchError("sect%d: hand menu targets drifted" % sid)
-    block = hand_menu_block(lines, idxs, spec, sid)
+    block = hand_menu_block(lines, idxs, spec, sid, silent=silent)
     lines[idxs[0]:idxs[-1] + 1] = block
+    if silent:
+        strip_hand_prompts(lines, sid)
     return True
 
 

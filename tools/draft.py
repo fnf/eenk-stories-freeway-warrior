@@ -1272,6 +1272,12 @@ _PROMPT_SENT_RES = [
     re.compile(r"^\s*otherwise,?\s+pick\b", re.IGNORECASE),
     re.compile(r"\bif you\b.*\bpick a number\b", re.IGNORECASE),
     re.compile(r"\badd\s+\d+\s+to\b.*\bnumber\b", re.IGNORECASE),
+    # Skill-sum instruction ("Add together your current levels of
+    # X and Y."): appears in silent hand-RNT knots the draft cannot
+    # code itself (per-book enrich owns the sum); strip like the
+    # other RNT prompt sentences. Only ever applied to knots
+    # already classified silent-boring, so loud knots keep it.
+    re.compile(r"^\s*add together\b.*\b(levels?|skills?|totals?)\b", re.IGNORECASE),
     re.compile(r"\bdeduct\s+\d+\s+from\b", re.IGNORECASE),
     re.compile(r"\bif you (have|possess)\b.*\badd\s+\d+\b", re.IGNORECASE),
     re.compile(r"\bif your\b.*\b(add|deduct)\s+\d+\b", re.IGNORECASE),

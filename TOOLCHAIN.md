@@ -105,7 +105,9 @@ display text in their section (excluded from the link graph and
 choices); footnote mechanics are coded per decisions.log or
 recorded as explicit deferrals. Every state change prints loudly with its post-change
 value before any death check; refusals charge nothing. Boring RNT
-rolls (pure range + turn-to, no stakes text) are silent;
+rolls (pure range + turn-to, no stakes text) are silent, including
+hand-coded skill-sum rolls (branch labels and pick line suppressed,
+silent roll + conditional diverts only; Book 1 decisions.log (z));
 interesting ones keep the prompt, the pick and loud losses.
 `@autocheckpoint` in the header, zero manual checkpoints.
 Knots over ~40 wrapped lines are paginated by the draft itself
