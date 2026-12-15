@@ -527,7 +527,7 @@ def strip_section_ref_sentences(h):
     return WS_RE.sub(" ", " ".join(kept)).strip()
 
 
-def to_text(h):
+def to_text(h, strip_refs=True):
     h = SUP_RE.sub("", h)
     h = upper_smallcaps(h)
     h = re.sub(r"<[^>]+>", " ", h)
@@ -539,7 +539,7 @@ def to_text(h):
     h = re.sub(r"\(\s+", "(", h)
     h = re.sub(r"\s+\)", ")", h)
     h = WS_RE.sub(" ", h).strip()
-    return strip_section_ref_sentences(h)
+    return strip_section_ref_sentences(h) if strip_refs else h
 
 
 def ink_escape_body(s):
@@ -1056,6 +1056,16 @@ def build_sections():
         footnotes = []
         for raw_foot in pr.footnotes:
             txt = to_text(raw_foot)
+            if not txt and CFG.get("footnote_keep_ref_sentences"):
+                # Per-book opt-in (book04 decisions.log (a) only): a
+                # footnote whose every sentence carries a printed
+                # section reference is kept with the reference phrase
+                # replaced (no number prints) instead of dropping the
+                # whole footnote. Books 1-3 do not set the flag and
+                # keep the shared whole-sentence strip (book01 (ad);
+                # book02 sect52 answer-key precedent) unchanged.
+                txt = SECTION_REF_RE.sub(
+                    "that section", to_text(raw_foot, strip_refs=False))
             if txt:
                 footnotes.append(txt)
         out[sid] = {

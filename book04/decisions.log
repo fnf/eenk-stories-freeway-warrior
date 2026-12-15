@@ -1,0 +1,778 @@
+Freeway Warrior Book 4 - decisions log
+Plain-text rulings for the Book 4 port. Short rule facts only; no book prose.
+
+(a) Phase 1 scaffold and sources [Phase 1]
+    book04/ mirrors book03/ on the shared engine/toolkit.ink,
+    engine/crt.ink and tools/ pipeline (gen_crt, ingest, draft,
+    enrich_p1, enrich_p2, fix_bold_cond, compile, qa; 10 QA gates
+    wired in book.json). Series segment fw, code 04cc,
+    materials_dir "04 - California Countdown", source_subdir
+    xhtml/en/xhtml/fw/04cc, cover_src cover.jpg (present
+    locally, 622x1018; build outputs and Materials stay
+    gitignored, never committed). Story-so-far file tssf.htm
+    (book.json tssf_file): unlike Book 3, its maintext carries
+    4 spot figures (small1.png..small4.png inside border-chrome
+    tables; the chrome tiles never match the draft ILL pattern).
+    The shared draft (post-5744e2c) keeps story-file figures as
+    "# IMAGE:" markers at source position, verified in this
+    build: the 4 markers land in story_so_far_2/_6/_10/_14
+    (the recap paginates to 17 knots). Marker census (qa_full
+    logic, sections + main file): 44 markers / 32 unique files
+    = 40 section markers + the 4 TSSF copies; small1-4 are each
+    also referenced from sections (sect293/200/12+292/350), so
+    the unique FILE count does not grow. Section census
+    verified locally: sect1.htm..sect350.htm complete, 350
+    sections, no gaps; chunks [[1,120],[121,240],[241,350]];
+    ingest on the draft: 511 edges, 0 unresolved, orphans raw
+    [1, 28] (excl. start/terminals: [28] - see (d)). CRT pair
+    crtneg.png/crtpos.png sha256 prefixes cc899e7c / 0411b7d5,
+    byte-identical to Books 1-3, and the generated
+    engine/crt.ink hash is unchanged (c26ff5d7...; see
+    qa_config expected_crt_sha256). Footnotes: the 6 anchored
+    sect footnotes (sects 11/28/92/279/280/337) ARE present
+    inline as div#footnotes in their sect files, substance
+    identical to footnotz.htm divs 3-8 (footnotz adds only a
+    parenthetical back-reference); footnotz divs 1-2 are the
+    front-matter equipmnt/weapons notes, ruled on in (c). The
+    existing draft mechanism (Book 1 pattern: div#footnotes
+    captured as plain display prose, never choices/graph)
+    renders 5 of the 6; sect28's footnote is a single
+    answer-key sentence carrying a printed section reference,
+    which the shared strip drops whole (book01 (ad) ruling;
+    book02 sect52 precedent). Book 4 opts in via book.json
+    "footnote_keep_ref_sentences": true to a minimal shared
+    draft fallback (tools/draft.py: only a footnote whose
+    stripped text is empty keeps its sentence, with the
+    reference phrase replaced by "that section" so no number
+    prints): all 6 anchored footnotes now render, and Books
+    1-3 are byte-unchanged (flag absent there; verified
+    in-memory draft counts: B1 10 of 13 footnote sects
+    rendered, B2 4 of 5, B3 0; TSSF markers B1 4, B2 1, B3 0).
+    Phase 2 may re-rule sect28 display against the B2 sect52
+    precedent - flipping the flag off removes it, no code
+    change needed. enrich_p1/enrich_p2 are honest Phase 1
+    census stubs (TODO recount, print counts, exit 0, change
+    nothing) and tools/verdicts_p2.json is {}. rules.ink
+    carries the Book 3 wizard/give/take/skill tunnels with
+    codes 1..17 verbatim (Book-2-only tunnels
+    fw_give_leviathan/fw_drop_leviathan/fw_empty_canteen were
+    already absent in the Book 3 copy); skill kinds 17/18
+    (Book 2) and 19/20 (Book 3) are NOT carried over - kinds
+    1..16 only, Phase 2 adds whatever Book 4 kinds its census
+    proves (candidates in (d)). Series tunnels carried
+    verbatim from the Book 3 copy (e.g. fw_restore_end,
+    fw_shoot_n) stay unused until Phase 2/3 call sites are
+    proven from Book 4 print. Draft TODO census (counts
+    only): 368 total - mech-item 167, mech-ammo 69,
+    mech-skill 48, hand-rnt 20, 1-link-other 19, nav-mech 17,
+    mech-water 16, mech-medikit 8, mech-meal 4. Phase 1 draft
+    pins (qa_config, re-derived for this book; Phase 4
+    re-measures after enrich): combat 26 knots / 26 blocks,
+    RNT 42 knots, images 44 markers / 32 unique files,
+    terminals 21 (sects 26, 38, 75, 79, 87, 98, 108, 137, 142,
+    162, 164, 187, 197, 208, 261, 269, 287, 288, 297, 333,
+    350), gated count 0 (no conditional choices until
+    enrich). Readability is INFO-only at Phase 1 (arming is
+    a Phase 3 pin decision). QA at Phase 1: the --skip-qa
+    build is the Phase 1 validation:
+    python tools/build.py --book 04 --skip-qa exits 0
+    (book04_full.bin 569088 bytes, local only). qa_full run
+    for the census fails only on expected Phase 2+ items:
+    todo (368), unreachable_bfs (sects 16/284/312 - the
+    sect28 cluster, see (d)), paren_lose, mech_untodoed
+    (sects 1/55/84/253/329 digit-prose candidates) and
+    mech_nodigit; images/terminals/combat/RNT/expect/
+    combat_params/crt_hash/prose_section_ref gates pass on
+    the draft pins above.
+
+(b) Printed baseline and item census [Phase 1]
+    gamerulz.htm and cmbtrulz.htm numeric sentences are
+    identical to Book 3 (numeric-token diffs are the
+    copyright year only). sskills.htm differs in its closing:
+    Book 4 ends on the first-adventure 19-point note with NO
+    completion/next-book sentence, whereas Book 3 closes by
+    promising that equipment and provisions possessed at the
+    end of Book 3 may be used in the next adventure
+    (California Countdown, named) - see the veteran +4
+    symmetry ruling in (c). equipmnt.htm and weapons.htm
+    agree with Book 3 on all numbers; only the starting-choice
+    list differs (see below) and the continuing-character
+    footnote is the same substance as Books 1-3 (see (c)).
+    Baseline numbers (unchanged, verified on the Book 4
+    pages): Close Combat Skill = RNT + 10 (10..19);
+    ENDURANCE = RNT + 20 (20..29), death at 0, regains capped
+    at the initial score; Medi-kit units = pick (0 equals 10)
+    + 2 (2..12), each restores 3 END; Survival Skills start
+    3 each + 4 allocated (19 total); Backpack 10 spaces
+    (Stealth -1 above 3 items, -2 above 6, -3 at a full
+    Backpack, per equipmnt.htm); at most 2 close-combat and
+    3 missile weapons; Ammo Pouch weighted cap 40
+    (40x 9mm / 20x 7.62mm / 10x 12-gauge); Canteen 4 drinks;
+    missed Meal/drink when instructed costs 3 END. Missile
+    starts: Pistol 9mm x8, Machine Pistol 9mm x30 (6 per
+    firing), Shotgun 12-gauge x4, Rifle 7.62mm x4.
+    Item LISTs (series codes 1..17 verbatim from Book 3):
+    BackpackItems SolarTorch, HEGrenade, Binoculars, Compass,
+    CBRadio, SignalFlare, FlexibleSaw, GeigerCounter, Rope,
+    Telescope, WeldingTorch, Oxyacetylene, Siren,
+    LeviathanMissile, BoltCutters, FireExtinguisher,
+    BoxOfMatches; CloseWeapons HuntingKnife, Machete;
+    MissileWeapons Pistol, MachinePistol, Shotgun, Rifle;
+    StandardKit Map. GeigerCounter and Telescope stay in the
+    LIST: a veteran may carry them over from the Book 3
+    final chart (Book 3 fw_chart_items prints them) and both
+    also appear in Book 4 text. Book 4 new-hero starting list
+    (equipmnt.htm): Solar Torch, HE Grenade, Binoculars,
+    Compass, CB Radio, Rope, Three Meals (one pick, 3 spaces),
+    Flexible Saw, Signal Flare - Signal Flare is IN and Box
+    of Matches is OUT versus Book 3 (the ONLY delta; the
+    paged fresh picker in rules.ink swaps exactly that leg
+    on page 2, code 6 in, code 17 not offered; veteran toggles
+    and give/take for both codes stay, codes 1-17 unchanged).
+    Sect mention scan (counts only): Signal Flare 2 sects and
+    Box of Matches 1 sect, so both codes stay live in play;
+    Telescope 3, Bolt Cutters 3, Fire Extinguisher 3,
+    Geiger Counter 1, Flexible Saw 1; Welding Torch,
+    Oxyacetylene, Siren, Leviathan Missile and Machete have
+    0 sect mentions - codes 11-14 and Machete stay LIST
+    members for veteran carry-over only. Atropine mentions
+    span 19 sects; its coded shape is undecided and deferred
+    to Phase 2 (see (d)), no state is invented at Phase 1.
+    Interior art census: ill1..ill20 and small1..small13
+    present locally (40 section image markers measured in
+    (a)).
+
+(c) Veteran entry ruling: manual re-entry, no restock, +4 by symmetry [Phase 1]
+    OWNER-APPROVED SYMMETRY RULING: Book 4's printed rules
+    never state the incoming veteran grant (sskills.htm has
+    no completion sentence - see (b)), but Book 3's closing
+    pages promise that the equipment and provisions possessed
+    at the end of Book 3 may be used in the next adventure,
+    and the Book 2->Book 3 wizard ruling applied exactly this
+    symmetry argument (+4 Survival Skill points per completed
+    book). Book 4 therefore reuses the Book 3 veteran wizard
+    unchanged in structure: a veteran re-enters the final
+    Book 3 chart by hand in veteran_character (no cross-story
+    saves exist; the Book 3 victory chart prints the final
+    values for re-entry), each Survival Skill re-entered
+    0..12, then fw_allocate_skills adds exactly +4. NO
+    automatic restock/refill (the equipmnt.htm/footnotz #1
+    footnote leaves replenish-vs-carry-over unclear, resolved
+    here as carry-over only, as in Books 1-3), NO re-roll of
+    Close Combat Skill/ENDURANCE, NO forced new missile
+    weapon (weapons.htm excepts a continuing character from
+    the forced choice, cf. footnotz #2 on the Machine Pistol
+    minimum; zero missile weapons allowed). The Map is basic
+    equipment on both paths; the Hunting Knife is NOT
+    auto-taken for a veteran. LIST codes 1-17 carry over
+    unchanged, including codes 11-14 and Machete which have
+    zero Book 4 section hits (veteran-carry only - see (b)).
+    Steppers, toggles and consumable-stepper clamps are the
+    Book 3 wizard verbatim (Close Combat Skill default 10,
+    clamp 10..19; ENDURANCE maximum default 20, clamp
+    20..29, current default = maximum; each Survival Skill
+    default 3, clamp 0..12 then +4; Meals 0..10 conditional
+    on backpack_count() < 10, Water 0..4, Medi-kit units
+    0..12, ammunition within the weighted pouch cap).
+    Stealth floor: zero floor/minimum hits in Book 4
+    gamerulz/sskills/equipmnt/weapons/action pages, so the
+    Books 1-3 question stays UNINVENTED and pending - no
+    floor is assumed here.
+
+(d) Phase 2 deferrals and BFS per-book parametrization [Phase 1]
+    tools/qa/qa_state_bfs.py is already per-book (Book 2/3
+    entries (d)): item LISTs are derived from the book's
+    rules.ink LIST lines (codes = 1-based LIST positions),
+    skill/creation intervals come from qa_config (Book 4
+    sets the veteran values: skills 0..16 - entered 0..12
+    plus the +4 allocation - and creation Medi-kit 0..12),
+    and state_bfs_veteran_initial (set true for Book 4)
+    enumerates every wizard-reachable sect-1 entry
+    combination for both wizard paths. BFS pins
+    (state_bfs_allow, expansion cap, strict-unknowns) are
+    Phase 3 measurements, not Phase 1 guesses (qa_config
+    carries Phase 1 placeholders: cap 2000000, allow [],
+    strict-unknowns off). Audit topics carried from Book 3
+    (d), neither of which affects the Phase 1 scaffold
+    (--skip-qa runs no BFS, the stubs call no pack/skill
+    tunnels): (i) pack code 14 LeviathanMissile - the Book 3
+    copy already codes it as a plain give/take leg with no
+    Stealth penalty (the Book-2-only stealth-extra-penalty
+    legs are absent); no Book 4 sect mentions Leviathan, so
+    Phase 2 must rule the code-14 branch before BFS pins are
+    wired (qa_config state_bfs_stealth_pack_codes [] is a
+    Phase 1 placeholder). (ii) skill kinds - rules.ink
+    carries kinds 1..16 only (see (a)); Book 4 census
+    candidates ENDURANCE+Perception (sects 44/190/272) and
+    ENDURANCE-alone (sects 170/175) are noted UNDECIDED, not
+    invented at Phase 1; Phase 2 aligns the BFS skill model
+    with whatever kinds its census proves, in the same
+    commit. Deferred whole for later phases: the sects
+    16/28/284/312 unreachable cluster (sect28 has no inbound
+    story link; qa_config orphan_allow [28] is a Phase 1
+    placeholder pending the Phase 2 reachability ruling),
+    the Atropine shape (19 sects, see (b)), combat/RNT/
+    resource hand-coding and Combat Viewer verdicts
+    (Phases 2-3), and the mech_untodoed digit-prose census
+    (qa_full candidates sects 1/55/84/253/329).
+
+(e) Phase 2 structural enrich, combat and hand-RNT (enrich_p1) [Phase 2]
+    book04/tools/enrich_p1.py is now the real idempotent pass
+    (the census-stub note in (a) is superseded for enrich_p1
+    only; enrich_p2 stays the Phase 3 stub, verdicts {}).
+    Scope mirrors the Book 3 (e) split exactly: combat
+    sub-mechanics, hand-RNT rolls, nav-mech gates/diverts
+    ((f) below) and 1-link-other verdicts here; mech-item,
+    mech-ammo, mech-water, mech-medikit, mech-meal and the
+    remaining mech-skill rolls are Phase 3. Every table was
+    re-derived from this book's draft chunks and printed
+    sections (sect numbers, thresholds, targets, codes only).
+    Combat (26 knots/blocks; printed enemy Cs/END match the
+    draft combat() params in all 26): weapon-delay 6 (sects
+    24/119/122/193 until round 2; sects 140/268 until round
+    3), ignore-first-round 5 (sects 5/181/205/285/313),
+    ignore-first-two-rounds 3 (sects 89/239/284,
+    fw_combat_ignore_rounds = 2), printed weapon-bonus
+    override 1 (sect234: Club (2) for this fight only,
+    fw_weapon_bonus = 2 set/cleared around the call, draft
+    combat arg stays -1 so combat_params pins are unchanged),
+    immediate round-limit 1 (sect275: limit 4 with
+    win-at-limit, combat_result gate win -> 161 else -> 128,
+    replacing the draft free menu; the Book 3 sect176 shape),
+    loud entry loss before combat 1 (sect119 lose 1). No
+    temp-mod, evasion-last window, post-combat round-count
+    gate or extra-loss sect exists in this book (census
+    negatives, tables left empty). Sect140's evasion leg:
+    print bars evasion and the close weapon until round 3
+    but gives no evaded destination (win-only leg to sect202,
+    whose text assumes the creature dead), so only the
+    weapon-delay leg is coded and evasion stays off
+    (allow_evasion = 0 as drafted). Sect105's grabbed knife
+    is a narrative pickup before the fight (mech-item,
+    Phase 3), with no in-combat weapon-specification
+    sentence like sect234's, so no bonus override is coded
+    there. The other 10 combat sects (21/27/56/78/83/105/
+    159/180/203/303) are plain (pre-combat ammunition charges
+    in some are Phase 3 mech-ammo). Uncoded unconditional
+    entry losses before a roll: sects 170 (lose 2, tested
+    after the loss - see (g)), 330 (lose 3; its mech-skill
+    roll itself is Phase 3) and 111 (lose 2, coded in its
+    hand-menu pre-block); the conditional meal/drink losses
+    in sects 9/129/172/243 stay with their Phase 3
+    mech-meal/mech-water TODOs. Pack code 14 ruling
+    (resolves (d)(i)): Book-2-only penalty, as in Book 3 -
+    this book's copy carries plain give/take legs with no
+    penalty assignment and 0 Leviathan mentions, and
+    qa_config state_bfs_stealth_pack_codes [] (already read
+    by the shared BFS) is correct as-is. Hand-RNT skill
+    totals 18 through fw_skill_test, all silent-boring (no
+    branch labels, no pick line; prompt drops 0 everywhere -
+    the draft already stripped their prompts): kind 1 <=9
+    sect34 -> 186/233, sect42 -> 328/271, sects 65/123 ->
+    194/264, sect68 -> 313/192, sects 82/254 -> 94/37;
+    kind 2 <=7/<=10 sects 63/223/348 -> 58/201/329;
+    kind 3 <=5/<=9 sects 43/221 -> 162/292/12 and kind 3
+    <=9 sect111 -> 273/72; kind 5 <=9 sect22 -> 130/277
+    (printed item bonus names unlisted items only, inert);
+    kind 6 <=9/<=14 sect316 -> 113/294/255; kind 11 <=9
+    sect70 -> 205/132; kind 13 <=25/<=29 sect224 ->
+    333/170/102; kind 21 <=29 sect44 -> 140/279 (new kind,
+    see (g)). Sect111's printed tool bonuses likewise name
+    unlisted items only and stay inert. Hand-RNT parity
+    rolls 2 silent: sect86 even -> 197 else 73; sect222
+    even -> 73 else 197. No hand-compare or hand-loss sect
+    exists in this book. Dedupe (same printed roll coded
+    once, mech-skill marker also removed): the 17 hand-menu
+    sects carrying both TODOs (all above except sect44).
+    TODO census after (fresh draft): 295 total - mech-item
+    167, mech-ammo 69, mech-skill 31, mech-water 16,
+    mech-medikit 8, mech-meal 4 (hand-rnt, nav-mech and
+    1-link-other are 0). Validation: python tools/build.py
+    --book 04 --skip-qa exits 0 (book04_full.bin 568528
+    bytes, local only); re-running enrich_p1 on enriched
+    chunks applies nothing and leaves chunk hashes
+    unchanged. Diagnostic qa_full: passes orphans,
+    unreachable_bfs, paren_lose, silent_rnt, combat_params,
+    terminals, images (44/32 incl. the 4 TSSF markers) and
+    crt_hash; fails only on Phase 3/4 families - todo (295,
+    the Phase 3 classes above), gated_count (10 knots
+    [8,41,59,130,196,198,259,282,304,314] vs the Phase 1 pin
+    0; re-measured in Phase 4 after Phase 3 gates land),
+    rnt_partition/expect (RNT 62 knots vs pin 42 - the 20
+    hand sects coded here join the list, rnt_mix_skip pin is
+    Phase 4 per the Book 3 (f)/(g) pattern), and
+    mech_untodoed/mech_nodigit (sects 1/55/84/253/329 and
+    sect253 - handed over in (f)). No shared file was
+    touched in Phase 2 (tools/draft.py carries only the
+    Phase 1 footnote fallback; git status is unchanged:
+    M tools/draft.py + ?? book04/). Nothing committed.
+
+(f) Nav-mech gates/diverts and 1-link-other verdicts [Phase 2]
+    Nav-mech fact diverts 7 (conditional divert replaces the
+    draft menu): sect19 SolarTorch-or-BoxOfMatches -> 190
+    else 44; sects 96/115/300 Binoculars-or-Telescope ->
+    49/276/251 else 223/301/338; sect207 Rifle (missile_weapons
+    ? Rifle) -> 36 else 154; sect218 sufficient ammunition
+    for one round of fire (can_fire any kind, the only
+    ANY_FIRE fact in this book) -> 34 else 119; sect318 CB
+    Radio -> 43 else 221. Unlisted disjuncts beside the
+    coded items (sect19's lighter, sects 96/115/300's viewer)
+    have no LIST state in this book and stay inert - the
+    coded leg tests the LIST items only. Nav-mech wish gates
+    9 (choice prefix, fallback choices ungated): sect8
+    choice 1 on close_weapon_count() == 0 (print: no longer
+    possesses a close combat weapon); missile-possession
+    choice 0 at sects 59/259/282/314 (print gates possession
+    only, no ammunition wording, so MISSILE_GATE not
+    ANY_FIRE); HE-Grenade choice at sect304 idx0, sect130
+    idx2 and sects 41/198 idx3, all on backpack_items ?
+    HEGrenade. Partial gate 1: sect196 choices 0 (HE
+    Grenade) and 2 (missile possession) gated; choice 1
+    (tear-gas grenade) stays ungated - unlisted item with
+    no LIST state, the Book 2/3 unlisted-item pattern - and
+    the nav-mech marker goes with this ruling. No three-way
+    fact divert and no meals>=1 gate exists in this book.
+    1-link-other verdict removals 19 (sects 16/47/60/69/99/
+    113/134/159/167/203/206/215/255/265/294/312/322/337/341;
+    inert single diverts, other TODOs in these sects
+    unchanged). Sect337's coded leg is the cannot-solve
+    destination of the answer-number puzzle ((g)). The
+    Phase 1 mech_untodoed candidates are handed over, none
+    coded here: sect253 (parenthetical restore-3 - the
+    fw_restore_end tunnel already carried in rules.ink from
+    the Phase 1 copy takes a Phase 3 restore row, the Book 3
+    pattern); sect55 (untodoed possess-fact on unlisted
+    Plastic Tube - inert unlisted item, Phase 3/4 allow
+    decision; the digit+keyword hit itself is prose);
+    sects 1/84/329 (digit+keyword prose with no mechanic in
+    print: narrative counts and a driving manoeuvre already
+    completed - Phase 4 allow candidates).
+
+(g) New skill kinds 21/22 and the sect28 cluster ruling [Phase 2]
+    Skill kinds ruling (resolves (d)(ii)): Book 2 kinds 17
+    (Driving+Shooting) and 18 (Shooting+fw_p2_weapon_adj)
+    and Book 3 kinds 19 (ENDURANCE+Driving) and 20
+    (ENDURANCE+raw Stealth, print explicitly ignoring
+    encumbrance) are NOT re-added and stay reserved - each
+    number is a different total in its book, so reusing one
+    would confuse the shared BFS kind model, the Book 3
+    (e) reasoning. The census proves two new totals, added
+    to rules.ink as fresh numbers: kind 21 = current
+    ENDURANCE + Perception (sect44 <=29 -> 140 else 279,
+    coded as hand-RNT in (e); sect190 <=26 -> 159 else 291
+    and sect272 <=17 -> 63 else 149, whose draft knots carry
+    placeholder pure-pick blocks and no hand-rnt TODO -
+    re-coded in place through the tunnel here, sect272's
+    retained prompt/threshold prose dropped pinned 2+2)
+    and kind 22 = current ENDURANCE alone (sect170 after
+    its lose-2 <=24 -> 269 else 77; sect175 <=24 -> 261
+    else 5; same in-place re-code). All five print the
+    current ENDURANCE score (fw_end, never fw_end_max) and
+    none mentions encumbrance (0 hits book-wide), so no
+    raw/effective distinction arises; kind 13 (ENDURANCE+
+    effective Stealth) already covers sect224 here and the
+    Phase 3 sects 214/245. Other END-total sects need no
+    new number and stay Phase 3: sect238 (mech-skill roll,
+    ENDURANCE+Driving - the Book 3 kind 19 formula, whose
+    leg Phase 3 adds with its skill_rnt row) and sect45
+    (no-RNT Driving+ENDURANCE threshold menu, no TODO -
+    Phase 3 thresh row / Phase 4 allow). BFS alignment for
+    kinds 21/22 (qa_state_bfs _skill_add has no 21/22
+    branch yet, falling through to unknown with strict
+    unknowns off in this book's config) is Phase 4 work -
+    this phase is confined to book04/, so no shared QA file
+    is touched here. Sect28 cluster ruling (resolves the
+    (d) deferral): print DOES carry an entry, missed by the
+    draft graph. Sect337 (reachable from sects 153/178/277)
+    presents three number groups, instructs working out the
+    missing number and turning to the entry bearing that
+    number, with footnote (8) promising a confirming
+    footnote at the correct entry; the missing number is
+    28, and sect28's footnote (4) is that confirmation.
+    Sect28 then offers ambush -> 284 (combat, ignore-two
+    coded in (e)) -> 312 -> 160, or observe -> 16 -> 160.
+    The XHTML hyperlink in sect337 targets the numbered
+    section index, not sect28, so ingest produced no
+    337->28 edge (337->164 only, the cannot-solve leg).
+    Books 1-2 shipped the identical mechanism the same way:
+    Book 1 (d) sects 20/98 and Book 2 (g) sects 52/300 are
+    answer-number confirmation sects disconnected in ink
+    and covered whole by orphan_allow, with no coded entry
+    invented. Ruling: (ii) orphan-list per that precedent -
+    no solved choice/divert is coded in sect337 (print has
+    no choice label to sect28; inventing one would diverge
+    from both shipped books), sect337 keeps its single
+    coded leg to sect164, and qa_config orphan_allow is now
+    the whole cluster [16, 28, 284, 312] (replacing the
+    Phase 1 placeholder [28]); qa_unvisited's exact-match
+    rule is thereby satisfied and qa_full unreachable_bfs
+    passes. Footnote display is unchanged: sect28's (4) and
+    sect337's (8) both render with no section number
+    printed, per the Phase 1 fallback in (a).
+
+(h) Phase 3 content enrich (enrich_p2) [Phase 3]
+    book04/tools/enrich_p2.py is now the real idempotent pass
+    (mirrors book03 (f); enrich_p1 already skips P2-marked
+    knots). Every remaining TODO is covered by
+    book04/tools/verdicts_p2.json (317 rows: the 295 TODO lines
+    plus split loot rows and the untodoed hand-over rows below),
+    in the Book 1-3 schema (sect/class/disposition/label plus
+    op params). Coverage is validated before any write (an
+    uncovered TODO fails loud and saves nothing). Applied on a
+    fresh draft: top tunnel-call groups 55, skill_rnt 28,
+    replace_lose 11, before_roll 3 (new op: a named-kind firing
+    charge inserted immediately before the retained roll line),
+    pick_one 2 (sects 76/211, optional refills), thresh 1
+    (sect45, untodoed hand-over), before_lose 1 (sect110),
+    verdict-only removals for the rest. TODO census after a
+    fresh draft+p1+p2: 0 (was mech-item 167, mech-ammo 69,
+    mech-skill 31, mech-water 16, mech-medikit 8, mech-meal 4).
+    Coded rows 101 by class: item 22, ammo 22, skill 28
+    (27 skill_rnt/thresh rows plus sect346 counted under
+    medikit), water 16, medikit 6, meal 4, endurance 3.
+    Deferred rows 33: relevant-rounds-kind-path 27 (ammo
+    sects 25/33/37/46/94/98/113/132/143/178/186/191/192/194/
+    205/222/233/255/264/275/279/285/294/313/325/328/345),
+    fire-kind-unspecified 2 (sect34 first round of fire,
+    sect103 erase-this-round-of-fire), sect177
+    weapon-adj-bonus-kind-unspecified (Shooting +2 with a
+    rifle or machine pistol; the Book 2 kind 18 leg stays
+    reserved per (g), so no kind codes this conditional total),
+    sect343 possession-bonus-kind-unspecified (Field Craft
+    +3 with a Flexible Saw, Bolt Cutters or Wire Cutters; no
+    kind for a possession bonus in this book), sect283
+    throw-close-weapon-kind-unspecified, and sect11
+    conditional-medikit-restore-ambiguous (see below).
+    Inert rows 183 by label: mention 75, enemy-mention 49,
+    unlisted-item 14, companion-mention 11,
+    already-coded-gate 10, combat-generic 7,
+    enemy-firing-no-deduction 4, scenery 4,
+    digit-prose-no-mechanic 3, self-report-weapon-menu 3,
+    atropine-narrative-no-chart-record 2,
+    companion-medikit-no-erase 1 (sect229). Skill rolls
+    (mech-skill 31 to 0, plus the untodoed sect245): skill_rnt
+    28 through fw_skill_test (kind 1 Shooting sects
+    18/81/101/106/133/146/209/226/230/236/248/267/299/302/
+    307/336; kind 2 Driving 50/266; kind 3 effective Stealth
+    194/256; kind 4 Perception 330; kind 5 Field Craft 168;
+    kind 10 Stealth+Perception 144; kind 11
+    Shooting+Perception 158; kind 13 ENDURANCE+effective
+    Stealth 214/245; kind 19 ENDURANCE+Driving 238 (below);
+    kind 14 RNT+Medi-kit count at sect346, classed medikit
+    per the Book 1 pattern), sect45 thresh on fw_end +
+    fw_driving (<=24 -> 187, 25-30 -> 165, >=31 -> 274), and
+    inert prose verdicts at sects 227/276/301/339 (skill TODO
+    false positives: no roll is printed). Hand-overs resolved:
+    conditional meal/drink losses sect9 (meal top), sects
+    129/172 (drink then meal, top, print order) and sect243
+    (meal top; its water TODO is colony-queue prose, inert
+    mention - no player drink is printed there); sect253
+    restore-3 coded fw_restore_end(3) top (the remaining
+    printed restores coded the same way: sect150 +2, sect229
+    +3 - Kate spends her own Medi-kit, so sect229's medikit
+    row is inert companion-medikit-no-erase - and sect211
+    +3 inside its pick_one legs); sect55 Plastic Tube inert
+    unlisted-item (self-report choice stays ungated, the
+    Book 2/3 unlisted-item pattern); sect105 knife grab
+    coded fw_give_close(1) top before the combat call (the
+    (e) narrative pickup; no bonus override, as ruled there);
+    sect330's Perception roll coded kind 4 <=7 -> 92 else
+    280 after its P1 lose-3, with its grenade hurl coded
+    fw_take_pack(2) before_roll. Sect11 medikit deferred:
+    print makes the use optional, gates it on possessing at
+    least three units, and its footnote (3) leaves the
+    restore as two reasonable readings (+1 on top of the
+    usual 3, or 1 instead of 3), so no existing tunnel
+    (fw_offer_medikit spends 1 for +3 at any holding) codes
+    it faithfully; it stays the sole mech_nodigit hit for
+    Phase 4. Kind 19 re-added (resolves (g)): sect238 prints
+    RNT + Driving + current ENDURANCE with total <=27 ->
+    87 else 174, which is exactly Book 3 kind 19's formula,
+    so book04/rules.ink gains that one leg ({kind == 19:
+    fw_end + fw_driving}, same total as in Book 3, hence the
+    same BFS meaning). This re-add is book-specific in
+    assignment only: kinds 17/18 (Book 2 totals) and 20
+    (Book 3 END+raw Stealth) stay reserved and are NOT
+    re-added, and no other new kind is introduced here.
+    Ammo (69 to 0): coded firings where the sect itself
+    determines the kind - explicit deductions sect4 (six
+    9mm, machine pistol), sect78 (one 9mm), sect182 (one
+    12-gauge), sect193/199 (one 7.62mm rifle), sect268 (one
+    12-gauge shotgun), sect271 (one 9mm pistol), sect122
+    (six 9mm), sect95 (rifle relevant rounds), sect81
+    (Brushmaster = 12-gauge, before_roll) and sect82
+    (Beretta = pistol, before_roll) - and loot/replenish
+    gains through fw_give_ammo at sects 51/99/148/167/215/
+    242/305/312/322/335/341 in print order (contained rounds
+    at sects 305/312/335 coded as give_missile plus
+    give_ammo). The sect138/290 weapon-kind self-report
+    menus stay ungated (successors carry their own printed
+    deductions where calibre is printed). Water (16 to 0):
+    instructed drinks replace the draft lose-3 blocks
+    (sects 16/97/104/151/183/184/200/232/312, x1) or double
+    them where print takes two drinks (sects 85/110, x2,
+    the Book 3 sect286 pattern); top offers at sects
+    129/172; sect312's loot drinks coded top before its
+    instructed drink; optional refills sect76 (free refill
+    or continue, pick_one) and sect211 (restore 3 either
+    way, refill only on the refill leg). Medikit (8 to 0):
+    loot sects 60 (3), 215 (4), 322 (1); spend sect110
+    (serum unit, before its lose-2) and sect265 (erase 3);
+    sect346 filed under skill_rnt kind 14; sect11 deferred
+    and sect229 inert as above. Meals (4 to 0): sects
+    9/129/172/243 fw_offer_meal top. Items (167 to 0):
+    loot lists code only LIST members through the give
+    tunnels in print order (sects 47/51/60/99/148/167/206/
+    215/242/305/312/322/335/341/344; generic Knife/Dagger/
+    Club/Flick Knife/Meat Hook loot stays inert
+    unlisted-item while explicit Hunting Knife codes at
+    sects 99/105); uses coded fw_take_pack(2) at sects
+    107/212/239/330 (HE Grenade; sect239 is the HE leg of
+    the sect196 choice), fw_take_pack(5) delete-CB-Radio
+    at sect43, fw_take_pack(16) delete-fire-extinguisher
+    at sect118. Atropine ruling (settles (b)/(d)): pure
+    narrative quest object, no state, no LIST code. Census
+    of all 19 mention sects from print: decision/search
+    sects 250 (decide to find it, hospital), 337 (card
+    index: poison, locked in vault; keypad answer 28 per
+    (g)), 153/178/277 (set off in search -> 337), 291/306/
+    349 (begin search -> 80), 190 (medicine-store roll,
+    P1 kind 21); pickups sect28 (vault: take the tub,
+    "(You need not make a record of the Atropine on your
+    Action Chart)") and sect80 (medicine store print-out:
+    locate a tub, same no-record parenthetical) - both
+    automatic on the paragraph, neither gated on a choice,
+    and the two route-parallel pickups whose existence
+    settles the shape: print explicitly forbids the chart
+    record a LIST code 18 would require, contradicting the
+    (c) ruling that codes 1-17 carry verbatim; carrying
+    mentions sects 16/232/312 (return-drive fear, mechanics
+    already coded there as water/lose rows); delivery
+    sect342 (hand her the tub; aunt prepares the
+    solution - narrative, no mechanic or gate printed) and sect160
+    (tub taken from jacket pocket, dialogue); retrospective
+    sect128. No sect gates a choice or divert on possessing
+    it, so nothing is coded: the sect28/80 item rows are
+    inert atropine-narrative-no-chart-record and the other
+    mentions sit under their sects' other-class verdicts.
+    Combat Viewer verdicts: no LIST code, no pickup
+    anywhere in print, inert wherever it appears. Census:
+    entitled disjuncts at sects 96/115/300 ("Binoculars, a
+    Telescope, or a Combat Viewer") code only the
+    Binoculars/Telescope legs (P1 nav gates; sects 115/300
+    item rows inert already-coded-gate, sect96 carries no
+    item TODO); standalone self-report possession menus at
+    sects 184 (-> 39/125) and 289 (-> 67/332) stay ungated
+    per the series self-report precedent, with sect67's
+    infrared-viewer paragraph as pure narrative use; the
+    "magnifying device"/glasses at sects 251/276 are the
+    binoculars narrative at gate destinations, not the
+    item. No possess gate is coded for it anywhere, exactly
+    as (f)'s unlisted-disjunct ruling left it. Other
+    one-offs, all inert unlisted unless coded above: Gas/
+    Tear Gas Grenade (sect196 choice -> 175; sect175 takes
+    "the gas grenade from your backpack" - unlisted, the
+    choice stays self-report, row inert unlisted-item; the
+    errata.htm hits are editorial word lists, not rules);
+    Cigarette Lighter (sect16 enemy pockets, sect19
+    disjunct beside the coded SolarTorch/BoxOfMatches leg,
+    sect74 evidence discovery, sect148 Outlaw identifier
+    omitted from its keep-list, sect225 pocket evidence,
+    sect312 loot list - inert rows at 148/225/312, no code
+    anywhere); Plastic Tube (sects 55/174 twin well scenes,
+    self-report -> 211/76, sect55 row inert; sect174
+    carries no TODO); Dagger/Diver's Knife (sect22 bonus
+    already inert per (e), sect27 enemy, sect59 companion
+    already-coded-gate, sects 51/242 loot inert); Tool
+    Kit/Wire Cutters/Screwdriver bonuses and loot (sect22
+    per (e); loot rows inert at sects 47/51/148/225/242/
+    305/344). Untodoed mechanics NOT coded here (no TODO
+    class; Phase 4 candidates per the Book 3 (f)/(g)
+    pattern): loot consumables at sect51 (2 drinks, 1
+    meal), sect242 (2 drinks, 1 meal), sect305 (5 meals)
+    and sect335 (1 meal, beans) where no water/meal TODO
+    stands; predecessor-menu firings behind the 29 deferred
+    relevant-rounds rows (the sect138/290 menus' successors
+    are coded above only where their own print fixes the
+    calibre). Digit-prose gaps: sect253's hit is now coded
+    (restore above, suppressed); sects 1/84 (water keyword)
+    and 329 (driving keyword) carry inert
+    digit-prose-no-mechanic verdicts and join sect55 in
+    the Phase 4 mech_untodoed allow list. Validation:
+    python tools/build.py --book 04 --skip-qa exits 0 twice
+    with identical bin/json/chunk hashes (book04_full.bin
+    568960 bytes, local only); rerunning enrich_p1+p2 on
+    the enriched chunks applies nothing (already-applied
+    227 knots). Diagnostic full QA (python tools/build.py
+    --book 04) fails only on Phase 4 pin families:
+    gated_count (10 P1 knots [8,41,59,130,196,198,259,282,
+    304,314] vs the Phase 1 pin 0), rnt_partition
+    (measured mixed set 52 sects, list in the gate output;
+    rnt_mix_skip pin is Phase 4), expect (RNT 62 knots vs
+    pin 42; the 20 hand sects join the pin in Phase 4),
+    mech_untodoed (measured 19 sects [1,11,37,40,55,84,93,
+    94,100,117,155,157,217,225,235,290,319,329,331] for the
+    Phase 4 allow list) and mech_nodigit (sect11 only,
+    above); todo PASS (total=0), paren_lose, silent_rnt,
+    combat_params, terminals, images (44/32 incl. the 4
+    TSSF markers) and crt_hash all pass, footnotes intact.
+    Minor QA-config fix: book04/qa_config.py lines 13/16/17
+    converted to raw strings exactly as in book03 (the
+    doubled-escape regular strings tripped
+    check_no_local_paths' UNC literal scan); values are
+    byte-identical in meaning to Book 3's (verified), the
+    checker now passes repo-wide, and no QA semantics
+    change. No shared file was touched (tools/draft.py
+    carries only the Phase 1 footnote fallback), nothing
+    committed, no Phase 4 pin set.
+
+(i) Phase 4 QA pins, untodoed adjudication and ship build [Phase 4]
+    Every qa_config placeholder pin is replaced by a value
+    measured from this book's generated chunks/rules (full-build
+    gate output cross-checked against draft chunks and print):
+    combat 26 knots / 26 blocks with per-sect params unchanged
+    (the sect234 weapon-bonus override sets fw_weapon_bonus = 2
+    around the call, so the draft combat arg stays -1), RNT 62
+    knots (list pinned in qa_config), images 44 markers / 32
+    files, terminals 21 (sect350 the only END victory; the other
+    20 are game-over), gated choices 10 knots [8, 41, 59, 130,
+    196, 198, 259, 282, 304, 314], CRT pin unchanged (verified
+    in (a)). Orphan allow is exactly [16, 28, 284, 312] (the
+    sect28 answer-number cluster, decisions (g); qa_unvisited
+    reachable 346/350 + allow). Danger census re-confirmed
+    measured 0. Readability armed with an empty allow (Book 3
+    (g) pattern): draft split-long pagination resolves every
+    knot (diagnostic count 0, max wrapped 39.5). rnt_mix_skip
+    (52 sects) is derived from the 20 Phase 2 hand-RNT sects
+    (18 skill totals including sect44 kind 21, plus parity
+    sects 86/222), the 4 Phase 2 candidate skill totals re-coded
+    in place (sects 170/175 kind 22, sects 190/272 kind 21),
+    and the 28 Phase 3 skill_rnt rows; the remaining 10 RNT
+    sects [31, 62, 88, 90, 109, 124, 135, 169, 177, 343] are pure
+    picks. Directed pins are Book-4-measured (knot_asserts 204,
+    ordered 65, absent 104, choice_asserts 16): victory sect350,
+    sect119 entry loss ordered before combat, combat
+    sub-mechanic flags (weapon-delay sects 24/119/122/140/193/
+    268 set+clear, ignore-first 5/181/205/285/313, ignore-rounds
+    89/239/284, sect234 weapon bonus, sect275 round limit),
+    every fw_skill_test kind + threshold + first target
+    (Phase 2 hand sects, candidate re-codes and Phase 3
+    skill_rnt rows, including kinds 19/21/22), parity sects
+    86/222, sect45 thresh targets, Phase 2 nav gates and fact
+    diverts, coded meal/drink offers and END restores, the
+    Phase 4 loot rows below, predecessor-menu choice pins, and
+    absent pick/label pins for all 52 silent mixed sects.
+    Untodoed mechanics adjudicated against print (each coded
+    item is a verdicts_p2 row applied by enrich_p2; the verdict
+    count is now 339: coded 121, inert 194, deferred 24):
+    CODED loot Meal/Drink gains through the give tunnels at the
+    end of each loot call group - sect51 drinks 2 + meal 1,
+    sect242 drinks 2 + meal 1, sect305 meals 5, sect335 meal 1
+    (print lists enough water/food for those Drinks/Meals with
+    an adjust-your-Action-Chart instruction in sects whose other
+    loot was already coded but which carried no water/meal TODO;
+    the Book 3 (g) loot pattern, loud/capped tunnel semantics
+    as in the series). CODED named-kind predecessor firings as
+    choice-body fw_shoot charges at the weapon menus (the Book
+    3 (g) sect69/86 pattern): sect14 (Pistol->82 kind 1,
+    Machine Pistol->209 kind 2, Rifle->254 kind 4, Shotgun->
+    106 kind 3), sect126 (18/70/299/146, same kinds), sect154
+    (42/248/267/302, same kinds) and sect290 (307/226/101/81,
+    same kinds). The relevant-rounds sentences at the
+    downstream sects are the same shots, so those nine ammo
+    rows are relabelled inert already-charged-at-predecessor
+    (37/94 at sect14, 98/285/205/132 at sect126, 328 at sect154,
+    191/275 at sect290); the successor charges at sect82
+    (Beretta) and sect81 (Brushmaster) are removed and
+    relabelled already-charged-at-predecessor-sect14/290, so
+    each shot charges exactly once. Sect138's menu stays
+    self-report: its successors 78/122/193/268 print explicit
+    count+calibre deductions already coded at those sects, so
+    a predecessor charge would double-charge. The remaining
+    24 deferred rows stand (18 relevant-rounds with no
+    kind-determining menu, fire-kind-unspecified sects 34/103,
+    sect177 weapon-adjustment bonus, sect343 possession bonus,
+    sect283 throw, and sect11 conditional Medi-kit). Signal
+    pins are exact-match measured uncovered sets (ammo 9, meal
+    4, water 29, medikit 5) with reason groups recorded in
+    qa_config comments (combat-rounds prose beside coded
+    ignore-rounds, companion/enemy firing and canteen mentions,
+    scenery/history water, evidence-inventory rounds, coded-at-
+    successor/predecessor outcomes, and the sect346 kind-14
+    roll whose count is read inside fw_skill_test).
+    mech_untodoed_allow is the measured set [1, 11, 37, 40, 55,
+    84, 93, 94, 100, 117, 155, 157, 217, 225, 235, 319, 329, 331]
+    with per-sect categories in the qa_config comment (digit-
+    prose with no mechanic, plaza 'around'+DC1 false hits beside
+    the sect14-charged shots, Interstate-number + narrative
+    driving/water hits, enemy/companion canteen and shared-meal
+    mentions, stitch-page shortage/evidence prose); sect290
+    left the Phase 3 measured set because its menu firings are
+    now coded. mech_nodigit_allow is [11] only: sect11's
+    deferred conditional Medi-kit use prints a restore with no
+    coded tunnel (optional use, at-least-three-units gate, and
+    footnote (3)'s two reasonable readings, per (h)).
+    BFS: state_bfs_strict and strict-unknowns armed. The shared
+    _skill_add gains kind 21 (ENDURANCE + Perception, sects
+    44/190/272) and kind 22 (current ENDURANCE alone, sects
+    170/175); kind 19 was already modelled (ENDURANCE + Driving,
+    sect238 - the same total as in Book 3). Kinds 17/18 (Book 2)
+    and 20 (Book 3) have pre-existing shared branches but no
+    Book 4 rule legs or call sites, so they stay absent here
+    and Books 1-3 are untouched by the new branches. Measured
+    visited=expansions=800684, pinned at the Book 2/3 cap
+    2000000 with headroom; state_bfs_allow is [] (graph_only 0,
+    unreachable 0, sects_seen 346 - the 4 orphan-cluster sects
+    are covered by orphan_allow). UNKNOWN_COND/EFF/TARGET/LINE
+    are all 0 under strict unknowns; dead terminals 135557,
+    victory terminals 416. Harness: probes P62 (kind 21,
+    Perception raised alone to 7, expected total 30) and P63
+    (kind 22, END lowered to 17 with Driving/Perception raised,
+    expected total 20) gated on harness_skill_probe_kinds
+    [19, 21, 22]; the shared P32 kind-19 probe setup now raises
+    Driving alone to 6 (expected 29, pinning END+Driving over
+    END+Perception - Book 3 still passes at 63 tags). Book 4
+    tags 64, ledger obs 20 and veteran obs 20, pinned as the
+    harness_min_obs/harness_veteran_min_obs floors. Mutation-
+    proven: breaking the rules kind-21 leg (Perception ->
+    Driving) fails the harness at P62 (27 != 30), restored PASS;
+    disabling the BFS kind-21 branch fails strict BFS with
+    UNKNOWN_EFF skillkind:21 (visited 762102), restored PASS at
+    800684.
+    Ship build `python tools/build.py --book 04 --with-media
+    --with-eenk` exits 0 with all 10 QA gates PASS: book04_full.
+    bin 569424 bytes (128B header title='California Countdown',
+    flags=3 with media), book04_full.media 735714 bytes (34
+    entries: 32 inline + cover + thumbnail), book04_full.eenk
+    632356 bytes. Sha256: bin d1e937e97e45386e5f50587bb1a130068
+    485ca2b453b075bf5b638594358882b, media a12ff682a2995960ba8e1
+    5e2f576e0cfd9cb064e4da4dec9a9b598ded2efc14f, eenk 74cfdb16d7
+    42740e315f67ff4fdcd0853590bc67cc9f15a2b948a045fe8d6533.
+    Determinism: two consecutive ship builds produce identical
+    sha256 for all three artifacts; rerunning enrich_p1+enrich_p2
+    on the built chunks leaves chunk hashes unchanged (already-
+    applied 230 knots); package_media --check is clean (32
+    inline images incl. the TSSF small1-4 markers resolve).
+    Ship artifacts are gitignored build outputs at book04/build/
+    full/ for SD /stories/freeway04/ (the proven Book 3 location:
+    book03/build/full/ artifacts on disk, build.py ship print).
+    Converter: item 04 added to eenk-converter.json mirroring
+    item 03 (id 04, outputName freeway04, the 04cc XHTML zip and
+    the gamebooks freewar4a cover per download_materials.py; no
+    EPUB pattern exists in this repo). Existing lastUpdateTime
+    values are untouched (all 2026-12-14T23:51:42Z); the new
+    item carries the registration placeholder
+    2026-12-15T00:37:58Z and the timestamp updater must be run
+    AFTER the commit lands (it derives the value from git
+    history; per its docstring a cloned neighbour timestamp must
+    not be copied) - that follow-up is left to the committer.
+    Regression: Book 1, Book 2 and Book 3 full builds each exit
+    0 with all 10 gates PASS and BFS visited/expansions identical
+    to their post-TSSF pins (49083 / 1292021 / 1342342; harness
+    tags 52/57/63), so the shared BFS/harness changes above
+    (new-kind branches unreachable in Books 1-3, gated probes,
+    the P32 setup) move no earlier-book number and no
+    book01/02/03 file was changed. book04/README.md and the
+    root README status are updated to shipped. Still pending:
+    manual device/SD sanity-play (any book), stealth floor
+    uninvented. Nothing committed in this phase.

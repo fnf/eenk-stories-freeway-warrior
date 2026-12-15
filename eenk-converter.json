@@ -79,6 +79,24 @@
           "dest": "03 - The Omega Zone/cover.jpg"
         }
       ]
+    },
+    {
+      "id": "04",
+      "title": "Book 4: California Countdown",
+      "lastUpdateTime": "2026-12-15T00:37:58Z",
+      "outputInk": "book04/build/full/book04_full.ink",
+      "outputName": "freeway04",
+      "downloads": [
+        {
+          "url": "https://www.projectaon.org/en/xhtml/fw/04cc/04cc.zip",
+          "dest": "04 - California Countdown/04cc.xhtml.zip",
+          "extractTo": "04 - California Countdown/xhtml"
+        },
+        {
+          "url": "https://gamebooks.org/gallery/freewar4a.jpg",
+          "dest": "04 - California Countdown/cover.jpg"
+        }
+      ]
     }
   ]
 }

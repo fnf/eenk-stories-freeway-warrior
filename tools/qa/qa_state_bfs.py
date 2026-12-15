@@ -1439,6 +1439,15 @@ class Model:
             # fw_stealth, not the effective value.
             s = sk("fw_stealth")
             return (b.end_lo + s[0], b.end_hi + s[1])
+        if kind == 21:
+            # Book 4 sects 44/190/272: ENDURANCE + Perception.
+            # (Books 1-3 define no kind 21 and never call it, so
+            # this branch is unreachable there.)
+            p = sk("fw_perception")
+            return (b.end_lo + p[0], b.end_hi + p[1])
+        if kind == 22:
+            # Book 4 sects 170/175: current ENDURANCE alone.
+            return (b.end_lo, b.end_hi)
         if kind == 16:
             if eff[1] < 4:
                 return (0, 0)

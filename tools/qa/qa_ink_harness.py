@@ -298,14 +298,27 @@ def _scenarios(extra_kinds=(), extras=()):
     grp(["~ medikit_units = 4"], ["-> fw_skill_test(5, 14) ->"], "P25",
         {"skill_total": 9})
     # Book-gated extra skill kinds (qa_config harness_skill_probe_kinds;
-    # kinds 19/20 exist only in Book 3 rules. RESET: END 20, Driving 4,
-    # Stealth 6, pick 3. Kind 20 setup fills the Backpack (Meals 10)
-    # so effective Stealth would be 3: expected 29 pins raw Stealth.
+    # kinds 19/20 exist only in Book 3 rules, kinds 21/22 only in
+    # Book 4 rules. RESET: END 20, Driving 4, Stealth 6, Perception 4,
+    # pick 3. Kind 20 setup fills the Backpack (Meals 10) so effective
+    # Stealth would be 3: expected 29 pins raw Stealth. Kind 19 setup
+    # raises Driving alone (6): expected 29 pins END+Driving, not
+    # END+Perception (Perception stays 4). Kind 21 setup raises
+    # Perception alone (7): expected 30 pins END+Perception.
+    # Kind 22 setup lowers END to 17 and raises Driving/Perception:
+    # expected 20 pins END alone.
     if 19 in extra_kinds:
-        grp([], ["-> fw_skill_test(3, 19) ->"], "P32", {"skill_total": 27})
+        grp(["~ fw_driving = 6"], ["-> fw_skill_test(3, 19) ->"], "P32",
+            {"skill_total": 29})
     if 20 in extra_kinds:
         grp(["~ meals = 10"], ["-> fw_skill_test(3, 20) ->"], "P33",
             {"skill_total": 29})
+    if 21 in extra_kinds:
+        grp(["~ fw_perception = 7"], ["-> fw_skill_test(3, 21) ->"], "P62",
+            {"skill_total": 30})
+    if 22 in extra_kinds:
+        grp(["~ fw_end = 17", "~ fw_driving = 7", "~ fw_perception = 7"],
+            ["-> fw_skill_test(3, 22) ->"], "P63", {"skill_total": 20})
     # knife mirror pair shares state (no reset between give and take)
     groups.append((list(_RESET) + ["-> fw_give_close(1) ->",
                                    _probe_line("P26"),

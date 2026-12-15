@@ -1,0 +1,166 @@
+{
+  "id": "04",
+  "code": "04cc",
+  "number": 4,
+  "title": "California Countdown",
+  "author": "Joe Dever",
+  "materials_dir": "04 - California Countdown",
+  "source_subdir": "xhtml/en/xhtml/fw/04cc",
+  "cover_src": "cover.jpg",
+  "cover_epub": null,
+  "cover_name": "cover.jpg",
+  "tssf_file": "tssf.htm",
+  "section_count": 350,
+  "chunks": [
+    [
+      1,
+      120
+    ],
+    [
+      121,
+      240
+    ],
+    [
+      241,
+      350
+    ]
+  ],
+  "includes": [
+    "../../../engine/crt.ink",
+    "../../../engine/toolkit.ink",
+    "../../rules.ink"
+  ],
+  "pipeline": [
+    "gen_crt",
+    "ingest",
+    "draft",
+    "enrich_p1",
+    "enrich_p2",
+    "fix_bold_cond",
+    "compile",
+    "qa"
+  ],
+  "qa": [
+    "qa_full",
+    "qa_fuzz",
+    "qa_montecarlo",
+    "qa_exploit_cycles",
+    "qa_gaps",
+    "qa_unvisited",
+    "qa_detail",
+    "qa_signals",
+    "qa_state_bfs",
+    "qa_ink_harness"
+  ],
+  "summary_title": "Book 4",
+  "signal_method_note": null,
+  "signals": [
+    {
+      "name": "death",
+      "keywords": [
+        "death",
+        "you die",
+        "you are dead"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "combat",
+      "keywords": [
+        "combat skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "endurance",
+      "keywords": [
+        "endurance"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "rnt",
+      "keywords": [
+        "random number"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "skill",
+      "keywords": [
+        "skill"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "driving",
+      "keywords": [
+        "driving"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "shooting",
+      "keywords": [
+        "shooting"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "fieldcraft",
+      "keywords": [
+        "field craft"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "stealth",
+      "keywords": [
+        "stealth"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "perception",
+      "keywords": [
+        "perception"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "meal",
+      "keywords": [
+        "meal"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "water",
+      "keywords": [
+        "water",
+        "drink"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "medikit",
+      "keywords": [
+        "medi-kit"
+      ],
+      "word_boundary": false
+    },
+    {
+      "name": "ammo",
+      "keywords": [
+        "ammunition",
+        "rounds of"
+      ],
+      "word_boundary": false
+    }
+  ],
+  "build_notes": [
+    "Phase 1 scaffold: book04 mirrors book03 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are census stubs (TODO recount, change nothing, exit 0) and verdicts_p2.json is {} - Phase 2/3 hand-coding lands later (see decisions.log (a)). The --skip-qa build is the Phase 1 validation.",
+    "Book 4 deltas: tssf.htm story file (4 spot illustrations small1-4.png kept as markers by the shared draft); new-hero starting list swaps Signal Flare back in and Box of Matches out of the fresh picker (codes 1-17 unchanged, both stay live in play); veteran entry is manual re-entry of the final Book 3 chart with +4 Survival Skill points by owner symmetry ruling (see decisions.log (a)-(c))."
+  ],
+  "footnote_keep_ref_sentences": true
+}
