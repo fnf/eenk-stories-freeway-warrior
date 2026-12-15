@@ -23,9 +23,12 @@ totals), plus one self-report threshold menu coded as a conditional
 divert on the printed total (sect45 thresh, untodoed hand-over;
 review round (k) adds sects 120/310/323, the same shape missed
 at the port - Field Craft + Perception totals, no RNT pick).
-New ops versus Book 3's pass: before_roll (a named-kind firing
-charge inserted immediately before the retained roll line, sects
-81/82/330) and pick_one menus for the two optional-refill sects
+New ops versus Book 3's pass: before_roll (one coded row: the
+sect330 fw_take_pack(2) HE-grenade use inserted immediately
+before the retained roll line; review round (l) corrected an
+earlier claim of named-kind firings at sects 81/82/330 - those
+successor charges were removed as double-charges in round (j))
+and pick_one menus for the two optional-refill sects
 (76 free refill; 211 restore-3 in both legs, refill only on the
 refill leg). All other ops are Book 3's shapes, table-driven from
 the verdicts file. Deferred families, per the Book 2/3 precedent:

@@ -878,6 +878,26 @@ def main():
             _got = _rules_text.count(str(_needle))
             if _got != int(_want):
                 bad_asserts.append(f"rules.ink {str(_needle)!r} count={_got} != {_want}")
+    # Skill-kind dispatch census (review round (l), Book 4):
+    # every fw_skill_test kind called in the chunks must be
+    # dispatched in rules.ink; a called-but-undispatched kind
+    # silently adds 0 in Ink. Reserved kinds the BFS/fuzz
+    # models carry for other books are fine while uncalled.
+    _rules_p2 = book_dir / "rules.ink"
+    if _rules_p2.exists():
+        _rt = _rules_p2.read_text(encoding="utf-8", errors="replace")
+        _dispatched = set(int(_m) for _m in
+                          re.findall(r"\{ kind == (\d+):", _rt))
+        _called = set()
+        for _lines in knots.values():
+            for _ln in _lines:
+                _called |= set(int(_m) for _m in re.findall(
+                    r"fw_skill_test\(roll,\s*(\d+)\)", _ln))
+        _undispatched = sorted(_called - _dispatched)
+        if _undispatched:
+            bad_asserts.append(
+                "fw_skill_test kinds called but not dispatched "
+                "in rules.ink: %s" % (_undispatched,))
     # Ordered knot asserts (optional config key): [sect, first, second]
     # passes only when `first` occurs before `second` in the knot text.
     # Pins ordering the substring asserts above cannot express (e.g. a

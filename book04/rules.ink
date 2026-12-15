@@ -295,9 +295,11 @@ Choose up to four Backpack items.
 === veteran_character ===
 // Veteran entry: manual re-entry of the final Book 3 chart
 // within the printed maxima (see decisions.log). Defaults are
-// the printed creation range low ends; every stepper clamps in
-// body and prints the post-change value. Resets all state at
-// entry (same block shape as the new path). No re-roll, no
+// the printed creation range low ends (skills default 3, the
+// decisions.log (c) entry point, not the 0 low end); every
+// stepper clamps in body and prints the post-change value.
+// Resets all state at entry (same block shape as the new
+// path). No re-roll, no
 // automatic restock or refill, no forced missile weapon.
 ~ fw_cs = 10
 ~ fw_end = 20

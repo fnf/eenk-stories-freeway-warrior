@@ -146,9 +146,13 @@ def check_ledger(obs):
             v["end_max_out_of_range"] += 1
         if o["cs"] > 19 or (0 < o["cs"] < 10):
             v["cs_out_of_range"] += 1
+        # Legal ceiling is 19 series-wide: fresh 7 (3+4), +4 per
+        # completed book; Book 4 veterans enter up to 15 then
+        # allocate +4 (review round (k)), so the old >16 line
+        # was a latent false positive there (round (l)).
         if max(o["driving"], o["shooting"], o["fieldcraft"],
-               o["stealth"], o["perception"]) > 16:
-            v["skill_over_16"] += 1
+               o["stealth"], o["perception"]) > 19:
+            v["skill_over_19"] += 1
         if min(o["meals"], o["drinks"], o["medikits"], o["ammo9"],
                o["ammo762"], o["ammo12g"], o["pack_n"], o["pack_used"],
                o["driving"], o["shooting"], o["fieldcraft"],
@@ -172,6 +176,10 @@ def check_ledger(obs):
             v["weapon_adj_out_of_range"] += 1
         if "p2_rounds" in o and o["p2_rounds"] < 0:
             v["p2_rounds_negative"] += 1
+        if "p2_rounds" in o and o["p2_rounds"] > 8:
+            v["p2_rounds_over_8"] += 1
+        if "last_kind" in o and o["last_kind"] not in (0, 1, 2, 3, 4):
+            v["last_kind_out_of_range"] += 1
         if "stealth_extra" in o and o["stealth_extra"] not in (0, 2):
             v["stealth_extra_out_of_range"] += 1
         if o.get("stealth_extra") == 2 and "leviathan" in o and not o["leviathan"]:

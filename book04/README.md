@@ -5,9 +5,9 @@ ported to eenk/Ink. Status: shipped (Phases 1–4 complete) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates pass,
 and the ship build produces gitignored artifacts under
 `build/full/` for SD `/stories/freeway04/`: `book04_full.bin`
-(569696 bytes), `book04_full.media` (735714 bytes, 34 entries),
-`book04_full.eenk` (632329 bytes), plus `.ink`/`.json` (see
-decisions (i)/(j)/(k)).
+(569728 bytes), `book04_full.media` (735714 bytes, 34 entries),
+`book04_full.eenk` (632340 bytes), plus `.ink`/`.json` (see
+decisions (i)/(j)/(k)/(l)).
 
 Character creation offers a new hero or a veteran hero
 (manual re-entry of the final Book 3 chart plus +4 Survival

@@ -278,6 +278,14 @@ NAV_GATE = {
     217: {0: ANY_FIRE},
     328: {0: ANY_FIRE},
     331: {0: ANY_FIRE},
+    # Review round (l): sect173's wish to give the Crazies some
+    # Medi-kit units diverts to sect265, which prints a fixed
+    # "erase three units" charge. Gate the choice on holding
+    # the full three (the sect36 able-fire shape): below three
+    # units the printed charge cannot be made and the give
+    # prose would play free. Both legs converge on sect29
+    # (265 -> 29), so no route is lost by hiding the choice.
+    173: {0: "medikit_units >= 3"},
     41: {3: "backpack_items ? HEGrenade"},
     59: {0: MISSILE_GATE},
     130: {2: "backpack_items ? HEGrenade"},
@@ -291,7 +299,9 @@ NAV_GATE = {
 # draft nav-mech TODO (untodoed hand-overs, the sect213 shape),
 # so their TODO removal is expect=False; every port-era gate
 # keeps the fail-loud expect.
-NAV_GATE_NO_TODO = {33, 36, 37, 91, 94, 157, 217, 328, 331}
+# Review round (l) adds sect173 (likewise no draft TODO; its
+# only marker is the P2 verdict-only line).
+NAV_GATE_NO_TODO = {33, 36, 37, 91, 94, 157, 173, 217, 328, 331}
 # Sect196 partial gate: choices 0 (HE Grenade, LIST) and 2
 # (missile weapon) coded here; choice 1 (tear-gas grenade)
 # has no LIST state and stays player-selectable per the

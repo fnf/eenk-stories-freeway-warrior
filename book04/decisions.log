@@ -983,3 +983,94 @@ Plain-text rulings for the Book 4 port. Short rule facts only; no book prose.
     there. Still pending: sect11 conditional Medi-kit (owner
     ruling), the sect177 +2 leg, stealth floor uninvented,
     manual device/SD sanity-play (any book).
+
+(l) Review round 3: sect173 Medi-kit gate, QA vacuity pins,
+    shared census/ledger hardening [Review round 3]
+    Three parallel read-only audits (print mechanics over all
+    350 sects + front matter and the 20 deferred rows,
+    wizard/engine tunnels vs Books 1-3, QA vacuity) parent-
+    verified before any fix. The wizard/engine lane found no
+    new code defect (fresh rolls, picker, capacity census,
+    knife mirrors, all 7 combat-flag clearing exits, reset
+    completeness and the CRT sha256 pin all re-cleared); the
+    print lane re-examined every deferred row and confirmed
+    none is codable now (sect11's own footnote and footnotz
+    present both restore readings; sect177 has no weapon-menu
+    or declaration on any path; the print states no stealth
+    floor anywhere). One new deviation, generator-first:
+    sect173's ungated wish to give the Crazies Medi-kit units
+    diverts to sect265, which prints a fixed erase-3 charge;
+    below 3 units held the give prose played while the charge
+    partly refused. The choice now gates on
+    medikit_units >= 3 (NAV_GATE, NAV_GATE_NO_TODO; the >= 1
+    partial reading was rejected because the destination
+    charge is a fixed three). Both legs converge on sect29
+    (265 -> 29), so no route is lost. gated_count 19 -> 20;
+    the medikit signal allow loses 173 (the gate token now
+    covers the signal). Verdicts unchanged (348 rows).
+    QA pins (book04/qa_config.py): knot_asserts 409 -> 437
+    (else-target pins for the 18 HAND_MENU + 4 CANDIDATE
+    skill sects round (j) missed - 11 were directed-vacuous
+    against shared else targets - the sect173 gate condition,
+    and pick-one leg binding at sects 76/211: refill label,
+    Continue label, both restore legs and the refill exit),
+    ordered 109 -> 111 (sect344 top calls bound before the
+    first menu choice), choice 40 -> 41 (sect173 binding),
+    rules 45 -> 47 (kind 6 Shooting + fw_stealth_eff and
+    kind 10 fw_stealth_eff + Perception formula legs, the
+    last two eff kinds without a text pin; their probes run
+    on an empty pack where eff == raw), counts 4 -> 167
+    (exact per-knot counts for every pinned tunnel-call
+    needle incl. the menu fw_shoot choice needles, measured
+    from the current chunks). The sect36 knot/choice needles
+    are now brace-anchored ({can_fire(4)}): the bare needle
+    was a substring of the ANY_FIRE macro, so weakening the
+    rifle gate to any-fire passed every pin. Shared QA:
+    qa_full gains a skill-kind dispatch census (every
+    fw_skill_test kind called in the chunks must be
+    dispatched in rules.ink - a called-but-undispatched kind
+    silently adds 0; no-op on Books 1-3, verified) and
+    qa_ink_harness ledger gains last_kind 0..4 and
+    p2_rounds <= 8 checks, with the stale skill ceiling
+    raised 16 -> 19 (Book 4 veterans legally reach 19;
+    Books 1-3 maxima 7/11/15 stay under it). qa_fuzz still
+    models the eff-stealth kinds with raw stealth (disclosed
+    in its code; BFS is the eff lane) and still ignores the
+    kind 23 +3 possession leg there - both recorded here.
+    Mutation-proven (FAIL -> restore PASS): sect36 gate
+    weakened to ANY_FIRE fails the brace needles; sect22
+    else retargeted 277 -> 279 fails its else pin; a
+    duplicated sect51 fw_give_pack(3) fails the count pin
+    (2 != 1); kind 6 leg fw_stealth_eff() -> fw_stealth
+    fails its rules pin; dispatch kind 5 renamed to 99
+    fails the census ([5] undispatched); sect173 gate
+    >= 3 -> >= 1 fails knot+choice pins. Ledger caps unit-
+    proven (skill 19 legal passes; skill 20 / p2_rounds 9 /
+    last_kind 7 each trip their check).
+    Docs fixed: rules.ink veteran header (skill defaults
+    are the decisions (c) entry point 3, not the range low
+    end - no attainability change); enrich_p2 docstring
+    (before_roll sole coded row is sect330 fw_take_pack(2);
+    the sects 81/82 charges named there were double-charges
+    removed in (j)); qa_config Phase 4 header census
+    (70 silent sects / 132 absent pins, predecessor sects
+    incl. 270, kinds 11/12/13/23); decisions (b) Medi-kit
+    label corrected here - fresh attainable units are
+    {3..12} (0 counts as 10, +2), the code already matches
+    print; README/book.json artifact sizes and build note.
+    Verification: 10/10 gates PASS; BFS visited=expansions=
+    799032 unchanged (dead 136097, victory 416, strict
+    unknowns 0 - the sect173 gate restricts a leg whose
+    destination converges, so the visited set is identical);
+    harness tags 68, ledger obs 20, veteran obs 20;
+    deterministic double ship builds byte-identical
+    (bin 569728 B sha256 345f4001..., media 735714 B/34
+    entries sha256 a12ff682... unchanged, eenk 632340 B
+    sha256 4100c33c...; hashes measured at HEAD cd7dc9f,
+    whose commit time stamps the header).
+    Books 1-3 regression: 10/10 gates PASS each, BFS visited
+    identical (49083 / 1292021 / 1342342), harness tags
+    52/57/63 - the shared census/ledger changes are no-ops
+    there. Still pending: sect11 conditional Medi-kit (owner
+    ruling), the sect177 +2 leg, stealth floor uninvented,
+    manual device/SD sanity-play (any book), push (owner).
