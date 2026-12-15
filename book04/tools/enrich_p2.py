@@ -20,7 +20,9 @@ Book 4 shapes (decisions.log (h)): the remaining mech-skill rolls
 are RNT+skill totals through fw_skill_test (skill_rnt, replacing
 the draft pure-pick blocks whose thresholds read the printed
 totals), plus one self-report threshold menu coded as a conditional
-divert on the printed total (sect45 thresh, untodoed hand-over).
+divert on the printed total (sect45 thresh, untodoed hand-over;
+review round (k) adds sects 120/310/323, the same shape missed
+at the port - Field Craft + Perception totals, no RNT pick).
 New ops versus Book 3's pass: before_roll (a named-kind firing
 charge inserted immediately before the retained roll line, sects
 81/82/330) and pick_one menus for the two optional-refill sects
@@ -42,7 +44,8 @@ at that sect. Loot lists code only LIST-member items/weapons/
 ammunition/consumables of a TODO'd class through the give tunnels
 (maxima refusals loud); unlisted loot is inert unlisted-item.
 Untodoed rows carried here (Phase 2 hand-overs, plus review
-round (j)): sect45 thresh, sects 31/169 skill totals the draft
+round (j)): sect45 thresh, sects 120/310/323 thresh (round (k)),
+sects 31/169 skill totals the draft
 left as pure picks, sect270 predecessor-menu firings,
 sect55 Plastic Tube inert verdict, sects 1/84/329 digit-prose
 inert verdicts, sect253 restore-3, and the remaining printed

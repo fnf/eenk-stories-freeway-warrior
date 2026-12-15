@@ -814,11 +814,28 @@ def main():
         _sid, _needle = int(_entry[0]), str(_entry[1])
         if _sid not in knots or not _hasb("\n".join(knots[_sid]), _needle):
             bad_asserts.append(f"sect{_sid} lacks {_needle!r}")
+    # Exact per-knot occurrence counts (optional config key):
+    # [sect, needle, count] -- the ordered multiplicity pins only
+    # require AT LEAST n occurrences, so an extra tunnel call in
+    # the knot passed silently. Absent key = no-op in Books 1-3.
+    for _entry in cfg.get("knot_asserts_counts", []):
+        _sid, _needle, _want = int(_entry[0]), str(_entry[1]), int(_entry[2])
+        _text = "\n".join(knots[_sid]) if _sid in knots else ""
+        _got, _pos = 0, 0
+        while True:
+            _hit = _findb(_text, _needle, _pos)
+            if _hit < 0:
+                break
+            _got += 1
+            _pos = _hit + max(len(_needle), 1)
+        if _got != _want:
+            bad_asserts.append(f"sect{_sid} {_needle!r} count={_got} != {_want}")
     # Absent knot asserts (optional config key): [sect, needle] fails
     # when the needle IS present in the knot text. Pins the negative
     # cell of a conditional (e.g. Book 3 sect322 staffless/staff-held
     # branches) that positive substring asserts cannot express.
-    # Absent key = no-op (Books 1/2/4 behaviour unchanged).
+    # Absent key = no-op (Books 1-3 behaviour unchanged -- those
+    # books either lack the key or pin identically).
     for _entry in cfg.get("knot_asserts_absent", []):
         _sid, _needle = int(_entry[0]), str(_entry[1])
         if _sid in knots and _needle in "\n".join(knots[_sid]):

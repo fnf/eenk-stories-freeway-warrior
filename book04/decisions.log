@@ -882,3 +882,104 @@ Plain-text rulings for the Book 4 port. Short rule facts only; no book prose.
     conditional Medi-kit (owner ruling on amount and optional
     modelling), the sect177 +2 leg, stealth floor uninvented,
     manual device/SD sanity-play (any book).
+
+(k) Review round 2: thresh menus, able-fire gates, veteran
+    skill-entry range, QA pin hardening [Review round 2]
+    Three parallel read-only audits (print mechanics, wizard/
+    engine tunnels vs Books 1-3, QA vacuity) parent-verified
+    against the source sects before any fix. Weapon menus,
+    pure picks, combat sub-mechanics, entry losses/restores,
+    loot, LIST census, combat-flag clearing and the fresh
+    wizard all re-cleared with censuses in the audit reports.
+    Verified deviations fixed (generator inputs only; chunks
+    never hand-edited):
+    (1) Sects 120/310/323 printed Field Craft + Perception
+    totals with no RNT pick (<= 9 -> 314 else 188; <= 10 -> 203
+    else 166; <= 10 -> 281 else 91) but shipped as ungated
+    self-report choices - the sect45 shape missed at the port;
+    they escaped the mech_untodoed scan because the digits sit
+    in choice labels. Coded as three untodoed thresh verdict
+    rows (op thresh, expr fw_fieldcraft + fw_perception)
+    through the existing apply_thresh; a book-wide census
+    confirms no 'If your total' choice remains (Books 1-3 have
+    none either). (2) The 9 print 'wish ... and are able to
+    do so' firing wishes (census exact: sects 33/36/37/91/94/
+    157/217/328/331) shipped ungated; Books 2/3 gate this
+    shape with can_fire. Sect36 is rifle-specific (sect95
+    charges fw_shoot(4)) and gates can_fire(4); the other
+    eight are kind-unspecified and gate on ANY_FIRE (the sect218
+    coded translation: a missile weapon + sufficient ammunition
+    for one round of fire); sect33's wish is choice 1. No
+    charge is added - gating only hides the wish leg, and each
+    sect keeps its unable/alternative leg. The nine carry no
+    draft nav-mech TODO (verified: sect33's removal expected
+    one and failed loud), so they take NAV_GATE_NO_TODO with
+    expect=False, the sect213 pattern. (3) Veteran skill
+    re-entry clamped at 12 truncates faithful Book 3 finals:
+    concentrating the +4 grants gives a Book 1 final of 7,
+    Book 2 final of 11, Book 3 final of 15, which the Book 4
+    wizard capped at 12 (permanent -3). The five veteran
+    skill steppers now clamp/label 0-15 (Medi-kit stays 0-12);
+    Books 2/3 keep 12, which is over-permissive there (their
+    faithful entry maxima are 7/11) and harmless. BFS skill
+    hi 16 -> 19 (= 15 entered + 4 grant). Verdicts 345 -> 348
+    rows (coded 128, inert 200, deferred 20).
+    QA pins (book04/qa_config.py): knot_asserts 372 -> 409
+    (thresh expr/threshold/else pins, the 9 gate conditions,
+    full-line offer/spend/refill tunnel needles with their
+    P2 markers replacing bare-name placement risk, victory
+    full-line), ordered 85 -> 109 (thresh first-target
+    adjacency + every offer/spend/refill tunnel bound before
+    its exit divert), absent 129 -> 132 (**If at 120/310/323),
+    choice_asserts 31 -> 40 (gate binding on all 9 wish legs),
+    rules_asserts 42 -> 45 (kind 11/12/13 legs as multiline
+    kind-bound needles), rules counts 16 -> 31 (veteran
+    > 15 clamps replace > 12, condition and '= 15' assignment
+    sites x4 per skill; exact counts for fw_cs > 19,
+    fw_end_max > 29, medikit/water caps x4 each, veteran
+    ammo caps 40/20/10 x2 + weighted x10, and the
+    fw_p2_weapon_adj deferral lock '~ ... = 0' x2 / '= 2' x0).
+    expected_gated_count 10 -> 19 (measured list adds sects
+    33/36/37/91/94/157/217/328/331). mech_untodoed_allow
+    22 -> 17 (sects 37/94/157/217/331 leave: can_fire code is
+    now present) and the ammo signal allow drops sect157 for
+    the same reason. New knot_asserts_counts gate support in
+    tools/qa/qa_full.py (absent key = no-op in Books 1-3)
+    pins exact multiplicity at sects 85/110 (drink x2), 265
+    (spend x3), 211 (restore x2) - the round (j) ordered pins
+    required at-least only. Harness probes P65/P66/P67 cover
+    kinds 11/12/13 with discriminating single-skill setups
+    (Perception 7 -> 15, Stealth 9 -> 15, Stealth 9 -> 32),
+    gated on harness_skill_probe_kinds [11,12,13,19,21,22,23];
+    harness_expected_tags 65 -> 68. Accepted residual, not
+    changed: qa_fuzz walks remain fresh-hero presets (its
+    coverage output is INFO-only; the veteran-widened lane
+    is state BFS), and fuzz kind 23 still ignores the +3
+    possession leg there as disclosed in code.
+    Mutation-proven: kind-12 leg swapped to Field+Perception
+    fails the harness at P66 (10 != 15), restored PASS;
+    sect85 drink count pin 3 (actual 2) fails qa_full
+    directed_asserts, restored PASS; one veteran clamp site
+    reverted to > 12 fails the count pin (3 != 4), restored
+    PASS; sect120 thresh le mutated 9 -> 10 fails the sect120
+    knot/ordered pins, restored PASS.
+    Stale docs fixed: book04 README verdict count (339 ->
+    348) and artifact sizes, book.json build-note row count
+    (345 -> 348), qa_full absent-pin comment, qa_config
+    signal rationale (sect157 / sect154-charged group).
+    Verification: 10/10 gates PASS; BFS visited=expansions=
+    799032 (was 800684: the 9 gates + 3 thresh diverts
+    restrict more than skill_hi 19 widens), dead_terminals
+    136097, victory 416, strict unknowns 0; harness tags 68,
+    ledger obs 20, veteran obs 20; deterministic double ship
+    builds byte-identical (bin 569696 B sha256 3d04f833...,
+    media 735714 B/34 entries sha256 a12ff682... unchanged,
+    eenk 632329 B sha256 04181b06...; hashes measured at
+    HEAD 88a20be, whose commit time stamps the header).
+    Books 1-3 regression: 10/10 gates PASS each, BFS visited
+    identical (49083 / 1292021 / 1342342), harness tags
+    52/57/63 - the shared changes (knot-count support absent
+    key, P65-P67 gated on the Book 4 kind list) are no-ops
+    there. Still pending: sect11 conditional Medi-kit (owner
+    ruling), the sect177 +2 leg, stealth floor uninvented,
+    manual device/SD sanity-play (any book).

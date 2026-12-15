@@ -262,6 +262,22 @@ NAV_DIVERT3 = {}
 # on having no close combat weapon left.
 NAV_GATE = {
     8: {1: "close_weapon_count() == 0"},
+    # Review round (k): print "wish ... and are able to do so"
+    # firing wishes (census: exactly these 9 sects in print).
+    # Sect33's wish is choice 1 (choice 0 is the dive); sect36
+    # is rifle-specific (sect95 charges fw_shoot(4)). The rest
+    # are kind-unspecified and gate on ANY_FIRE, the sect218
+    # coded translation (possess a missile weapon + sufficient
+    # ammunition for one round of fire), as in Books 2/3.
+    33: {1: ANY_FIRE},
+    36: {0: "can_fire(4)"},
+    37: {0: ANY_FIRE},
+    91: {0: ANY_FIRE},
+    94: {0: ANY_FIRE},
+    157: {0: ANY_FIRE},
+    217: {0: ANY_FIRE},
+    328: {0: ANY_FIRE},
+    331: {0: ANY_FIRE},
     41: {3: "backpack_items ? HEGrenade"},
     59: {0: MISSILE_GATE},
     130: {2: "backpack_items ? HEGrenade"},
@@ -271,6 +287,11 @@ NAV_GATE = {
     304: {0: "backpack_items ? HEGrenade"},
     314: {0: MISSILE_GATE},
 }
+# Review round (k): the 9 able-fire gate sects above carry no
+# draft nav-mech TODO (untodoed hand-overs, the sect213 shape),
+# so their TODO removal is expect=False; every port-era gate
+# keeps the fail-loud expect.
+NAV_GATE_NO_TODO = {33, 36, 37, 91, 94, 157, 217, 328, 331}
 # Sect196 partial gate: choices 0 (HE Grenade, LIST) and 2
 # (missile weapon) coded here; choice 1 (tear-gas grenade)
 # has no LIST state and stays player-selectable per the
@@ -917,7 +938,10 @@ def process_knot(sid, text):
             counts["nav-mech-gate"] += 1
         # expect=False: a re-run finds the gate prefix already
         # in place (apply returns False) and the marker gone.
-        remove_todo(lines, "nav-mech", sid, expect=applied_gate)
+        # Review round (k) sects carry no draft TODO at all (see
+        # NAV_GATE_NO_TODO), so they never expect the line.
+        remove_todo(lines, "nav-mech", sid,
+                    expect=applied_gate and sid not in NAV_GATE_NO_TODO)
     if sid in NAV_GATE_PARTIAL:
         applied_gate = apply_nav_gate(lines, sid, NAV_GATE_PARTIAL[sid])
         if applied_gate:

@@ -43,8 +43,11 @@ under `book03/build/full/` (gitignored) for SD
 (Phases 1–4 complete, plus review round 1 — sect31/169 skill
 totals, sect213 Fire Extinguisher divert, sect270 predecessor
 firings, sect154 single-charge fix, sect343 possession-bonus
-kind 23 and QA pin hardening (j); see `book04/decisions.log`
-(i)/(j)) —
+kind 23 and QA pin hardening (j); review round 2 adds the
+sects 120/310/323 thresh diverts, the nine 'able to do so'
+firing-wish gates, the veteran 0-15 skill-entry range and
+further pin hardening (k); see `book04/decisions.log`
+(i)/(j)/(k)) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates
 pass, and the ship build produces `.bin`/`.media`/`.eenk`
 under `book04/build/full/` (gitignored) for SD

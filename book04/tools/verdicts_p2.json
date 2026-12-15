@@ -982,6 +982,21 @@
    "l": "enemy-mention"
   },
   {
+   "s": 120,
+   "c": "skill",
+   "d": "coded",
+   "l": "fieldcraft-plus-perception-threshold",
+   "op": "thresh",
+   "expr": "fw_fieldcraft + fw_perception",
+   "le": [
+    9
+   ],
+   "targets": [
+    314,
+    188
+   ]
+  },
+  {
    "s": 121,
    "c": "item",
    "d": "inert",
@@ -2932,6 +2947,21 @@
    "l": "enemy-mention"
   },
   {
+   "s": 310,
+   "c": "skill",
+   "d": "coded",
+   "l": "fieldcraft-plus-perception-threshold",
+   "op": "thresh",
+   "expr": "fw_fieldcraft + fw_perception",
+   "le": [
+    10
+   ],
+   "targets": [
+    203,
+    166
+   ]
+  },
+  {
    "s": 311,
    "c": "item",
    "d": "inert",
@@ -3089,6 +3119,21 @@
       1
      ]
     ]
+   ]
+  },
+  {
+   "s": 323,
+   "c": "skill",
+   "d": "coded",
+   "l": "fieldcraft-plus-perception-threshold",
+   "op": "thresh",
+   "expr": "fw_fieldcraft + fw_perception",
+   "le": [
+    10
+   ],
+   "targets": [
+    281,
+    91
    ]
   },
   {

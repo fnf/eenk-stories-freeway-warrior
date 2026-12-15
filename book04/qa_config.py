@@ -32,7 +32,7 @@ QA = {
     'expected_image_files': 32,
     'expected_terminals': [26, 38, 75, 79, 87, 98, 108, 137, 142, 162, 164, 187, 197, 208, 261, 269, 287, 288, 297, 333, 350],
     'expected_combat_params': {'5': [[14, 18, 0, 0, -1]], '21': [[21, 26, 0, 0, -1]], '24': [[16, 21, 0, 0, -1]], '27': [[17, 20, 0, 0, -1]], '56': [[13, 22, 0, 0, -1]], '78': [[16, 26, 0, 0, -1]], '83': [[21, 26, 0, 0, -1]], '89': [[15, 23, 0, 0, -1]], '105': [[18, 20, 0, 0, -1]], '119': [[15, 25, 0, 0, -1]], '122': [[16, 28, 0, 0, -1]], '140': [[14, 19, 0, 0, -1]], '159': [[13, 20, 0, 0, -1]], '180': [[16, 24, 0, 0, -1]], '181': [[16, 24, 0, 0, -1]], '193': [[14, 27, 0, 0, -1]], '203': [[17, 10, 0, 0, -1]], '205': [[15, 23, 0, 0, -1]], '234': [[18, 20, 0, 0, -1]], '239': [[13, 13, 0, 0, -1]], '268': [[13, 25, 0, 0, -1]], '275': [[16, 23, 0, 0, -1]], '284': [[14, 24, 0, 0, -1]], '285': [[15, 23, 0, 0, -1]], '303': [[16, 24, 0, 0, -1]], '313': [[16, 24, 0, 0, -1]]},
-    'expected_gated_count': 10,
+    'expected_gated_count': 19,
     # Sect28 cluster (Phase 2 ruling, decisions.log (g)): print
     # entry is by turning to the sect337 answer number, with no
     # sect-to-sect link, so the cluster stays disconnected and
@@ -46,6 +46,8 @@ QA = {
     # Rickenbacker's burst beside the coded missile gate, 225
     # evidence-inventory rounds listing, 276/301 enemy shotgun
     # fired in the air (+ 'turn round' false substring);
+    # (round (j) adds sects 4/182/199/271 - the sect154-charged
+    # shots, grouped with sects 37/94 at their predecessor);
     # meal - 145 sparse colony meal, 155 shared meal, 250 a meal
     # she ate, 253 finishing-your-meal beside the coded restore
     # (none prints a chart erase); water - scenery/history/
@@ -67,10 +69,12 @@ QA = {
     # Kate's own Medi-kit (companion, no erase), 288 fruitless
     # serum search, 346 coded kind-14 roll (count read inside
     # fw_skill_test, no chunk token).
-    'signal_nocode_allow': {'ammo': [4, 89, 157, 182, 199, 207, 225, 239, 259, 271, 276, 284, 301], 'meal': [145, 155, 250, 253], 'water': [1, 5, 9, 55, 62, 84, 93, 100, 109, 117, 118, 144, 150, 152, 159, 174, 175, 180, 204, 238, 243, 244, 253, 291, 303, 306, 319, 320, 342], 'medikit': [11, 173, 229, 288, 346]},
+    'signal_nocode_allow': {'ammo': [4, 89, 182, 199, 207, 225, 239, 259, 271, 276, 284, 301], 'meal': [145, 155, 250, 253], 'water': [1, 5, 9, 55, 62, 84, 93, 100, 109, 117, 118, 144, 150, 152, 159, 174, 175, 180, 204, 238, 243, 244, 253, 291, 303, 306, 319, 320, 342], 'medikit': [11, 173, 229, 288, 346]},
     # Measured digit+keyword prose, no chart instruction (i):
     # 1 colony/food-and-water adequacy, 37/94/157/217/331 plaza
-    # 'around'+DC1 false hits (37/94 shots charged at sect14),
+    # 'around'+DC1 false hits (37/94 shots charged at sect14;
+    # round (k)'s ANY_FIRE gates leave this set - can_fire code
+    # is now present at those sects, likewise 157's ammo signal),
     # 40 Interstate 8 + completed drive, 55 Interstate 8 + well
     # story (Plastic Tube inert), 84 Interstate 10 + river waters,
     # 93/117 100-yards scene (enemy canteen swig), 100/319 stitch
@@ -82,7 +86,7 @@ QA = {
     # Review round (j) adds 4/182/199/271: hit-leg deductions for
     # the sect154 shots, now charged once at the predecessor
     # menu (the sect37/94 at-sect14 pattern).
-    'mech_untodoed_allow': [1, 4, 11, 37, 40, 55, 84, 93, 94, 100, 117, 155, 157, 182, 199, 217, 225, 235, 271, 319, 329, 331],
+    'mech_untodoed_allow': [1, 4, 11, 40, 55, 84, 93, 100, 117, 155, 182, 199, 225, 235, 271, 319, 329],
     # Generic wizard/tunnel smoke needles (verified present in
     # book04/rules.ink); directed knot/choice/rule asserts are
     # the Phase 4 blocks at the tail of this file plus the
@@ -91,7 +95,7 @@ QA = {
     'rules_asserts_counts': {},
     'state_bfs_strict': True,
     'state_bfs_skill_lo': 0,
-    'state_bfs_skill_hi': 16,
+    'state_bfs_skill_hi': 19,
     'state_bfs_creation_med': [0, 12],
     'state_bfs_veteran_initial': True,
     'state_bfs_stealth_pack_codes': [],
@@ -129,14 +133,16 @@ QA = {
     'mech_nodigit_allow': [11],
     'presentation_audit_extra': True,
     'harness_ledger_extra_fields': [['PR', 'fw_p2_rounds', 'p2_rounds'], ['LK', 'fw_last_fired_kind', 'last_kind'], ['CIF', 'combat_ignore_first', 'combat_ignore_first'], ['CIR', 'fw_combat_ignore_rounds', 'combat_ignore_rounds'], ['ELR', 'fw_combat_evasion_last_round', 'evasion_last'], ['WDL', 'fw_weapon_delay_rounds', 'weapon_delay'], ['CRL', 'combat_round_limit', 'round_limit'], ['CWL', 'combat_win_at_limit', 'win_at_limit']],
+    # Review round (k): kinds 11/12/13 probes P65-P67 (legs
+    # pre-existing shared, used at sects 70/158, 31, 214/224/245).
     # Book 4 kinds beyond 1-16 (g)/(h)/(j): 19 END+Driving
     # (sect238, Book 3 formula), 21 END+Perception (44/190/272),
     # 22 END alone (170/175), 23 Field Craft + possession bonus
     # (sect343, review round (j) probe P64). Kinds 17/18 (B2)
     # and 20 (B3) reserved. harness_expected_tags pins the probe
     # set size (review round (j); absent key = no-op in Books 1-3).
-    'harness_skill_probe_kinds': [19, 21, 22, 23],
-    'harness_expected_tags': 65,
+    'harness_skill_probe_kinds': [11, 12, 13, 19, 21, 22, 23],
+    'harness_expected_tags': 68,
     'harness_probe_extras': ['restore_end', 'spend_medikit', 'take_pack', 'give_medikit', 'refill_water', 'shoot_n_kinds', 'shoot_n_rounds', 'skill_kinds', 'last_fired_kind', 'shoot_n_max', 'combat_flags'],
     'harness_veteran_play': True,
     'fw_shoot_n_max': 8,
@@ -156,7 +162,7 @@ QA['knot_asserts_ordered'] = [[18, 'fw_skill_test_total <= 5', '-> sect98'],[22,
 QA['knot_asserts_absent'] = [[18, '**You pick'],[18, '**If'],[22, '**You pick'],[22, '**If'],[34, '**You pick'],[34, '**If'],[42, '**You pick'],[42, '**If'],[43, '**You pick'],[43, '**If'],[44, '**You pick'],[44, '**If'],[50, '**You pick'],[50, '**If'],[63, '**You pick'],[63, '**If'],[65, '**You pick'],[65, '**If'],[68, '**You pick'],[68, '**If'],[70, '**You pick'],[70, '**If'],[81, '**You pick'],[81, '**If'],[82, '**You pick'],[82, '**If'],[86, '**You pick'],[86, '**If'],[101, '**You pick'],[101, '**If'],[106, '**You pick'],[106, '**If'],[111, '**You pick'],[111, '**If'],[123, '**You pick'],[123, '**If'],[133, '**You pick'],[133, '**If'],[144, '**You pick'],[144, '**If'],[146, '**You pick'],[146, '**If'],[158, '**You pick'],[158, '**If'],[168, '**You pick'],[168, '**If'],[170, '**You pick'],[170, '**If'],[175, '**You pick'],[175, '**If'],[190, '**You pick'],[190, '**If'],[194, '**You pick'],[194, '**If'],[209, '**You pick'],[209, '**If'],[214, '**You pick'],[214, '**If'],[221, '**You pick'],[221, '**If'],[222, '**You pick'],[222, '**If'],[223, '**You pick'],[223, '**If'],[224, '**You pick'],[224, '**If'],[226, '**You pick'],[226, '**If'],[230, '**You pick'],[230, '**If'],[236, '**You pick'],[236, '**If'],[238, '**You pick'],[238, '**If'],[245, '**You pick'],[245, '**If'],[248, '**You pick'],[248, '**If'],[254, '**You pick'],[254, '**If'],[256, '**You pick'],[256, '**If'],[266, '**You pick'],[266, '**If'],[267, '**You pick'],[267, '**If'],[272, '**You pick'],[272, '**If'],[299, '**You pick'],[299, '**If'],[302, '**You pick'],[302, '**If'],[307, '**You pick'],[307, '**If'],[316, '**You pick'],[316, '**If'],[330, '**You pick'],[330, '**If'],[336, '**You pick'],[336, '**If'],[346, '**You pick'],[346, '**If'],[348, '**You pick'],[348, '**If']]
 QA['choice_asserts'] = [[14, 82, 'fw_shoot(1)'],[14, 209, 'fw_shoot(2)'],[14, 254, 'fw_shoot(4)'],[14, 106, 'fw_shoot(3)'],[126, 18, 'fw_shoot(1)'],[126, 70, 'fw_shoot(2)'],[126, 299, 'fw_shoot(4)'],[126, 146, 'fw_shoot(3)'],[154, 42, 'fw_shoot(1)'],[154, 248, 'fw_shoot(2)'],[154, 267, 'fw_shoot(4)'],[154, 302, 'fw_shoot(3)'],[290, 307, 'fw_shoot(1)'],[290, 226, 'fw_shoot(2)'],[290, 101, 'fw_shoot(4)'],[290, 81, 'fw_shoot(3)']]
 QA['rules_asserts'] += ['{ kind == 19:'+chr(10)+'    ~ p2_add = fw_end + fw_driving', '{ kind == 21:'+chr(10)+'    ~ p2_add = fw_end + fw_perception', '{ kind == 22:'+chr(10)+'    ~ p2_add = fw_end', 'n <= 8 and can_fire(kind) and p2_have >= p2_cost', 'VAR fw_last_fired_kind = 0', '~ fw_last_fired_kind = kind']
-QA['rules_asserts_counts'].update({'~ backpack_items += SignalFlare': 3, '~ backpack_items += BoxOfMatches': 2, 'fw_stealth_extra_penalty = 2': 0, 'fw_driving > 12': 4, 'fw_driving < 0': 4, 'fw_shooting > 12': 4, 'fw_shooting < 0': 4, 'fw_fieldcraft > 12': 4, 'fw_fieldcraft < 0': 4, 'fw_stealth > 12': 4, 'fw_stealth < 0': 4, 'fw_perception > 12': 4, 'fw_perception < 0': 4, '~ fw_last_fired_kind = 0': 2})
+QA['rules_asserts_counts'].update({'~ backpack_items += SignalFlare': 3, '~ backpack_items += BoxOfMatches': 2, 'fw_stealth_extra_penalty = 2': 0, 'fw_driving > 15': 4, 'fw_driving < 0': 4, 'fw_shooting > 15': 4, 'fw_shooting < 0': 4, 'fw_fieldcraft > 15': 4, 'fw_fieldcraft < 0': 4, 'fw_stealth > 15': 4, 'fw_stealth < 0': 4, 'fw_perception > 15': 4, 'fw_perception < 0': 4, '~ fw_last_fired_kind = 0': 2})
 # --- Review round (j) (decisions.log (j)): sects 31/169/177/343
 # skill totals, sect213 nav divert, sect270 predecessor charges,
 # sect154 single-charge absent pins, loot/loss exact-arg pins,
@@ -169,3 +175,19 @@ QA['knot_asserts_absent'] += [[31, '**You pick'], [31, '**If'], [169, '**You pic
 QA['choice_asserts'] += [[8, 105, 'close_weapon_count() == 0'], [41, 107, 'backpack_items ? HEGrenade'], [59, 14, 'missile_weapon_count() > 0'], [130, 107, 'backpack_items ? HEGrenade'], [196, 239, 'backpack_items ? HEGrenade'], [196, 126, 'missile_weapon_count() > 0'], [198, 107, 'backpack_items ? HEGrenade'], [259, 177, 'missile_weapon_count() > 0'], [282, 14, 'missile_weapon_count() > 0'], [304, 256, 'backpack_items ? HEGrenade'], [314, 103, 'missile_weapon_count() > 0'], [270, 133, 'fw_shoot(1)'], [270, 230, 'fw_shoot(2)'], [270, 336, 'fw_shoot(4)'], [270, 68, 'fw_shoot(3)']]
 QA['rules_asserts'] += ['=== fw_spend_medikit ===', '=== fw_give_close(code) ===', '=== fw_give_missile(kind) ===', '=== fw_take_pack(code) ===', '=== fw_take_close(code) ===', '=== fw_give_meals(n) ===', '=== fw_give_medikit(n) ===', '=== fw_give_drinks(n) ===', '=== fw_restore_end(n) ===', '=== fw_refill_water ===', '=== fw_offer_meal ===', '=== fw_shoot(kind) ===', 'VAR fw_p2_rounds = 0', 'medikit_units + n <= 12', '{ kind == 23:\n    ~ p2_add = fw_fieldcraft\n    { backpack_items ? FlexibleSaw or backpack_items ? BoltCutters:']
 QA['rules_asserts_counts'].update({'~ clear_combat_flags()': 2, 'fw_stealth_extra_penalty = 0': 3})
+# --- Review round (k) (decisions.log (k)): sects 120/310/323
+# thresh diverts (Field Craft + Perception, no RNT), the 9
+# print 'able to do so' firing-wish gates (sect36 rifle-
+# kind, the rest ANY_FIRE), full-line offer/spend/refill
+# tunnel pins bound to their exit diverts, exact per-knot
+# multiplicity counts, kind 11/12/13 rules-leg pins, and
+# exact wizard clamp / veteran ammo-cap counts. The bare
+# Phase 4 tunnel-name pins stay; the full-line pins in
+# this block are the placement-binding cell.
+QA['knot_asserts'] += [[120, 'fw_fieldcraft + fw_perception <= 9'], [310, 'fw_fieldcraft + fw_perception <= 10'], [323, 'fw_fieldcraft + fw_perception <= 10'], [120, '- else:\n    -> sect188'], [310, '- else:\n    -> sect166'], [323, '- else:\n    -> sect91'], [33, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [37, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [91, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [94, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [157, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [217, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [328, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [331, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [36, 'can_fire(4)'], [350, '-> fw_victory_chart ->'], [9, '-> fw_offer_meal -> // P2: sect9 meal'], [16, '-> fw_offer_drink -> // P2: sect16 water'], [85, '-> fw_offer_drink -> // P2: sect85 water'], [97, '-> fw_offer_drink -> // P2: sect97 water'], [104, '-> fw_offer_drink -> // P2: sect104 water'], [110, '-> fw_offer_drink -> // P2: sect110 water'], [129, '-> fw_offer_drink -> // P2: sect129 water'], [129, '-> fw_offer_meal -> // P2: sect129 meal'], [151, '-> fw_offer_drink -> // P2: sect151 water'], [172, '-> fw_offer_drink -> // P2: sect172 water'], [172, '-> fw_offer_meal -> // P2: sect172 meal'], [183, '-> fw_offer_drink -> // P2: sect183 water'], [184, '-> fw_offer_drink -> // P2: sect184 water'], [200, '-> fw_offer_drink -> // P2: sect200 water'], [232, '-> fw_offer_drink -> // P2: sect232 water'], [243, '-> fw_offer_meal -> // P2: sect243 meal'], [312, '-> fw_offer_drink -> // P2: sect312 water'], [76, '-> fw_refill_water -> // P2: sect76 water'], [211, '-> fw_refill_water -> // P2: sect211 water'], [110, '-> fw_spend_medikit -> // P2: sect110 medikit'], [265, '-> fw_spend_medikit -> // P2: sect265 medikit']]
+QA['knot_asserts_ordered'] += [[120, 'fw_fieldcraft + fw_perception <= 9', '-> sect314'], [310, 'fw_fieldcraft + fw_perception <= 10', '-> sect203'], [323, 'fw_fieldcraft + fw_perception <= 10', '-> sect281'], [9, '-> fw_offer_meal -> // P2: sect9 meal', '-> sect246'], [16, '-> fw_offer_drink -> // P2: sect16 water', '-> sect160'], [85, '-> fw_offer_drink -> // P2: sect85 water', '-> sect213'], [97, '-> fw_offer_drink -> // P2: sect97 water', '-> sect296'], [104, '-> fw_offer_drink -> // P2: sect104 water', '-> sect163'], [110, '-> fw_offer_drink -> // P2: sect110 water', '-> sect20'], [129, '-> fw_offer_drink -> // P2: sect129 water', '-> sect32'], [129, '-> fw_offer_meal -> // P2: sect129 meal', '-> sect32'], [151, '-> fw_offer_drink -> // P2: sect151 water', '-> sect40'], [172, '-> fw_offer_drink -> // P2: sect172 water', '-> sect289'], [172, '-> fw_offer_meal -> // P2: sect172 meal', '-> sect289'], [183, '-> fw_offer_drink -> // P2: sect183 water', '-> sect213'], [184, '-> fw_offer_drink -> // P2: sect184 water', '-> sect39'], [200, '-> fw_offer_drink -> // P2: sect200 water', '-> sect48'], [232, '-> fw_offer_drink -> // P2: sect232 water', '-> sect160'], [243, '-> fw_offer_meal -> // P2: sect243 meal', '-> sect45'], [312, '-> fw_offer_drink -> // P2: sect312 water', '-> sect160'], [76, '-> fw_refill_water -> // P2: sect76 water', '-> sect243'], [211, '-> fw_refill_water -> // P2: sect211 water', '-> sect243'], [110, '-> fw_spend_medikit -> // P2: sect110 medikit', '-> sect20'], [265, '-> fw_spend_medikit -> // P2: sect265 medikit', '-> sect29']]
+QA['knot_asserts_absent'] += [[120, '**If'], [310, '**If'], [323, '**If']]
+QA['choice_asserts'] += [[33, 158, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [36, 95, 'can_fire(4)'], [37, 270, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [91, 236, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [94, 270, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [157, 270, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [217, 270, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [328, 75, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))'], [331, 270, '(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))']]
+QA['knot_asserts_counts'] = [[85, 'fw_offer_drink', 2], [110, 'fw_offer_drink', 2], [265, 'fw_spend_medikit', 3], [211, 'fw_restore_end(3)', 2]]
+QA['rules_asserts'] += ['{ kind == 11:\n    ~ p2_add = fw_shooting + fw_perception', '{ kind == 12:\n    ~ p2_add = fw_fieldcraft + fw_stealth_eff()', '{ kind == 13:\n    ~ p2_add = fw_end + fw_stealth_eff()']
+QA['rules_asserts_counts'].update({'fw_cs > 19': 4, 'fw_end_max > 29': 4, 'medikit_units > 12': 4, 'water_drinks > 4': 4, 'ammo_9mm + vet_add > 40': 2, 'ammo_762 + vet_add > 20': 2, 'ammo_12g + vet_add > 10': 2, 'ammo_pouch_weighted() + vet_add > 40': 10, '~ fw_p2_weapon_adj = 0': 2, 'fw_p2_weapon_adj = 2': 0, '~ fw_driving = 15': 4, '~ fw_shooting = 15': 4, '~ fw_fieldcraft = 15': 4, '~ fw_stealth = 15': 4, '~ fw_perception = 15': 4})

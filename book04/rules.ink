@@ -470,11 +470,11 @@ Choose up to four Backpack items.
     {" "}**ENDURANCE: {fw_end} of {fw_end_max}.**
     -> vet_driving
 - (vet_driving)
-{" "}**Driving (0 to 12): {fw_driving}.**
+{" "}**Driving (0 to 15): {fw_driving}.**
 + [Driving +1.] **Driving +1.**<br>
     ~ fw_driving = fw_driving + 1
-    {fw_driving > 12:
-        ~ fw_driving = 12
+    {fw_driving > 15:
+        ~ fw_driving = 15
     }
     {fw_driving < 0:
         ~ fw_driving = 0
@@ -483,8 +483,8 @@ Choose up to four Backpack items.
     -> vet_driving
 + [Driving +5.] **Driving +5.**<br>
     ~ fw_driving = fw_driving + 5
-    {fw_driving > 12:
-        ~ fw_driving = 12
+    {fw_driving > 15:
+        ~ fw_driving = 15
     }
     {fw_driving < 0:
         ~ fw_driving = 0
@@ -493,8 +493,8 @@ Choose up to four Backpack items.
     -> vet_driving
 + [Driving -1.] **Driving -1.**<br>
     ~ fw_driving = fw_driving - 1
-    {fw_driving > 12:
-        ~ fw_driving = 12
+    {fw_driving > 15:
+        ~ fw_driving = 15
     }
     {fw_driving < 0:
         ~ fw_driving = 0
@@ -503,8 +503,8 @@ Choose up to four Backpack items.
     -> vet_driving
 + [Driving -5.] **Driving -5.**<br>
     ~ fw_driving = fw_driving - 5
-    {fw_driving > 12:
-        ~ fw_driving = 12
+    {fw_driving > 15:
+        ~ fw_driving = 15
     }
     {fw_driving < 0:
         ~ fw_driving = 0
@@ -515,11 +515,11 @@ Choose up to four Backpack items.
     {" "}**Driving: {fw_driving}.**
     -> vet_shooting
 - (vet_shooting)
-{" "}**Shooting (0 to 12): {fw_shooting}.**
+{" "}**Shooting (0 to 15): {fw_shooting}.**
 + [Shooting +1.] **Shooting +1.**<br>
     ~ fw_shooting = fw_shooting + 1
-    {fw_shooting > 12:
-        ~ fw_shooting = 12
+    {fw_shooting > 15:
+        ~ fw_shooting = 15
     }
     {fw_shooting < 0:
         ~ fw_shooting = 0
@@ -528,8 +528,8 @@ Choose up to four Backpack items.
     -> vet_shooting
 + [Shooting +5.] **Shooting +5.**<br>
     ~ fw_shooting = fw_shooting + 5
-    {fw_shooting > 12:
-        ~ fw_shooting = 12
+    {fw_shooting > 15:
+        ~ fw_shooting = 15
     }
     {fw_shooting < 0:
         ~ fw_shooting = 0
@@ -538,8 +538,8 @@ Choose up to four Backpack items.
     -> vet_shooting
 + [Shooting -1.] **Shooting -1.**<br>
     ~ fw_shooting = fw_shooting - 1
-    {fw_shooting > 12:
-        ~ fw_shooting = 12
+    {fw_shooting > 15:
+        ~ fw_shooting = 15
     }
     {fw_shooting < 0:
         ~ fw_shooting = 0
@@ -548,8 +548,8 @@ Choose up to four Backpack items.
     -> vet_shooting
 + [Shooting -5.] **Shooting -5.**<br>
     ~ fw_shooting = fw_shooting - 5
-    {fw_shooting > 12:
-        ~ fw_shooting = 12
+    {fw_shooting > 15:
+        ~ fw_shooting = 15
     }
     {fw_shooting < 0:
         ~ fw_shooting = 0
@@ -560,11 +560,11 @@ Choose up to four Backpack items.
     {" "}**Shooting: {fw_shooting}.**
     -> vet_fieldcraft
 - (vet_fieldcraft)
-{" "}**Field Craft (0 to 12): {fw_fieldcraft}.**
+{" "}**Field Craft (0 to 15): {fw_fieldcraft}.**
 + [Field Craft +1.] **Field Craft +1.**<br>
     ~ fw_fieldcraft = fw_fieldcraft + 1
-    {fw_fieldcraft > 12:
-        ~ fw_fieldcraft = 12
+    {fw_fieldcraft > 15:
+        ~ fw_fieldcraft = 15
     }
     {fw_fieldcraft < 0:
         ~ fw_fieldcraft = 0
@@ -573,8 +573,8 @@ Choose up to four Backpack items.
     -> vet_fieldcraft
 + [Field Craft +5.] **Field Craft +5.**<br>
     ~ fw_fieldcraft = fw_fieldcraft + 5
-    {fw_fieldcraft > 12:
-        ~ fw_fieldcraft = 12
+    {fw_fieldcraft > 15:
+        ~ fw_fieldcraft = 15
     }
     {fw_fieldcraft < 0:
         ~ fw_fieldcraft = 0
@@ -583,8 +583,8 @@ Choose up to four Backpack items.
     -> vet_fieldcraft
 + [Field Craft -1.] **Field Craft -1.**<br>
     ~ fw_fieldcraft = fw_fieldcraft - 1
-    {fw_fieldcraft > 12:
-        ~ fw_fieldcraft = 12
+    {fw_fieldcraft > 15:
+        ~ fw_fieldcraft = 15
     }
     {fw_fieldcraft < 0:
         ~ fw_fieldcraft = 0
@@ -593,8 +593,8 @@ Choose up to four Backpack items.
     -> vet_fieldcraft
 + [Field Craft -5.] **Field Craft -5.**<br>
     ~ fw_fieldcraft = fw_fieldcraft - 5
-    {fw_fieldcraft > 12:
-        ~ fw_fieldcraft = 12
+    {fw_fieldcraft > 15:
+        ~ fw_fieldcraft = 15
     }
     {fw_fieldcraft < 0:
         ~ fw_fieldcraft = 0
@@ -605,11 +605,11 @@ Choose up to four Backpack items.
     {" "}**Field Craft: {fw_fieldcraft}.**
     -> vet_stealth
 - (vet_stealth)
-{" "}**Stealth (0 to 12): {fw_stealth}.**
+{" "}**Stealth (0 to 15): {fw_stealth}.**
 + [Stealth +1.] **Stealth +1.**<br>
     ~ fw_stealth = fw_stealth + 1
-    {fw_stealth > 12:
-        ~ fw_stealth = 12
+    {fw_stealth > 15:
+        ~ fw_stealth = 15
     }
     {fw_stealth < 0:
         ~ fw_stealth = 0
@@ -618,8 +618,8 @@ Choose up to four Backpack items.
     -> vet_stealth
 + [Stealth +5.] **Stealth +5.**<br>
     ~ fw_stealth = fw_stealth + 5
-    {fw_stealth > 12:
-        ~ fw_stealth = 12
+    {fw_stealth > 15:
+        ~ fw_stealth = 15
     }
     {fw_stealth < 0:
         ~ fw_stealth = 0
@@ -628,8 +628,8 @@ Choose up to four Backpack items.
     -> vet_stealth
 + [Stealth -1.] **Stealth -1.**<br>
     ~ fw_stealth = fw_stealth - 1
-    {fw_stealth > 12:
-        ~ fw_stealth = 12
+    {fw_stealth > 15:
+        ~ fw_stealth = 15
     }
     {fw_stealth < 0:
         ~ fw_stealth = 0
@@ -638,8 +638,8 @@ Choose up to four Backpack items.
     -> vet_stealth
 + [Stealth -5.] **Stealth -5.**<br>
     ~ fw_stealth = fw_stealth - 5
-    {fw_stealth > 12:
-        ~ fw_stealth = 12
+    {fw_stealth > 15:
+        ~ fw_stealth = 15
     }
     {fw_stealth < 0:
         ~ fw_stealth = 0
@@ -650,11 +650,11 @@ Choose up to four Backpack items.
     {" "}**Stealth: {fw_stealth}.**
     -> vet_perception
 - (vet_perception)
-{" "}**Perception (0 to 12): {fw_perception}.**
+{" "}**Perception (0 to 15): {fw_perception}.**
 + [Perception +1.] **Perception +1.**<br>
     ~ fw_perception = fw_perception + 1
-    {fw_perception > 12:
-        ~ fw_perception = 12
+    {fw_perception > 15:
+        ~ fw_perception = 15
     }
     {fw_perception < 0:
         ~ fw_perception = 0
@@ -663,8 +663,8 @@ Choose up to four Backpack items.
     -> vet_perception
 + [Perception +5.] **Perception +5.**<br>
     ~ fw_perception = fw_perception + 5
-    {fw_perception > 12:
-        ~ fw_perception = 12
+    {fw_perception > 15:
+        ~ fw_perception = 15
     }
     {fw_perception < 0:
         ~ fw_perception = 0
@@ -673,8 +673,8 @@ Choose up to four Backpack items.
     -> vet_perception
 + [Perception -1.] **Perception -1.**<br>
     ~ fw_perception = fw_perception - 1
-    {fw_perception > 12:
-        ~ fw_perception = 12
+    {fw_perception > 15:
+        ~ fw_perception = 15
     }
     {fw_perception < 0:
         ~ fw_perception = 0
@@ -683,8 +683,8 @@ Choose up to four Backpack items.
     -> vet_perception
 + [Perception -5.] **Perception -5.**<br>
     ~ fw_perception = fw_perception - 5
-    {fw_perception > 12:
-        ~ fw_perception = 12
+    {fw_perception > 15:
+        ~ fw_perception = 15
     }
     {fw_perception < 0:
         ~ fw_perception = 0

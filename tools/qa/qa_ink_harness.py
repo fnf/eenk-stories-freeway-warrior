@@ -325,6 +325,28 @@ def _scenarios(extra_kinds=(), extras=()):
         # the possession leg reads 8 and fails.
         grp(["~ backpack_items = (FlexibleSaw)", "~ fw_fieldcraft = 5"],
             ["-> fw_skill_test(3, 23) ->"], "P64", {"skill_total": 11})
+    if 11 in extra_kinds:
+        # Review round (k) Book 4: Shooting + Perception (sects
+        # 70/158). RESET Perception is raised alone to 7, so a
+        # Shooting+Driving swap reads 12, not the expected 15
+        # (pick 3 + Shooting 5 + Perception 7).
+        grp(["~ fw_perception = 7"], ["-> fw_skill_test(3, 11) ->"],
+            "P65", {"skill_total": 15})
+    if 12 in extra_kinds:
+        # Review round (k) Book 4: Field Craft + Stealth (sect31).
+        # RESET Stealth is raised alone to 9 (empty pack, so the
+        # effective value is 9): a Field+Perception swap reads
+        # 10, not the expected 15 (pick 3 + Field Craft 3 +
+        # Stealth 9).
+        grp(["~ fw_stealth = 9"], ["-> fw_skill_test(3, 12) ->"],
+            "P66", {"skill_total": 15})
+    if 13 in extra_kinds:
+        # Review round (k) Book 4: ENDURANCE + Stealth (sects
+        # 214/224/245). RESET Stealth raised alone to 9 (END 20):
+        # an END+Driving swap reads 27, not the expected 32
+        # (pick 3 + END 20 + Stealth 9).
+        grp(["~ fw_stealth = 9"], ["-> fw_skill_test(3, 13) ->"],
+            "P67", {"skill_total": 32})
     # knife mirror pair shares state (no reset between give and take)
     groups.append((list(_RESET) + ["-> fw_give_close(1) ->",
                                    _probe_line("P26"),
