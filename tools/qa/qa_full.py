@@ -1015,8 +1015,10 @@ def main():
                     flag_nodigit.append(sid)
                     break
         flag_nodigit_eff = sorted(set(flag_nodigit) - nod_allow)
+        nod_stale = sorted(nod_allow - set(flag_nodigit))
         print(f"MECH_NODIGIT restor/endurance without mech-code: count={len(flag_nodigit)} list={sorted(flag_nodigit)} (want [])")
-        print(f"GATE mech_nodigit {fail_tag('mech_nodigit', bool(flag_nodigit_eff))}")
+        print(f"MECH_NODIGIT stale_allow={nod_stale}")
+        print(f"GATE mech_nodigit {fail_tag('mech_nodigit', bool(flag_nodigit_eff or nod_stale))} stale={nod_stale}")
 
     # BOLD_PHANTOM gate: bare ** at line start parses as Ink * choice (flg-18).
     # All bold must carry {""} prefix (see tools/fix_bold_cond.py). Fail on bare.

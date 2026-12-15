@@ -16,17 +16,8 @@
   {
    "s": 4,
    "c": "ammo",
-   "d": "coded",
-   "l": "deduct-six-9mm",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      2
-     ]
-    ]
-   ]
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect154"
   },
   {
    "s": 5,
@@ -211,6 +202,21 @@
    "c": "item",
    "d": "inert",
    "l": "mention"
+  },
+  {
+   "s": 31,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-plus-stealth-fieldcraft",
+   "op": "skill_rnt",
+   "kind": 12,
+   "le": [
+    12
+   ],
+   "targets": [
+    346,
+    258
+   ]
   },
   {
    "s": 32,
@@ -1479,6 +1485,21 @@
    "l": "combat-generic"
   },
   {
+   "s": 169,
+   "c": "skill",
+   "d": "coded",
+   "l": "rnt-plus-stealth-perception",
+   "op": "skill_rnt",
+   "kind": 10,
+   "le": [
+    14
+   ],
+   "targets": [
+    297,
+    139
+   ]
+  },
+  {
    "s": 170,
    "c": "item",
    "d": "inert",
@@ -1531,8 +1552,17 @@
   {
    "s": 177,
    "c": "skill",
-   "d": "deferred",
-   "l": "weapon-adj-bonus-kind-unspecified"
+   "d": "coded",
+   "l": "rnt-plus-shooting-weapon-bonus-deferred",
+   "op": "skill_rnt",
+   "kind": 1,
+   "le": [
+    8
+   ],
+   "targets": [
+    222,
+    345
+   ]
   },
   {
    "s": 177,
@@ -1561,17 +1591,8 @@
   {
    "s": 182,
    "c": "ammo",
-   "d": "coded",
-   "l": "deduct-one-12g",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      3
-     ]
-    ]
-   ]
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect154"
   },
   {
    "s": 183,
@@ -1622,8 +1643,8 @@
   {
    "s": 192,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect270"
   },
   {
    "s": 193,
@@ -1676,17 +1697,8 @@
   {
    "s": 199,
    "c": "ammo",
-   "d": "coded",
-   "l": "deduct-one-762-rifle",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      4
-     ]
-    ]
-   ]
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect154"
   },
   {
    "s": 199,
@@ -2449,11 +2461,12 @@
    "l": "scenery"
   },
   {
-   "s": 271,
+   "s": 270,
    "c": "ammo",
    "d": "coded",
-   "l": "deduct-one-9mm-pistol",
-   "op": "top",
+   "l": "fire-pistol-at-270",
+   "op": "choice",
+   "choice": 0,
    "calls": [
     [
      "fw_shoot",
@@ -2462,6 +2475,60 @@
      ]
     ]
    ]
+  },
+  {
+   "s": 270,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-270",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 270,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-270",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 270,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-270",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 271,
+   "c": "ammo",
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect154"
   },
   {
    "s": 271,
@@ -2945,8 +3012,8 @@
   {
    "s": 313,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect270"
   },
   {
    "s": 315,
@@ -3235,8 +3302,17 @@
   {
    "s": 343,
    "c": "skill",
-   "d": "deferred",
-   "l": "possession-bonus-kind-unspecified"
+   "d": "coded",
+   "l": "rnt-plus-fieldcraft-possession-bonus",
+   "op": "skill_rnt",
+   "kind": 23,
+   "le": [
+    8
+   ],
+   "targets": [
+    185,
+    7
+   ]
   },
   {
    "s": 343,

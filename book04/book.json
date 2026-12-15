@@ -159,7 +159,7 @@
     }
   ],
   "build_notes": [
-    "Phase 1 scaffold: book04 mirrors book03 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are census stubs (TODO recount, change nothing, exit 0) and verdicts_p2.json is {} - Phase 2/3 hand-coding lands later (see decisions.log (a)). The --skip-qa build is the Phase 1 validation.",
+    "book04 mirrors book03 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are the implemented passes (decisions.log (e)-(i), review round (j) fixes sects 14/31/154/169/177/192/213/270/313/343) with verdicts_p2.json (345 rows) and TODOs 0; the full build runs all 10 wired QA gates.",
     "Book 4 deltas: tssf.htm story file (4 spot illustrations small1-4.png kept as markers by the shared draft); new-hero starting list swaps Signal Flare back in and Box of Matches out of the fresh picker (codes 1-17 unchanged, both stay live in play); veteran entry is manual re-entry of the final Book 3 chart with +4 Survival Skill points by owner symmetry ruling (see decisions.log (a)-(c))."
   ],
   "footnote_keep_ref_sentences": true

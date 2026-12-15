@@ -1448,6 +1448,12 @@ class Model:
         if kind == 22:
             # Book 4 sects 170/175: current ENDURANCE alone.
             return (b.end_lo, b.end_hi)
+        if kind == 23:
+            # Book 4 sect343 (review round (j)): Field Craft +3
+            # when a Flexible Saw or Bolt Cutters is held; the
+            # possess state is widened to the full 0..3 bonus.
+            f = sk("fw_fieldcraft")
+            return (f[0], f[1] + 3)
         if kind == 16:
             if eff[1] < 4:
                 return (0, 0)

@@ -516,6 +516,12 @@ def main():
             15: _sv("fw_shooting") + _sv("fw_p2_rounds"),
             16: 1 if _eff >= 4 else 0,
             19: _end + _sv("fw_driving"), 20: _end + _sv("fw_stealth"),
+            21: _end + _sv("fw_perception"), 22: _end,
+            # Book 4 kind 23 (sect343): Field Craft +3 with a
+            # Flexible Saw / Bolt Cutters held; the walk does not
+            # track Backpack contents, so the possession bonus is
+            # ignored here (conservative: success leg harder).
+            23: _sv("fw_fieldcraft"),
         }.get(kind, 0)
 
     def _eval_cond(cond, st):

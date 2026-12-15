@@ -776,3 +776,109 @@ Plain-text rulings for the Book 4 port. Short rule facts only; no book prose.
     root README status are updated to shipped. Still pending:
     manual device/SD sanity-play (any book), stealth floor
     uninvented. Nothing committed in this phase.
+
+(j) Review round 1: print deviations and QA pin hardening [Review round 1]
+    Three parallel read-only audits (print mechanics, wizard/
+    tunnel parity vs Book 3, QA vacuity) parent-verified against
+    the source sects before any fix. The wizard/tunnel lane was
+    clean apart from three stale carried-over comments in
+    rules.ink (fw_restore_end sect list, code-14 pending note,
+    fw_last_fired_kind sect27 note), all corrected in place; no
+    behavioural wizard defect exists in this book.
+    Verified print deviations fixed (every table/verdict below
+    is the generator input; chunks are never hand-edited):
+    (1) sect31 was a pure pick (roll <= 2) where print totals
+    RNT + Stealth + Field Craft <= 12 -> 346 else 258: now
+    fw_skill_test kind 12 (existing leg, was unused). (2) sect169
+    was a pure pick (roll <= 4) where print totals RNT + Stealth
+    + Perception <= 14 -> 297 else 139: now kind 10. Sects 31/169
+    carried no TODO and no verdict row (untodoed hand-over rows
+    in enrich_p2, the sect45 pattern). (3) sect213's possess
+    menu stayed ungated self-report where print diverts on
+    possessing a Fire Extinguisher -> 118 else 244: now an
+    enrich_p1 NAV_DIVERT fact divert (the draft emitted no
+    nav-mech TODO for this knot, so sect213 alone takes
+    remove_todo expect=False; every other nav divert keeps the
+    fail-loud expect). (4) sect154's menu charged each shot and
+    the four hit-leg successors charged it again (sect4 six 9mm,
+    sect182 one 12-gauge, sect199 one 7.62mm, sect271 one 9mm);
+    the Phase 4 predecessor sweep removed the analogous charges
+    at sects 81/82 but missed these. The four top calls are
+    removed and their verdicts relabelled inert
+    already-charged-at-predecessor-sect154 (miss leg sect328 was
+    already inert); each sect154 shot now charges exactly once.
+    (5) sect270, a fourth armed-with predecessor menu the port
+    tables missed (Pistol -> 133, Machine Pistol -> 230, Rifle
+    -> 336, Shotgun -> 68), charged nothing anywhere; its four
+    choice legs now carry fw_shoot kinds 1/2/4/3 (the sect14/
+    126/154/290 pattern) and the sect192/313 relevant-rounds
+    rows are relabelled inert already-charged-at-predecessor-
+    sect270. (6) sect343 ignored both its Field Craft total and
+    its possession bonus (pure pick roll <= 8): new kind 23 =
+    Field Craft + 3 while holding Flexible Saw or Bolt Cutters
+    (Wire Cutters is the unlisted third disjunct, inert per the
+    (f) pattern), <= 8 -> 185 else 7; kinds 17/18/20 stay
+    reserved. (7) sect177 coded its Shooting base roll as kind 1
+    (<= 8 -> 222 else 345), superseding the (h) whole-roll
+    deferral; the +2 leg for using a rifle or machine pistol
+    stays DEFERRED because no choice records the weapon in hand
+    on any path into sect177 (sect259 gates possession only),
+    and a possession proxy would over-apply to pistol users.
+    Verdicts 339 -> 345 rows (coded 121 -> 125, inert 194 -> 200,
+    deferred 24 -> 20: 16 relevant-rounds-kind-path, 2 fire-kind-
+    unspecified, sect283 throw, sect11 Medi-kit).
+    QA pins (book04/qa_config.py, measured from the rebuilt
+    chunks): knot_asserts 204 -> 372, ordered 65 -> 85, absent
+    104 -> 129, choice_asserts 16 -> 31, rules_asserts 27 -> 42
+    plus 2 count pins (clear_combat_flags calls 2, stealth-penalty
+    zeroings 3). New families: exact-arg loot/take/ammo/medikit
+    calls at every coded sect, every entry loss, else-target
+    adjacency for all skill/parity/thresh/pure-pick rolls, nav
+    two-line adjacency (assignment and both targets), gated-
+    choice binding for all 11 gated legs, sect275 result gates,
+    multiplicity ordered pins (sects 85/110 drink x2, sect265
+    medikit spend x3, sect211 restore x2), pure-pick pins for
+    the remaining six sects (62/88/90/109/124/135), kind/threshold/
+    first-target pins for sects 31/169/177/343, absent fw_shoot
+    pins at sects 4/182/199/271, and rules smoke needles for the
+    chunk-called tunnels. rnt_mix_skip 52 -> 56 (+31/169/177/343;
+    pure picks left [62,88,90,109,124,135]). mech_untodoed_allow
+    and the ammo signal allow each gain sects 4/182/199/271
+    (sect154-charged deductions, the sect37/94 group).
+    Shared QA hardening (Books 1-3 regression below): qa_fuzz
+    _skill_add gains kinds 21/22 (were silently 0 - failure legs
+    at sects 44/170/175/190/272 unreachable in walks) and 23
+    (Field Craft only; the walk tracks no Backpack contents, so
+    the +3 possession leg is ignored there, disclosed in code);
+    qa_state_bfs gains the kind-23 branch (bonus widened 0..3);
+    qa_full's mech_nodigit gate gains the stale-allow check the
+    mech_untodoed gate already had (Book 4 allow [11] exact;
+    Books 2/3 allows are [] and Book 1 has the scan off, so no
+    earlier book moves); qa_ink_harness gains probe P64 for
+    kind 23 (Flexible Saw held, Field Craft 5: pick 3 + 5 + 3 =
+    11) gated on harness_skill_probe_kinds [19,21,22,23], and an
+    optional harness_expected_tags pin (Book 4: 65; absent key
+    is a no-op in Books 1-3) so the probe set cannot silently
+    shrink via config edits. Mutation-proven: swapping the
+    kind-23 possession item in rules.ink fails the harness at
+    P64 (skill_total 8 != 11), restored PASS; disabling the BFS
+    kind-23 branch fails strict BFS (UNKNOWN_EFF skillkind:23),
+    restored PASS; adding a bogus sect to mech_nodigit_allow
+    fails qa_full (stale=[12]), restored PASS.
+    Stale docs fixed: book.json build_notes[0] (Phase 1 stub
+    text), qa_config Phase-1 pin/smoke comments, enrich_p2
+    docstring deferred families, root README Book 4 status.
+    Verification: 10/10 gates PASS; BFS visited=expansions=
+    800684 (unchanged), dead_terminals 135557, victory 416,
+    strict unknowns 0; harness tags 65, ledger obs 20, veteran
+    obs 20; deterministic double ship builds byte-identical
+    (bin 569632 B sha256 b1f2e802..., media 735714 B/34 entries
+    sha256 a12ff682... unchanged, eenk 632375 B sha256
+    8eaa89e3...; hashes measured at HEAD 1ea4d62, whose commit
+    time stamps the header). Books 1-3 regression: 10/10 gates
+    PASS each, BFS visited identical (49083 / 1292021 /
+    1342342), harness tags 52/57/63 - the shared changes above
+    are unreachable or no-op in Books 1-3. Still pending: sect11
+    conditional Medi-kit (owner ruling on amount and optional
+    modelling), the sect177 +2 leg, stealth floor uninvented,
+    manual device/SD sanity-play (any book).

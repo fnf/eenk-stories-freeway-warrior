@@ -1467,8 +1467,8 @@ Choose up to four Backpack items.
 // Code 14 here is a plain give/take leg: the Book 2 printed
 // Stealth -2 while held (Leviathan Missile) is Book-2-only and
 // deliberately absent - this book never mentions the item
-// (Phase 1 scaffold: no stealth penalty is coded; the
-// Phase 2/BFS ruling is pending - see decisions.log (d)).
+// (resolved in decisions.log (e): no stealth penalty is
+// coded; qa_config state_bfs_stealth_pack_codes [] stands).
 // Close 1 HuntingKnife, 2 Machete. Missile and
 // weapon kinds 1 Pistol, 2 MachinePistol, 3 Shotgun, 4 Rifle.
 // Ammo calibre codes 1 = 9mm, 2 = 7.62mm, 3 = 12-gauge.
@@ -1480,8 +1480,8 @@ VAR fw_skill_test_total = 0
 VAR fw_p2_rounds = 0
 VAR fw_p2_weapon_adj = 0
 // Kind of the most recent fw_shoot firing (1..4, 0 = none this
-// adventure): sect27's second printed round-of-fire erase is
-// charged by fw_shoot(fw_last_fired_kind) (review round (j)).
+// adventure): retained series state from Book 3 sect27 (review
+// round (j)); no Book 4 call site fires by variable kind.
 VAR fw_last_fired_kind = 0
 // Summed combat rounds (fw_ prefix: BFS untracked class) for the
 // a two-combat gate.
@@ -2012,7 +2012,7 @@ VAR fw_rounds_total = 0
 ->->
 
 === fw_restore_end(n) ===
-// Printed ENDURANCE restore (sects 110/238/256): toolkit
+// Printed ENDURANCE restore (Book 4 sects 150/211/229/253): toolkit
 // restore_end caps at the ENDURANCE maximum (and no-ops when
 // dead); the loud line reports the amount actually restored.
 ~ temp p2_before = fw_end
@@ -2216,7 +2216,9 @@ VAR fw_rounds_total = 0
 // in Phase 3 with exactly Book 3 kind 19's formula - see
 // decisions.log (h)),
 // 21 ENDURANCE+Perception (Book 4 sects 44/190/272 print total),
-// 22 ENDURANCE alone, no skill (Book 4 sects 170/175 print total).
+// 22 ENDURANCE alone, no skill (Book 4 sects 170/175 print total),
+// 23 Field Craft +3 when holding Flexible Saw or Bolt Cutters
+// (Book 4 sect343 print total; review round (j)).
 // (Book 2 kinds 17/18 and Book 3 kind 20 are NOT carried
 // over and stay reserved: 17/18 are different totals in Book 2
 // and 20 is a different total in Book 3, so the shared BFS kind
@@ -2283,6 +2285,12 @@ VAR fw_rounds_total = 0
 }
 { kind == 22:
     ~ p2_add = fw_end
+}
+{ kind == 23:
+    ~ p2_add = fw_fieldcraft
+    { backpack_items ? FlexibleSaw or backpack_items ? BoltCutters:
+        ~ p2_add = p2_add + 3
+    }
 }
 ~ fw_skill_test_pick = pick
 ~ fw_skill_test_total = pick + p2_add

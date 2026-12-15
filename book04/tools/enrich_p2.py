@@ -28,9 +28,11 @@ charge inserted immediately before the retained roll line, sects
 refill leg). All other ops are Book 3's shapes, table-driven from
 the verdicts file. Deferred families, per the Book 2/3 precedent:
 relevant-rounds firings with no determinable weapon kind on any
-path (29 ammo rows), the sect177 weapon-adjustment bonus and the
-sect343 possession bonus (no kind for either in this book's
-reserved-number scheme), the sect283 throw-a-close-weapon choice
+path (16 rows, plus 2 fire-kind-unspecified rows), the
+sect177 weapon-adjustment bonus leg (its Shooting base roll is
+coded kind 1 in review round (j); the +2 'using a rifle or
+machine pistol' leg keys on an unrecorded weapon in hand, so no
+kind codes it), the sect283 throw-a-close-weapon choice
 (kind unspecified), and the sect11 conditional Medi-kit use
 (optional, at-least-three-units gate, and a restore amount its
 own footnote leaves as two reasonable readings). Naming a weapon
@@ -39,7 +41,9 @@ rifle/shotgun/pistol/Beretta/Brushmaster firing) codes its charge
 at that sect. Loot lists code only LIST-member items/weapons/
 ammunition/consumables of a TODO'd class through the give tunnels
 (maxima refusals loud); unlisted loot is inert unlisted-item.
-Untodoed rows carried here (Phase 2 hand-overs): sect45 thresh,
+Untodoed rows carried here (Phase 2 hand-overs, plus review
+round (j)): sect45 thresh, sects 31/169 skill totals the draft
+left as pure picks, sect270 predecessor-menu firings,
 sect55 Plastic Tube inert verdict, sects 1/84/329 digit-prose
 inert verdicts, sect253 restore-3, and the remaining printed
 restore-ENDURANCE sects 150/211/229. Atropine is narrative-only

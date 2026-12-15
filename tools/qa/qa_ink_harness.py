@@ -319,6 +319,12 @@ def _scenarios(extra_kinds=(), extras=()):
     if 22 in extra_kinds:
         grp(["~ fw_end = 17", "~ fw_driving = 7", "~ fw_perception = 7"],
             ["-> fw_skill_test(3, 22) ->"], "P63", {"skill_total": 20})
+    if 23 in extra_kinds:
+        # Book 4 sect343: Field Craft (RESET 3, raised to 5 here)
+        # +3 for a held Flexible Saw: pick 3 + 5 + 3 = 11. Dropping
+        # the possession leg reads 8 and fails.
+        grp(["~ backpack_items = (FlexibleSaw)", "~ fw_fieldcraft = 5"],
+            ["-> fw_skill_test(3, 23) ->"], "P64", {"skill_total": 11})
     # knife mirror pair shares state (no reset between give and take)
     groups.append((list(_RESET) + ["-> fw_give_close(1) ->",
                                    _probe_line("P26"),
@@ -880,6 +886,10 @@ def main(argv=None):
                      bad_tags if bad_tags else 0))
             if bad_tags:
                 fails.append("probe_mismatch=%d" % len(bad_tags))
+            _exp_tags = cfg.get("harness_expected_tags")
+            if _exp_tags is not None and len(expected) != int(_exp_tags):
+                fails.append("probe_tags_expected=%d!=%d"
+                             % (len(expected), int(_exp_tags)))
         if args.ledger:
             viol, summ = check_ledger(obs)
             vtxt = dict(sorted(viol.items())) if viol else 0

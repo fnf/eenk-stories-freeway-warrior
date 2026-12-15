@@ -247,6 +247,10 @@ NAV_DIVERT = {
     218: (ANY_FIRE, [34, 119]),
     300: (["Binoculars", "Telescope"], [251, 338]),
     318: ("backpack_items ? CBRadio", [43, 221]),
+    # Review round (j): sect213 possess-fact divert missed at the
+    # port (its menu legs carried the print targets 118/244 but
+    # stayed ungated self-report choices).
+    213: ("backpack_items ? FireExtinguisher", [118, 244]),
 }
 # Nav-mech three-way fact divert: census none in this book.
 NAV_DIVERT3 = {}
@@ -899,7 +903,11 @@ def process_knot(sid, text):
         counts["round-gate"] += 1
     if apply_nav_divert(lines, sid):
         counts["nav-mech"] += 1
-        remove_todo(lines, "nav-mech", sid, expect=True)
+        # Sect213's draft knot carries no nav-mech TODO at all
+        # (review round (j) hand-over row, like sect45's thresh
+        # row in enrich_p2), so its removal is expect=False;
+        # every other nav divert keeps the fail-loud expect.
+        remove_todo(lines, "nav-mech", sid, expect=(sid != 213))
     if apply_nav_divert3(lines, sid):
         counts["nav-mech3"] += 1
         remove_todo(lines, "nav-mech", sid, expect=True)
