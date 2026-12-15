@@ -1074,3 +1074,62 @@ Plain-text rulings for the Book 4 port. Short rule facts only; no book prose.
     there. Still pending: sect11 conditional Medi-kit (owner
     ruling), the sect177 +2 leg, stealth floor uninvented,
     manual device/SD sanity-play (any book), push (owner).
+
+(m) Final series review: shared QA hardening, chart closing line, packaging fixes [FINAL review]
+    No Book 4 mechanics change. The clean wizard/print lanes
+    of (l) stand (sect11 Medi-kit and the sect177 +2 leg remain
+    deferred on the same evidence; stealth floor nowhere in
+    print). Shared QA hardening applied series-wide (mechanics
+    entries book01 (ah), book02 (n), book03 (m)): qa_full
+    directed asserts now match on comment-stripped text
+    (commented-out code can no longer pass on its // marker;
+    needles match on their pre-// code part), rules counts use
+    digit-boundary counting, the silent-marker sect set is
+    pinned exact per book (Book 4: 61 sects), and choice
+    asserts window to the enclosing '+' choice block (no
+    sibling borrowing). Book 4 pins survive the stripped
+    matching unchanged except the two fw_refill_water needles
+    exactified to the tunnel-call form. Mutations proven
+    FAIL -> PASS: commented-out pinned line, reworded silent
+    marker, rules clamp 15 -> 150, choice-block shoot swap
+    (proven on Book 3 sect86), duplicated tunnel call.
+    qa_fuzz: the stateful-walk softlock collection was dead
+    code (reason name never matched); no_stateful_choice sects
+    are now exact-match pinned (fuzz_softlock_allow [] here,
+    measured empty; an injected all-gated sect fails loud).
+    Kinds 17/18 modelled in the fuzz mirror. qa_montecarlo:
+    missing/false montecarlo_enabled is exit 2 (fail-closed,
+    was exit-0 SKIP) and combat_capped( cells count as parse
+    failures instead of being silently skipped. BFS: per-book
+    skill-kind whitelist (cfg state_bfs_skill_kinds), combat
+    non-literal args and non-literal restore_end amounts stay
+    censused under strict (discard removed), kind-20 mirror
+    updated for book03 (m). Exploit cycles: can_fire no longer
+    counts as ammunition consumption (fw_shoot/fw_shoot_n do),
+    self-assign consumption requires '-', flag tokens require
+    a read elsewhere in the cycle, and allowlist citations must
+    name the entry's sect (pipe-row or this repo's (letter)
+    entry format; both cells mutation-proven). No cycles are
+    flagged or filtered in any book before or after.
+    Victory chart: the shared engine tail ("re-enter ... next
+    book") is gated on fw_next_book (default 1); Book 4's
+    fw_chart_items sets it 0 as the series-final book, with an
+    absent pin at sect350. Packaging: build.py deletes stale
+    .media/.eenk at shipping-compile start (not only after a
+    successful inklecate), removes the stale .bin on the
+    JSON-only inkcpp-missing path, and range-checks
+    SOURCE_DATE_EPOCH; package_media fails the pack (and
+    --check) when a tagged @cover/@thumbnail file is missing
+    instead of warning and degrading; check_no_local_paths
+    patterns widened (drive-relative form, mount-prefix class,
+    case-insensitive home/other-repo) with the tree still
+    clean; the lastUpdateTime updater doc corrected (fw_ops
+    retained defensively). Verification: 10/10 gates PASS,
+    BFS visited/expansions 799032 identical (dead 136097,
+    victory 416), harness tags 68, deterministic double ship
+    builds byte-identical (bin 569808 B md5 802d937f...,
+    media 735714 B / 34 entries md5 unchanged, eenk 632397 B;
+    measured at HEAD bc31977 stamp). Books 1-3 regression:
+    10/10 each with the numbers in their (ah)/(n)/(m) entries.
+    Still pending: sect11 (owner), sect177 +2 leg, stealth
+    floor, manual device/SD sanity-play (any book).

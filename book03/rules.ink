@@ -2211,7 +2211,8 @@ VAR fw_rounds_total = 0
 // 14 pick+Medi-kit units held, 15 Shooting+fw_p2_rounds,
 // 16 pick+1 when effective Stealth >= 4.
 // 19 ENDURANCE+Driving (Book 3 sect12 print total),
-// 20 ENDURANCE+base Stealth ignoring the Backpack-load penalty
+// 20 ENDURANCE+Stealth ignoring only the Backpack-load penalty
+//    (final review: missiles/extra penalties still apply)
 // (Book 3 sect264 print, which says to ignore encumbrance).
 // (Book 2 kinds 17/18 are not carried over: no Book 3 section
 // prints either total; kinds 19/20 are fresh numbers here so
@@ -2272,7 +2273,7 @@ VAR fw_rounds_total = 0
     ~ p2_add = fw_end + fw_driving
 }
 { kind == 20:
-    ~ p2_add = fw_end + fw_stealth
+    ~ p2_add = fw_end + fw_stealth - stealth_penalty_missiles() - fw_stealth_extra_penalty
 }
 ~ fw_skill_test_pick = pick
 ~ fw_skill_test_total = pick + p2_add

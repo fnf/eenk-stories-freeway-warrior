@@ -127,6 +127,10 @@ def _run_fw_montecarlo(book_dir, cfg, book, n):
                 knots[cur].append(_common.strip_ink_comment(ln))
     for sid in order:
         stxt = "\n".join(knots[sid])
+        # Final series review: combat_capped( cells are invisible
+        # to the combat() finder below -- fail closed on the
+        # unsupported shape instead of silently skipping it.
+        parse_fail += stxt.count("combat_capped(")
         idx = 0
         for m in re.finditer(r"->\s*combat\s*\(", stxt):
             i = m.end()
@@ -303,8 +307,11 @@ def main():
     cfg = _common.load_qa_config(book_dir)
     book = cfg.get("book", "?")
     if not cfg.get("montecarlo_enabled", False):
-        print(f"BOOK {book} MONTECARLO SKIP (no gate for this book)")
-        sys.exit(0)
+        # Final series review: every book wires this gate in
+        # book.json, so a missing/false enable is a config
+        # error, not a skip (fail closed with usage exit 2).
+        print(f"BOOK {book} MONTECARLO FAIL montecarlo_enabled unset/false (fail-closed)")
+        sys.exit(2)
     sys.exit(_run_fw_montecarlo(book_dir, cfg, book, int(args.n)))
 
 

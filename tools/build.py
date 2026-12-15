@@ -57,7 +57,7 @@ book.json schema (JSON has no comments -- this docstring is the note):
     number           1..4 (human book number; summary titles, hints)
     title            header @title, e.g. "Freeway Warrior"
     author           header @author (per-book)
-    materials_dir    dir under $FREEWAY_MATERIALS, e.g. "01 - Freeway Warrior"
+    materials_dir    dir under $FREEWAY_MATERIALS, e.g. "01 - Highway Holocaust"
     source_subdir    raws under materials_dir (layout per book)
     cover_src        fallback cover JPG basename in materials_dir
     cover_epub       EPUB basename holding 600x800 cover.jpg (preferred)
@@ -152,8 +152,9 @@ def ensure_source_date_epoch():
     raw = os.environ.get("SOURCE_DATE_EPOCH", "").strip()
     if raw:
         try:
-            int(raw)
-            return
+            _v = int(raw)
+            if 0 <= _v <= 4294967295:
+                return
         except ValueError:
             pass
     epoch = 0
@@ -360,6 +361,16 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
                                                 "--book", book])
         elif step == "compile":
             shipping = bool(with_media or with_eenk or cover or thumbnail)
+            if shipping:
+                # Final review: drop stale ship artefacts at build
+                # start, not only after a successful inklecate, so a
+                # failed compile cannot leave old .media/.eenk beside
+                # fresh .ink/.json looking shippable.
+                _full = book_dir / "build" / "full"
+                for _stale in (_full / ("book" + book + "_full.media"),
+                               _full / ("book" + book + "_full.eenk")):
+                    if _stale.exists():
+                        _stale.unlink()
             if skip_compile:
                 if shipping:
                     print("ERROR: --skip-compile cannot be combined with a "
@@ -393,7 +404,14 @@ def build_book(book, skip_qa=False, skip_compile=False, skip_bin=False,
                           "refusing to package a stale .bin (see above).",
                           file=sys.stderr)
                     return 1
-                print("WARN: skipping header re-stamp (inkcpp_cl missing, stale .bin kept)", file=sys.stderr)
+                # Final review: remove the stale .bin so a JSON-only
+                # success never sits beside a shippable-looking old
+                # binary (exit stays 0: JSON-only builds are the
+                # documented non-shipping path).
+                _bin = book_dir / "build" / "full" / ("book" + book + "_full.bin")
+                if _bin.exists():
+                    _bin.unlink()
+                print("WARN: skipping header re-stamp (inkcpp_cl missing; stale .bin removed, JSON-only build)", file=sys.stderr)
                 continue
             # Always re-stamp title header: inkcpp_cl overwrites .bin raw,
             # which used to leave generic "Book01 full" titles on plain

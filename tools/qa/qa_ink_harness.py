@@ -355,6 +355,49 @@ def _scenarios(extra_kinds=(), extras=()):
         # (pick 3 + END 20 + Stealth 9).
         grp(["~ fw_stealth = 9"], ["-> fw_skill_test(3, 13) ->"],
             "P67", {"skill_total": 32})
+    # Final series review: kinds used in Books 1/2 chunks but
+    # previously unprobed there (RESET bases in the skill_kinds
+    # comment below: pick 3, Driving 4, Shooting 5, Field 3,
+    # Stealth 6 effective 6 empty-pack, Perception 4, END 20,
+    # fw_p2_rounds 0).
+    if 7 in extra_kinds:
+        # Driving + effective Stealth (Book 1 sects). Driving
+        # raised alone to 6: expected 15 (3+6+6); a
+        # Driving+Perception swap reads 13, Shooting+Stealth 14.
+        grp(["~ fw_driving = 6"], ["-> fw_skill_test(3, 7) ->"], "P68",
+            {"skill_total": 15})
+    if 8 in extra_kinds:
+        # Field Craft + Perception (Book 1 sects). Perception
+        # raised alone to 7: expected 13 (3+3+7); a
+        # Field+Stealth swap reads 12, Driving+Perception 14.
+        grp(["~ fw_perception = 7"], ["-> fw_skill_test(3, 8) ->"],
+            "P69", {"skill_total": 13})
+    if 15 in extra_kinds:
+        # Shooting + fw_p2_rounds (Books 1/2 sects). Rounds
+        # credited 4: expected 12 (3+5+4); dropping the rounds
+        # leg reads 8.
+        grp(["~ fw_p2_rounds = 4"], ["-> fw_skill_test(3, 15) ->"],
+            "P70", {"skill_total": 12})
+    if 17 in extra_kinds:
+        # Driving + Shooting (Book 2 only, sect307 print total).
+        # Both raised (6/7) with a full pack (effective Stealth
+        # 3): expected 16 (3+6+7); no other pair reads 16 here.
+        grp(["~ fw_driving = 6", "~ fw_shooting = 7", "~ meals = 10"],
+            ["-> fw_skill_test(3, 17) ->"], "P71",
+            {"skill_total": 16})
+    if 18 in extra_kinds:
+        # Shooting + fw_p2_weapon_adj (Book 2 only, sect349
+        # weapon-kind adjustment). Adjustment 3: expected 11
+        # (3+5+3); dropping the adjustment leg reads 8.
+        grp(["~ fw_p2_weapon_adj = 3"],
+            ["-> fw_skill_test(3, 18) ->"], "P72",
+            {"skill_total": 11})
+        # The adjustment VAR is Book-2-only, so the shared
+        # _RESET cannot clear it: reset it here so the probe
+        # value cannot leak into the story playthrough that
+        # follows the probe block (ledger WA range check).
+        grp(["~ fw_p2_weapon_adj = 0"], [], "P75",
+            {"weapon_adj": 0})
     # knife mirror pair shares state (no reset between give and take)
     groups.append((list(_RESET) + ["-> fw_give_close(1) ->",
                                    _probe_line("P26"),
@@ -459,6 +502,18 @@ def _scenarios(extra_kinds=(), extras=()):
             {"temp_cs_mod": 0, "combat_ignore_first": 0,
              "combat_ignore_rounds": 0, "evasion_last": 0,
              "weapon_delay": 0, "round_limit": 0, "win_at_limit": 0})
+    if "shoot_n_max6" in extras:
+        # Books 1/2 only: fw_shoot_n fires through six sequential
+        # fire_weapon blocks; n=6 charges fully, n=7 refuses loud
+        # with rounds credited 0 (the n<=6 guard twin of P55/P56).
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 6",
+             "~ fw_p2_rounds = 6"],
+            ["-> fw_shoot_n(3, 6) ->"], "P73",
+            {"ammo12g": 0, "p2_rounds": 6})
+        grp(["~ missile_weapons = (Shotgun)", "~ ammo_12g = 7",
+             "~ fw_p2_rounds = 7"],
+            ["-> fw_shoot_n(3, 7) ->"], "P74",
+            {"ammo12g": 7, "p2_rounds": 0})
     # restore a sane loadout so the story play after the probes runs
     # armed (the probe block must not cripple the ledger playthrough)
     grp(["~ close_weapons = (HuntingKnife)", "~ fw_has_knife = 1",

@@ -5,9 +5,9 @@ ported to eenk/Ink. Status: shipped (Phases 1–4 complete) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates pass,
 and the ship build produces gitignored artifacts under
 `build/full/` for SD `/stories/freeway04/`: `book04_full.bin`
-(569728 bytes), `book04_full.media` (735714 bytes, 34 entries),
-`book04_full.eenk` (632340 bytes), plus `.ink`/`.json` (see
-decisions (i)/(j)/(k)/(l)).
+(569808 bytes), `book04_full.media` (735714 bytes, 34 entries),
+`book04_full.eenk` (632397 bytes), plus `.ink`/`.json` (see
+decisions (i)/(j)/(k)/(l)/(m)).
 
 Character creation offers a new hero or a veteran hero
 (manual re-entry of the final Book 3 chart plus +4 Survival
@@ -28,7 +28,7 @@ of the fresh picker (both stay live in play); item codes
   passes (TODOs 0; see decisions (e)/(f)/(h)/(i)/(j)/(k))
 - `tools/verdicts_p2.json` — per-section verdict store (348 rows)
 - `qa_config.py` — measured pins + gate configuration (10 gates)
-- `decisions.log` — rulings (a)–(k)
+- `decisions.log` — rulings (a)–(m)
 - `build.sh` — thin wrapper over `tools/build.py --book 04`
 
 Build: `../download_books.sh --book 04` once, then

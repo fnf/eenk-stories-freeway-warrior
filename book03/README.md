@@ -5,9 +5,9 @@ ported to eenk/Ink. Status: shipped (Phases 1–4 complete) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates pass,
 and the ship build produces gitignored artifacts under
 `build/full/` for SD `/stories/freeway03/`: `book03_full.bin`
-(568256 bytes), `book03_full.media` (741418 bytes, 35 entries),
-`book03_full.eenk` (618496 bytes), plus `.ink`/`.json` (see
-decisions (g)/(h), review rounds (i)/(j)/(k)).
+(564512 bytes), `book03_full.media` (741418 bytes, 35 entries),
+`book03_full.eenk` (620655 bytes), plus `.ink`/`.json` (see
+decisions (g)/(h), review rounds (i)/(j)/(k)/(l)/(m)).
 
 Character creation offers a new hero or a veteran hero (manual
 re-entry of the final Book 2 chart, no restock — see decisions
@@ -24,9 +24,9 @@ swapped in; item codes 1–17 are unchanged.
   give/take/skill tunnels (see decisions.log)
 - `tools/enrich_p1.py`, `tools/enrich_p2.py` — implemented enrich
   passes (TODOs 0; see decisions (e)/(f)/(g))
-- `tools/verdicts_p2.json` — per-section verdict store (358 rows)
+- `tools/verdicts_p2.json` — per-section verdict store (362 rows)
 - `qa_config.py` — measured pins + gate configuration (10 gates)
-- `decisions.log` — rulings (a)–(k)
+- `decisions.log` — rulings (a)–(m)
 - `build.sh` — thin wrapper over `tools/build.py --book 03`
 
 Build: `../download_books.sh --book 03` once, then

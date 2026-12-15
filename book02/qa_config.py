@@ -68,7 +68,7 @@ QA = {
     #   total coded in the tunnel (202), plain mentions (155, 270),
     #   verdict-deferred erase fallbacks (207, 227).
     "signal_nocode_allow": {
-        "ammo": [8, 18, 21, 36, 71, 78, 144, 148, 157, 158, 177, 194, 198, 200, 219, 225, 235, 244, 255, 268, 272, 282, 286, 301, 328],
+        "ammo": [18, 21, 36, 71, 78, 144, 157, 158, 194, 198, 219, 225, 235, 244, 255, 272, 286, 301, 328],
         "meal": [12, 58, 111, 216, 296],
         "water": [18, 25, 36, 42, 44, 71, 154, 175, 194, 204, 205, 211, 252, 260, 290, 312, 317, 321],
         "medikit": [155, 202, 207, 227, 270],
@@ -732,7 +732,7 @@ QA = {
         [142, 176, "can_fire(2)"],
         [319, 176, "can_fire(3)"],
         # Missile-possession and close-weapon gates.
-        [8, 61, "missile_weapon_count() > 0"],
+        [8, 61, "can_fire(1)"],
         [175, 65, "missile_weapon_count() > 0"],
         [343, 223, "missile_weapon_count() > 0"],
         [343, 158, "close_weapon_count() > 0"],
@@ -752,12 +752,12 @@ QA = {
         [346, 89, "backpack_items ? SignalFlare"],
         [346, 163, "(backpack_items ? Siren)"],
         # Review round: remaining missile gates + new item gates.
-        [148, 245, "missile_weapon_count() > 0"],
+        [148, 245, "can_fire(1)"],
         [162, 328, "missile_weapon_count() > 0"],
-        [177, 349, "missile_weapon_count() > 0"],
-        [200, 112, "missile_weapon_count() > 0"],
-        [268, 222, "missile_weapon_count() > 0"],
-        [282, 348, "missile_weapon_count() > 0"],
+        [177, 349, "can_fire(1)"],
+        [200, 112, "can_fire(1)"],
+        [268, 222, "can_fire(1)"],
+        [282, 348, "can_fire(1)"],
         [267, 123, "backpack_items ? BoltCutters"],
         [150, 47, "backpack_items ? FireExtinguisher"],
     ],
@@ -800,7 +800,10 @@ QA = {
     "harness_steps": 300,
     "harness_rnt": 5,
     "harness_seed": 1,
-    "harness_probe_extras": ["restore_end", "spend_medikit", "take_pack", "give_medikit", "refill_water", "shoot_n_kinds", "shoot_n_rounds", "skill_kinds"],
+    "harness_probe_extras": ["restore_end", "spend_medikit", "take_pack", "give_medikit", "refill_water", "shoot_n_kinds", "shoot_n_rounds", "skill_kinds", "shoot_n_max6", "combat_flags"],
+    # Final review: executed probes for kinds 13/15/17/18 (used
+    # in this book's chunks, previously unprobed).
+    "harness_skill_probe_kinds": [13, 15, 17, 18],
     "harness_veteran_play": True,
     # Round 3: arm the mech_nodigit scan (measured 0 hits),
     # extend the presentation audits to rules/toolkit/main, and
@@ -814,6 +817,12 @@ QA = {
         ["PR", "fw_p2_rounds", "p2_rounds"],
         ["SP", "fw_stealth_extra_penalty", "stealth_extra"],
         ["LV", "backpack_items ? LeviathanMissile", "leviathan"],
+        ["CIF", "combat_ignore_first", "combat_ignore_first"],
+        ["CIR", "fw_combat_ignore_rounds", "combat_ignore_rounds"],
+        ["ELR", "fw_combat_evasion_last_round", "evasion_last"],
+        ["WDL", "fw_weapon_delay_rounds", "weapon_delay"],
+        ["CRL", "combat_round_limit", "round_limit"],
+        ["CWL", "combat_win_at_limit", "win_at_limit"],
     ],
 }
 
@@ -824,3 +833,20 @@ QA.setdefault('rules_asserts', []).append('n <= 6 and can_fire(kind) and p2_have
 
 QA['harness_min_obs'] = 30
 QA['harness_veteran_min_obs'] = 30
+# Final review: pin the executed probe-tag census (was
+# count-free in Books 1-3; Book 4 already pins).
+QA['harness_expected_tags'] = 65
+# Final review: take-tunnel pins for the sects not covered
+# by the round-2/3 pin sets, and the silent marker set pin.
+QA['knot_asserts'] += [[9, 'fw_take_pack(2)'], [89, 'fw_take_pack(6)'], [120, 'fw_take_pack(6)'], [251, 'fw_take_missile(4)']]
+QA['silent_rnt_marker_sects'] = [2, 6, 7, 13, 20, 24, 37, 40, 43, 55, 70, 72, 77, 79, 84, 86, 93, 95, 113, 116, 118, 131, 154, 159, 164, 165, 180, 181, 202, 209, 214, 217, 219, 224, 228, 229, 236, 254, 276, 289, 290, 299, 306, 307, 310, 311, 316, 317, 323, 326, 340, 347, 349]
+# Final review: exact-match pin for fuzz softlock sects
+# (measured empty across all presets; any future all-gated
+# dead end in the stateful walk fails loud).
+QA['fuzz_softlock_allow'] = []
+# Final review: BFS skill-kind whitelist (kinds dispatched
+# in this book's rules.ink).
+QA['state_bfs_skill_kinds'] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
+# Final review: exact multiplicity counts for tunnel-call
+# knot pins (Book 4 shape; duplication must fail loud).
+QA['knot_asserts_counts'] = [[20, 'fw_skill_test(roll, 9)', 1], [43, 'fw_skill_test(roll, 6)', 1], [95, 'fw_skill_test(roll, 13)', 1], [306, 'fw_skill_test(roll, 9)', 1], [310, 'fw_skill_test(roll, 2)', 1], [217, 'fw_skill_test(roll, 13)', 1], [307, 'fw_skill_test(roll, 17)', 1], [202, 'fw_skill_test(roll, 14)', 1], [65, 'fw_skill_test(roll, 15)', 1], [279, 'fw_shoot_n(2, fw_p2_rounds)', 1], [150, 'fw_restore_end(3)', 1], [260, 'fw_restore_end(3)', 1], [321, 'fw_restore_end(2)', 1], [332, 'fw_end + fw_shooting <= 22', 1], [18, 'fw_give_meals(1)', 1], [23, 'fw_give_meals(5)', 1], [23, 'fw_give_drinks(3)', 1], [239, 'fw_give_meals(8)', 1], [157, 'fw_give_leviathan', 1], [328, 'fw_give_leviathan', 1], [2, 'fw_skill_test(roll, 10)', 1], [2, '{fw_skill_test_total <= 10:', 1], [7, 'fw_skill_test(roll, 4)', 1], [7, '{fw_skill_test_total <= 11:', 1], [13, 'fw_skill_test(roll, 10)', 1], [13, '{fw_skill_test_total <= 12:', 1], [20, '- fw_skill_test_total <= 10:', 1], [40, 'fw_skill_test(roll, 13)', 1], [40, '{fw_skill_test_total <= 18:', 1], [43, '- fw_skill_test_total <= 8:', 1], [55, 'fw_skill_test(roll, 4)', 1], [55, '{fw_skill_test_total <= 11:', 1], [70, 'fw_skill_test(roll, 2)', 1], [70, '- fw_skill_test_total <= 4:', 1], [72, 'fw_skill_test(roll, 2)', 1], [72, '{fw_skill_test_total <= 4:', 1], [77, 'fw_skill_test(roll, 1)', 1], [77, '{fw_skill_test_total <= 6:', 1], [79, 'fw_skill_test(roll, 3)', 1], [79, '{fw_skill_test_total <= 7:', 1], [84, 'fw_skill_test(roll, 1)', 1], [84, '{fw_skill_test_total <= 7:', 1], [86, 'fw_skill_test(roll, 10)', 1], [86, '{fw_skill_test_total <= 13:', 1], [93, 'fw_skill_test(roll, 3)', 1], [93, '{fw_skill_test_total <= 8:', 1], [95, '{fw_skill_test_total <= 19:', 1], [116, 'fw_skill_test(roll, 1)', 1], [116, '{fw_skill_test_total <= 3:', 1], [118, 'fw_skill_test(roll, 9)', 1], [118, '{fw_skill_test_total <= 13:', 1], [131, 'fw_skill_test(roll, 4)', 1], [131, '{fw_skill_test_total <= 8:', 1], [154, 'fw_skill_test(roll, 13)', 1], [154, '{fw_skill_test_total <= 28:', 1], [159, 'fw_skill_test(roll, 3)', 1], [159, '{fw_skill_test_total <= 7:', 1], [164, 'fw_skill_test(roll, 3)', 1], [164, '{fw_skill_test_total <= 6:', 1], [165, 'fw_skill_test(roll, 2)', 1], [165, '{fw_skill_test_total <= 8:', 1], [181, 'fw_skill_test(roll, 13)', 1], [181, '{fw_skill_test_total <= 15:', 1], [209, 'fw_skill_test(roll, 9)', 1], [209, '{fw_skill_test_total <= 13:', 1], [214, 'fw_skill_test(roll, 1)', 1], [214, '{fw_skill_test_total <= 4:', 1], [219, 'fw_skill_test(roll, 3)', 1], [219, '- fw_skill_test_total <= 5:', 1], [224, 'fw_skill_test(roll, 9)', 1], [224, '{fw_skill_test_total <= 13:', 1], [228, 'fw_skill_test(roll, 3)', 1], [228, '{fw_skill_test_total <= 5:', 1], [254, 'fw_skill_test(roll, 2)', 1], [254, '{fw_skill_test_total <= 8:', 1], [276, 'fw_skill_test(roll, 4)', 1], [276, '{fw_skill_test_total <= 4:', 1], [289, 'fw_skill_test(roll, 4)', 1], [289, '{fw_skill_test_total <= 11:', 1], [299, 'fw_skill_test(roll, 3)', 1], [299, '{fw_skill_test_total <= 6:', 1], [306, '{fw_skill_test_total <= 9:', 1], [310, '- fw_skill_test_total <= 8:', 1], [316, 'fw_skill_test(roll, 3)', 1], [316, '{fw_skill_test_total <= 7:', 1], [323, 'fw_skill_test(roll, 1)', 1], [323, '{fw_skill_test_total <= 6:', 1], [326, 'fw_skill_test(roll, 2)', 1], [326, '{fw_skill_test_total <= 7:', 1], [347, 'fw_skill_test(roll, 10)', 1], [347, '{fw_skill_test_total <= 10:', 1], [36, 'fw_give_meals(1)', 1], [71, 'fw_give_meals(1)', 1], [101, 'fw_give_meals(1)', 1], [101, 'fw_give_drinks(2)', 1], [123, 'fw_give_drinks(3)', 1], [126, 'fw_give_meals(5)', 1], [126, 'fw_give_drinks(3)', 1], [138, 'fw_give_drinks(3)', 1], [237, 'fw_give_drinks(3)', 1], [239, 'fw_give_drinks(3)', 1], [248, 'fw_give_meals(5)', 1], [248, 'fw_give_drinks(3)', 1], [253, 'fw_give_drinks(2)', 1], [266, 'fw_give_drinks(3)', 1], [331, 'fw_give_drinks(3)', 1], [348, 'fw_give_meals(5)', 1], [348, 'fw_give_drinks(3)', 1], [80, 'fw_give_ammo(2, 5)', 1], [80, 'fw_give_ammo(3, 4)', 1], [308, 'fw_give_missile(1)', 1], [308, 'fw_give_ammo(1, 12)', 1], [308, 'fw_give_ammo(2, 2)', 1], [308, 'fw_give_ammo(3, 5)', 1], [38, 'fw_shoot_n(3, fw_p2_rounds)', 1], [38, 'fw_driving + fw_shooting + fw_p2_rounds <= 5', 1], [179, 'fw_shoot_n(1, fw_p2_rounds)', 1], [179, 'fw_driving + fw_shooting + fw_p2_rounds <= 8', 1], [279, 'fw_driving + fw_shooting + fw_p2_rounds <= 6', 1], [320, 'fw_offer_medikit', 1], [320, 'fw_restore_end(1)', 1], [61, 'fw_shoot(1)', 1], [61, 'fw_shoot(2)', 1], [61, 'fw_shoot(3)', 1], [61, 'fw_shoot(4)', 1], [307, 'fw_shoot(4)', 1], [349, 'fw_skill_test(roll, 18)', 1], [349, 'fw_skill_test_total <= 6', 1], [183, 'fw_give_pack(17)', 1], [65, 'fw_skill_test_total <= 9', 1], [202, 'fw_skill_test_total <= 10', 1], [217, 'fw_skill_test_total <= 32', 1], [307, 'fw_skill_test_total <= 12', 1], [20, 'fw_skill_test_total <= 15', 1], [43, 'fw_skill_test_total <= 12', 1], [70, 'fw_skill_test_total <= 7', 1], [219, 'fw_skill_test_total <= 7', 1], [310, 'fw_skill_test_total <= 12', 1], [139, 'fw_take_pack(1)', 1], [139, 'fw_take_pack(2)', 1], [139, 'fw_take_pack(3)', 1], [139, 'fw_take_pack(4)', 1], [139, 'fw_take_pack(5)', 1], [139, 'fw_take_pack(6)', 1], [139, 'fw_take_pack(7)', 1], [139, 'fw_take_pack(8)', 1], [139, 'fw_take_pack(9)', 1], [139, 'fw_take_pack(10)', 1], [139, 'fw_take_pack(11)', 1], [139, 'fw_take_pack(12)', 1], [139, 'fw_take_pack(13)', 1], [139, 'fw_take_pack(14)', 1], [139, 'fw_take_pack(15)', 1], [139, 'fw_take_pack(16)', 1], [139, 'fw_take_pack(17)', 1], [48, 'fw_give_pack(15)', 1], [237, 'fw_give_pack(15)', 1], [232, 'fw_give_pack(16)', 1], [5, 'fw_give_missile(4)', 1], [5, 'fw_give_ammo(2, 8)', 1], [18, 'fw_give_pack(4)', 1], [18, 'fw_give_pack(3)', 1], [18, 'fw_give_medikit(1)', 1], [23, 'fw_give_pack(7)', 1], [23, 'fw_give_pack(2)', 1], [23, 'fw_give_missile(2)', 1], [23, 'fw_give_ammo(1, 18)', 1], [23, 'fw_give_medikit(3)', 1], [36, 'fw_give_pack(4)', 1], [36, 'fw_give_pack(3)', 1], [36, 'fw_give_medikit(1)', 1], [48, 'fw_give_pack(11)', 1], [48, 'fw_give_pack(12)', 1], [63, 'fw_give_pack(2)', 1], [63, 'fw_give_ammo(1, 12)', 1], [63, 'fw_give_medikit(2)', 1], [71, 'fw_give_pack(4)', 1], [71, 'fw_give_pack(3)', 1], [71, 'fw_give_medikit(1)', 1], [80, 'fw_give_ammo(1, 9)', 1], [98, 'fw_give_pack(6)', 1], [101, 'fw_give_missile(1)', 1], [101, 'fw_give_ammo(1, 8)', 1], [101, 'fw_give_medikit(1)', 1], [103, 'fw_give_missile(4)', 1], [103, 'fw_give_ammo(2, 8)', 1], [121, 'fw_give_pack(13)', 1], [121, 'fw_give_missile(2)', 1], [121, 'fw_give_ammo(1, 24)', 1], [124, 'fw_give_pack(1)', 1], [126, 'fw_give_pack(7)', 1], [126, 'fw_give_pack(2)', 1], [126, 'fw_give_missile(2)', 1], [126, 'fw_give_ammo(1, 18)', 1], [126, 'fw_give_medikit(3)', 1], [130, 'fw_give_pack(13)', 1], [130, 'fw_give_close(1)', 1], [130, 'fw_give_ammo(2, 6)', 1], [130, 'fw_give_ammo(3, 4)', 1], [138, 'fw_give_pack(9)', 1], [138, 'fw_give_pack(2)', 1], [138, 'fw_give_missile(1)', 1], [138, 'fw_give_missile(2)', 1], [138, 'fw_give_ammo(1, 3)', 1], [138, 'fw_give_ammo(1, 18)', 1], [138, 'fw_give_medikit(1)', 1], [143, 'fw_give_pack(2)', 1], [143, 'fw_give_missile(2)', 1], [143, 'fw_give_ammo(1, 24)', 1], [146, 'fw_give_pack(2)', 1], [146, 'fw_give_pack(9)', 1], [146, 'fw_give_missile(2)', 1], [146, 'fw_give_missile(1)', 1], [146, 'fw_give_ammo(1, 12)', 1], [146, 'fw_give_ammo(1, 4)', 1], [146, 'fw_give_medikit(1)', 1], [184, 'fw_give_pack(11)', 1], [184, 'fw_give_pack(12)', 1], [187, 'fw_give_pack(9)', 1], [187, 'fw_give_missile(1)', 1], [187, 'fw_give_missile(2)', 1], [187, 'fw_give_ammo(1, 4)', 1], [187, 'fw_give_ammo(1, 12)', 1], [187, 'fw_give_medikit(1)', 1], [191, 'fw_give_missile(2)', 1], [191, 'fw_give_ammo(1, 24)', 1], [204, 'fw_give_medikit(1)', 1], [232, 'fw_give_pack(5)', 1], [232, 'fw_give_medikit(6)', 1], [237, 'fw_give_pack(7)', 1], [237, 'fw_give_close(1)', 1], [237, 'fw_give_ammo(3, 3)', 1], [237, 'fw_give_medikit(2)', 1], [239, 'fw_give_medikit(6)', 1], [248, 'fw_give_pack(7)', 1], [248, 'fw_give_pack(2)', 1], [248, 'fw_give_missile(2)', 1], [248, 'fw_give_ammo(1, 18)', 1], [248, 'fw_give_medikit(3)', 1], [253, 'fw_give_missile(3)', 1], [253, 'fw_give_ammo(3, 2)', 1], [253, 'fw_give_medikit(1)', 1], [266, 'fw_give_pack(9)', 1], [266, 'fw_give_pack(2)', 1], [266, 'fw_give_missile(1)', 1], [266, 'fw_give_missile(2)', 1], [266, 'fw_give_ammo(1, 4)', 1], [266, 'fw_give_ammo(1, 12)', 1], [266, 'fw_give_medikit(1)', 1], [308, 'fw_give_missile(2)', 1], [314, 'fw_give_missile(4)', 1], [314, 'fw_give_ammo(2, 8)', 1], [348, 'fw_give_pack(7)', 1], [348, 'fw_give_pack(2)', 1], [348, 'fw_give_missile(2)', 1], [348, 'fw_give_ammo(1, 18)', 1], [348, 'fw_give_medikit(3)', 1], [4, 'fw_shoot(1)', 1], [10, 'fw_shoot(4)', 2], [27, 'fw_shoot(1)', 2], [40, 'fw_shoot(1)', 2], [49, 'fw_shoot(4)', 1], [62, 'fw_shoot(3)', 1], [95, 'fw_shoot(4)', 2], [107, 'fw_shoot(2)', 1], [142, 'fw_shoot(2)', 2], [181, 'fw_shoot(3)', 2], [271, 'fw_shoot(2)', 1], [319, 'fw_shoot(3)', 2], [349, 'fw_shoot(1)', 1], [349, 'fw_shoot(2)', 1], [349, 'fw_shoot(3)', 1], [349, 'fw_shoot(4)', 1], [9, 'fw_take_pack(2)', 1], [89, 'fw_take_pack(6)', 1], [120, 'fw_take_pack(6)', 1], [251, 'fw_take_missile(4)', 1]]

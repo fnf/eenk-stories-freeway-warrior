@@ -29,13 +29,16 @@ SELF = "tools/check_no_local_paths.py"
 PATTERNS = [
     # Lookbehind keeps URL schemes (https://) and words like IMAGE:\s from matching.
     ("drive-letter path", re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]")),
-    ("single-letter mount path", re.compile(r"(?:^|[\s\"'(=])/[a-zA-Z]/")),
-    ("macOS home path", re.compile(r"/Users/")),
-    ("Linux home path", re.compile(r"/home/")),
+    # Drive-relative form C:foo (no slash) too; the lookbehind keeps
+    # scheme/word colons (https://, ratios, "Phase 1: ...") out.
+    ("drive-relative path", re.compile(r"(?:^|[\s\"'(=])[A-Z]:[A-Za-z0-9_]")),
+    ("single-letter mount path", re.compile(r"(?:^|[\s\"'(=,:;`\[\]])/[a-zA-Z]/")),
+    ("macOS home path", re.compile(r"/Users/", re.IGNORECASE)),
+    ("Linux home path", re.compile(r"/home/", re.IGNORECASE)),
     ("UNC path", re.compile(r"\\\\[A-Za-z0-9_.-]+\\")),
     # NB: this repo's own download_books.sh wrapper is intentional (LW-style
     # UX, own implementation) and must not match; ban other-repo identifiers.
-    ("other-repo reference", re.compile(r"GREYSTAR_|Grey Star|greystar|gs_common|gs_ops|gs_cs|gs_end|gs_willpower|crt_gs|LONEWOLF_|Lone Wolf|lone-wolf|lw_common|lw_ops|lw_cs|lw_end|lw_dead|crt_lw|Ported Stories")),
+    ("other-repo reference", re.compile(r"GREYSTAR_|Grey Star|greystar|gs_common|gs_ops|gs_cs|gs_end|gs_willpower|crt_gs|LONEWOLF_|Lone Wolf|lone-wolf|lw_common|lw_ops|lw_cs|lw_end|lw_dead|crt_lw|Ported Stories", re.IGNORECASE)),
 ]
 
 

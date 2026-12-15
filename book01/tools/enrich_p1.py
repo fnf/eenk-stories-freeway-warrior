@@ -47,6 +47,11 @@ BOLD_LABEL_RE = re.compile(r"\*\*(.+)\*\*(?:<br>)?\s*->\s*sect\d+\s*$")
 
 MISSILE_GATE = "missile_weapon_count() > 0"
 CLOSE_GATE = "close_weapon_count() > 0"
+# Sufficient ammunition for one firing of a carried missile
+# weapon (any kind): coded translation where the printed
+# fallback branch also covers insufficient ammunition
+# (final review, decisions.log (ah); Books 2-4 shape).
+ANY_FIRE = "(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))"
 
 # sect -> (temp_cs_mod value, temp_cs_mod_rounds; 0 rounds = whole combat)
 TEMP_MODS = {
@@ -65,6 +70,12 @@ WEAPON_DELAY = {109: 1, 129: 1, 130: 1, 183: 1, 206: 1, 212: 1,
 
 # Sect -> ENDURANCE lost on entry, before the sect's roll.
 ENTRY_LOSS = {10: 3, 118: 3, 263: 4}
+
+# Sect -> ENDURANCE lost on entry, before the sect's combat
+# call (final review (ah): printed unconditional loss at the
+# head of combats 30/122/316; inserted before the combat-loss
+# tracker so fw_last_combat_loss stays combat-only).
+ENTRY_LOSS_COMBAT = {30: 2, 122: 2, 316: 2}
 
 # Sect -> (round threshold, [fast target, slow target]) post-combat
 # round-count gates. Sect286 sums both combats (fw_rounds_total).
@@ -154,22 +165,22 @@ HAND_PROMPT_DROPS = {34: 1}
 PAIR_TELESCOPE_BINOCULARS = "PAIR_TELESCOPE_BINOCULARS"
 NAV_DIVERT = {
     31: ("backpack_items ? FlexibleSaw", [346, 294]),
-    51: (MISSILE_GATE, [130, 212]),
+    51: (ANY_FIRE, [130, 212]),
     65: ("backpack_items ? CBRadio", [116, 99]),
-    68: (MISSILE_GATE, [135, 288]),
-    70: (MISSILE_GATE, [292, 238]),
+    68: (ANY_FIRE, [135, 288]),
+    70: (ANY_FIRE, [292, 238]),
     74: ("backpack_items ? CBRadio", [253, 158]),
     76: ("missile_weapons ? Pistol", [287, 32]),
     94: ("backpack_items ? Rope", [181, 246]),
     99: ("backpack_items ? HEGrenade", [276, 311]),
     100: ("backpack_items ? CBRadio", [304, 73]),
-    116: (MISSILE_GATE, [143, 183]),
+    116: (ANY_FIRE, [143, 183]),
     196: (PAIR_TELESCOPE_BINOCULARS, [34, 147]),
-    203: (MISSILE_GATE, [130, 71]),
+    203: (ANY_FIRE, [130, 71]),
     235: ("backpack_items ? SolarTorch", [24, 117]),
     247: ("missile_weapons ? Shotgun", [37, 208]),
     248: ("backpack_items ? CBRadio", [116, 99]),
-    262: (MISSILE_GATE, [132, 250]),
+    262: (ANY_FIRE, [132, 250]),
     347: (PAIR_TELESCOPE_BINOCULARS, [11, 33]),
 }
 # Nav-mech wish/item gated menu choices: sect -> {choice index:
@@ -184,12 +195,18 @@ NAV_GATE = {
     239: {0: "backpack_items ? FlexibleSaw",
           1: "backpack_items ? SignalFlare"},
     281: {0: MISSILE_GATE},
-    290: {0: MISSILE_GATE},
+    290: {0: ANY_FIRE},
+    # Final review (ah): printed enough-food fact (three Meals
+    # -> sect133, else sect322); choice 0 gates on meals >= 3.
+    232: {0: "meals >= 3"},
     307: {0: MISSILE_GATE},
     309: {0: MISSILE_GATE},
     320: {0: "can_fire(3)"},
     322: {0: MISSILE_GATE},
 }
+# Final review (ah): sect232's draft knot carries no nav-mech
+# TODO (menu-choice form), so its TODO removal is expect=False.
+NAV_GATE_NO_TODO = {232}
 # Sect113 loss-amount gate (decisions.log (l) N3).
 NAV113_SID = 113
 NAV113_TARGETS = [97, 245]
@@ -337,6 +354,39 @@ def apply_entry_loss(lines, sid):
         "}",
     ]
     lines[idxs[0]:idxs[0]] = block
+    return True
+
+
+def apply_entry_loss_combat(lines, sid):
+    """Loud ENDURANCE loss on entry, before the combat tracker."""
+    if sid not in ENTRY_LOSS_COMBAT:
+        return False
+    if any("P1: entry-loss-combat sect%d" % sid in ln for ln in lines):
+        return False
+    n = ENTRY_LOSS_COMBAT[sid]
+    at = None
+    for i, ln in enumerate(lines):
+        if "// P1: combat-loss before" in ln:
+            at = i
+            break
+    if at is None:
+        idxs = [i for i, ln in enumerate(lines)
+                if COMBAT_LINE_RE.match(ln)]
+        if len(idxs) != 1:
+            raise PatchError(
+                "sect%d: combat entry-loss needs exactly 1 combat call"
+                % sid)
+        at = idxs[0]
+    block = [
+        "~ fw_end = fw_end - %d " % n
+        + "// P1: entry-loss-combat sect%d" % sid,
+        "**You lose %d ENDURANCE. (ENDURANCE: {fw_end})**" % n,
+        "~ check_death()",
+        "{fw_dead:",
+        "    -> game_over",
+        "}",
+    ]
+    lines[at:at] = block
     return True
 
 
@@ -785,6 +835,8 @@ def process_knot(sid, text):
         counts["weapon-delay"] += 1
     if apply_entry_loss(lines, sid):
         counts["entry-loss"] += 1
+    if apply_entry_loss_combat(lines, sid):
+        counts["entry-loss-combat"] += 1
     if sid in HAND_MENU:
         if apply_hand_menu(lines, sid):
             counts["hand-rnt"] += 1
@@ -816,7 +868,8 @@ def process_knot(sid, text):
         remove_todo(lines, "nav-mech", sid, expect=(sid != 31))
     if apply_nav_gate(lines, sid):
         counts["nav-mech-gate"] += 1
-        remove_todo(lines, "nav-mech", sid, expect=True)
+        remove_todo(lines, "nav-mech", sid,
+                    expect=sid not in NAV_GATE_NO_TODO)
     if apply_nav113(lines, sid):
         counts["nav-mech"] += 1
         remove_todo(lines, "nav-mech", sid, expect=True)

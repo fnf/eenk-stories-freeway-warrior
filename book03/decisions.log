@@ -982,3 +982,36 @@ Plain-text rulings for the Book 3 port. Short rule facts only; no book prose.
     byte-identical (bin 563984 B, media 741418 B / 35 entries, eenk
     620582 B). Nothing committed; the shared draft.py touch still
     advances this book converter timestamp at commit time.
+
+(m) Final series review: able-fire gates, sect163 predecessor menu, kind-20 correction [FINAL review]
+    Series-final audit, parent-verified. Print deviations:
+    the five "wish ... and are able to do so" firing wishes at
+    sects 46/74/188/222/266 (census exact; destinations
+    341/299/267) now gate on ANY_FIRE via NAV_GATE with
+    NAV_GATE_NO_TODO (Book 4 (k) shape ported; no draft TODO
+    exists at these knots); gated-knot census 14 -> 18 (sect74
+    was already counted via its Perception gate). No charge is
+    added: the destination deduct rows carry no kind setter and
+    stay deferred. Sect163's weapon self-report menu was the
+    one missed predecessor in this series: legs charge
+    fw_shoot kinds 1/2/3/4 at the menu (successors 132/61/212/
+    98 each carry a singular shot/burst narrative; Book 4 (j)
+    sect270 shape), and the sect4/346 deduct rows are
+    relabelled inert already-charged-at-predecessor-sect163.
+    Kind 20 (sect264) corrected: print waives only the
+    Backpack-load encumbrance penalty, so the formula is now
+    END + base Stealth - missile-count penalty - extra penalty
+    (extra is always 0 in this book); BFS and fuzz mirrors
+    updated to match. All other deferred rows stand (23;
+    re-examined: no sole-inbound weapon-specific intermediate
+    with a quantified firing remains uncoded). Verdicts 358 ->
+    362 rows (coded 128 / inert 211 / deferred 23). Shared QA
+    hardening as in book01 (ah) / book04 (m): tunnel counts
+    (248), silent marker-set pin (57 sects), BFS kind whitelist,
+    fuzz softlock allow [], harness tags pinned (63).
+    Verification: 10/10 gates PASS, BFS visited/expansions
+    1328766 (was 1342342; dead 250130, victory 768, unknowns 0
+    strict), deterministic double ship builds byte-identical
+    (bin 564512 B md5 36ff5bf5..., media 741418 B / 35 entries
+    md5 unchanged, eenk 620655 B; measured at HEAD bc31977
+    stamp). Still pending: stealth floor, device/SD play.

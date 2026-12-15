@@ -57,6 +57,7 @@ DIVERT_RE = re.compile(r"->\s*sect(\d+)")
 BOLD_LABEL_RE = re.compile(r"\*\*(.+)\*\*(?:<br>)?\s*->\s*sect\d+\s*$")
 
 MISSILE_GATE = "missile_weapon_count() > 0"
+ANY_FIRE = "(can_fire(1) or can_fire(2) or can_fire(3) or can_fire(4))"
 CLOSE_GATE = "close_weapon_count() > 0"
 
 # sect -> (temp_cs_mod value, temp_cs_mod_rounds; 0 rounds = whole combat)
@@ -175,7 +176,10 @@ NAV_DIVERT = {
 # wishes gate on can_fire(kind) (kinds 1..4 per rules.ink); the
 # ammunition spend itself stays Phase 3 content.
 NAV_GATE = {
-    8: {0: MISSILE_GATE},
+    # Final review: wishes whose printed fallback also covers
+    # exhausted ammunition gate on ANY_FIRE (8/148/177/200/268/
+    # 282), not possession only (Book 1 (ah) twin ruling).
+    8: {0: ANY_FIRE},
     10: {0: "can_fire(4)"},
     27: {0: "can_fire(1)"},
     94: {0: "backpack_items ? FlexibleSaw",
@@ -183,15 +187,15 @@ NAV_GATE = {
     142: {0: "can_fire(2)"},
     144: {0: "ammo_9mm >= 6",
           1: "ammo_9mm >= 1 and ammo_9mm < 6"},
-    148: {0: MISSILE_GATE},
+    148: {0: ANY_FIRE},
     162: {0: MISSILE_GATE},
     175: {0: MISSILE_GATE},
-    177: {0: MISSILE_GATE},
-    200: {0: MISSILE_GATE},
+    177: {0: ANY_FIRE},
+    200: {0: ANY_FIRE},
     221: {0: "backpack_items ? HEGrenade"},
     252: {0: "backpack_items ? CBRadio"},
-    268: {0: MISSILE_GATE},
-    282: {0: MISSILE_GATE},
+    268: {0: ANY_FIRE},
+    282: {0: ANY_FIRE},
     319: {0: "can_fire(3)"},
     333: {0: "medikit_units >= 1"},
     338: {0: "backpack_items ? HEGrenade"},

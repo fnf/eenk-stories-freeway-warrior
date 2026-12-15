@@ -709,10 +709,13 @@ def main():
     # included, and is invisible to the section-chunk scan.
     # Sect numbers only, never prose.
     silent_rnt_viol = []
+    silent_marker_sects = []
     for s in rnt_knots:
         _klines = knots[s]
         _silent = any("silent" in _ln and ("RNT" in _ln or "hand-rnt" in _ln)
                       for _ln in _klines)
+        if _silent:
+            silent_marker_sects.append(s)
         if _silent and any("**You pick" in _ln or "**RNT pick" in _ln
                            or "**If" in _ln
                            for _ln in (_common.strip_ink_comment(_x)
@@ -727,6 +730,14 @@ def main():
         if any(_ndl in _rules_text_silent for _ndl in ("**You pick", "**RNT pick", "**If")):
             silent_rnt_viol.append("rules:fw_skill_test")
     print(f"SILENT_RNT viol count={len(silent_rnt_viol)} list={silent_rnt_viol} (want [])")
+    # Final series review: pin the measured silent-marker sect
+    # set when configured -- recognition is keyed on marker
+    # wording, so a reworded marker would otherwise blind the
+    # gate for that sect with no failure anywhere.
+    _exp_markers = cfg.get("silent_rnt_marker_sects")
+    if _exp_markers is not None and sorted(silent_marker_sects) != sorted(int(x) for x in _exp_markers):
+        silent_rnt_viol.append("marker-set mismatch %s != %s" % (sorted(silent_marker_sects), sorted(int(x) for x in _exp_markers)))
+    print(f"SILENT_MARKERS count={len(silent_marker_sects)} list={sorted(silent_marker_sects)}")
     print(f"GATE silent_rnt {fail_tag('silent_rnt', bool(silent_rnt_viol))}")
 
     # Parenthesis lose phrases in sect prose ("(lose N ENDURANCE
@@ -802,6 +813,8 @@ def main():
     # (e.g. pin "- 2" passing on a mutated "- 20"). Only needles
     # whose last character is a digit are tightened.
     def _findb(_hay, _ndl, _start=0):
+        if not _ndl:
+            return -1
         if _ndl and _ndl[-1].isdigit():
             _m = re.compile(re.escape(_ndl) + r"(?!\d)").search(_hay, _start)
             return _m.start() if _m else -1
@@ -810,9 +823,22 @@ def main():
     def _hasb(_hay, _ndl):
         return _findb(_hay, _ndl) >= 0
 
+    # Final series review: directed-assert searches run on
+    # comment-stripped text (a pinned line commented out must
+    # fail, not pass on its own // marker). Needles carrying a
+    # // marker suffix match on their pre-// code part; a
+    # needle living only in a comment matches nothing.
+    def _ncode(_ndl):
+        return chr(10).join(_common.strip_ink_comment(_ln)
+                            for _ln in _ndl.split(chr(10))).rstrip()
+
+    def _strip_join(_lines):
+        return chr(10).join(_common.strip_ink_comment(_ln)
+                            for _ln in _lines)
+
     for _entry in cfg.get("knot_asserts", []):
         _sid, _needle = int(_entry[0]), str(_entry[1])
-        if _sid not in knots or not _hasb("\n".join(knots[_sid]), _needle):
+        if _sid not in knots or not _hasb(_strip_join(knots[_sid]), _ncode(_needle)):
             bad_asserts.append(f"sect{_sid} lacks {_needle!r}")
     # Exact per-knot occurrence counts (optional config key):
     # [sect, needle, count] -- the ordered multiplicity pins only
@@ -820,7 +846,8 @@ def main():
     # the knot passed silently. Absent key = no-op in Books 1-3.
     for _entry in cfg.get("knot_asserts_counts", []):
         _sid, _needle, _want = int(_entry[0]), str(_entry[1]), int(_entry[2])
-        _text = "\n".join(knots[_sid]) if _sid in knots else ""
+        _needle = _ncode(_needle)
+        _text = _strip_join(knots[_sid]) if _sid in knots else ""
         _got, _pos = 0, 0
         while True:
             _hit = _findb(_text, _needle, _pos)
@@ -838,17 +865,33 @@ def main():
     # books either lack the key or pin identically).
     for _entry in cfg.get("knot_asserts_absent", []):
         _sid, _needle = int(_entry[0]), str(_entry[1])
-        if _sid in knots and _needle in "\n".join(knots[_sid]):
+        if _sid in knots and _ncode(_needle) in _strip_join(knots[_sid]):
             bad_asserts.append(f"sect{_sid} unexpectedly contains {_needle!r}")
     for _entry in cfg.get("choice_asserts", []):
         _sid, _tgt, _needle = int(_entry[0]), int(_entry[1]), str(_entry[2])
         _ok = False
         if _sid in knots:
-            _lines = knots[_sid]
+            _lines = [_common.strip_ink_comment(_ln) for _ln in knots[_sid]]
             for _i, _ln in enumerate(_lines):
                 if re.search(r"-> sect%d\b" % _tgt, _ln):
-                    _win = "\n".join(_lines[max(0, _i - 16):_i + 1])
-                    if _hasb(_win, _needle):
+                    # Final series review: the window starts at
+                    # the enclosing '+' choice line (or the knot
+                    # head for the first choice / non-choice
+                    # conditional diverts, capped at 16 lines
+                    # back), so a pin cannot borrow a sibling
+                    # choice's condition across the menu.
+                    if re.match(r"\s*\+", _ln):
+                        _start = _i
+                    else:
+                        _start = 0
+                        for _j in range(_i - 1, -1, -1):
+                            if re.match(r"\s*\+", _lines[_j]):
+                                _start = _j
+                                break
+                        else:
+                            _start = max(0, _i - 16)
+                    _win = "\n".join(_lines[_start:_i + 1])
+                    if _hasb(_win, _ncode(_needle)):
                         _ok = True
                         break
         if not _ok:
@@ -864,18 +907,25 @@ def main():
         _rules_p = book_dir / "rules.ink"
         _rules_text = ""
         if _rules_p.exists():
-            _rules_text = _rules_p.read_text(encoding="utf-8", errors="replace")
+            _rules_text = _strip_join(_rules_p.read_text(encoding="utf-8", errors="replace").splitlines())
         for _needle in cfg.get("rules_asserts", []):
-            if not _hasb(_rules_text, str(_needle)):
+            if not _hasb(_rules_text, _ncode(str(_needle))):
                 bad_asserts.append(f"rules.ink lacks {str(_needle)!r}")
         for _entry in cfg.get("rules_asserts_ordered", []):
-            _a, _b = str(_entry[0]), str(_entry[1])
+            _a, _b = _ncode(str(_entry[0])), _ncode(str(_entry[1]))
             _ia = _findb(_rules_text, _a)
             _ib = _findb(_rules_text, _b, _ia + len(_a)) if _ia >= 0 else -1
             if _ia < 0 or _ib < 0:
                 bad_asserts.append(f"rules.ink lacks order {_a!r} before {_b!r}")
         for _needle, _want in cfg.get("rules_asserts_counts", {}).items():
-            _got = _rules_text.count(str(_needle))
+            _ndl = _ncode(str(_needle))
+            _got, _pos = 0, 0
+            while True:
+                _hit = _findb(_rules_text, _ndl, _pos)
+                if _hit < 0:
+                    break
+                _got += 1
+                _pos = _hit + max(len(_ndl), 1)
             if _got != int(_want):
                 bad_asserts.append(f"rules.ink {str(_needle)!r} count={_got} != {_want}")
     # Skill-kind dispatch census (review round (l), Book 4):
@@ -907,7 +957,8 @@ def main():
         _sid, _first, _second = int(_entry[0]), str(_entry[1]), str(_entry[2])
         _occ2 = int(_entry[3]) if len(_entry) > 3 else 1
         _occ1 = int(_entry[4]) if len(_entry) > 4 else 1
-        _text = chr(10).join(knots[_sid]) if _sid in knots else ""
+        _first, _second = _ncode(_first), _ncode(_second)
+        _text = _strip_join(knots[_sid]) if _sid in knots else ""
         def _find_nth(_hay, _ndl, _n, _start):
             _pos, _found = _start, -1
             for _ in range(_n):
@@ -1005,7 +1056,7 @@ def main():
     for sid, lines in knots.items():
         txt_all = chr(10).join(lines)
         has_todo = bool(TODO_RE.search(txt_all))
-        has_mechcode = bool(MECH_CODE_RE.search(txt_all))
+        has_mechcode = bool(MECH_CODE_RE.search(_strip_join(lines)))
         hit = False
         for ln in lines:
             s = ln.strip()

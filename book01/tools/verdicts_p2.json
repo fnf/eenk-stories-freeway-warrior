@@ -92,18 +92,8 @@
   {
    "s": 9,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-pistol",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      1
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect237"
   },
   {
    "s": 11,
@@ -176,8 +166,8 @@
   {
    "s": 23,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect332"
   },
   {
    "s": 23,
@@ -276,8 +266,18 @@
   {
    "s": 29,
    "c": "item",
-   "d": "inert",
-   "l": "unlisted-item"
+   "d": "coded",
+   "l": "salt-pickup",
+   "op": "top",
+   "calls": [
+    [
+     "fw_give_pack",
+     [
+      11
+     ]
+    ]
+   ],
+   "seq": 10
   },
   {
    "s": 30,
@@ -536,18 +536,8 @@
   {
    "s": 54,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-machine-pistol",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      2
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect237"
   },
   {
    "s": 55,
@@ -567,8 +557,8 @@
   {
    "s": 58,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-rounds"
   },
   {
    "s": 60,
@@ -588,18 +578,8 @@
   {
    "s": 62,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-shotgun",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      3
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect193"
   },
   {
    "s": 63,
@@ -774,18 +754,8 @@
   {
    "s": 77,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-rifle",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      4
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect193"
   },
   {
    "s": 81,
@@ -932,8 +902,8 @@
   {
    "s": 96,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect193"
   },
   {
    "s": 96,
@@ -1078,18 +1048,8 @@
   {
    "s": 111,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-shotgun",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      3
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect237"
   },
   {
    "s": 111,
@@ -1710,17 +1670,8 @@
   {
    "s": 153,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-machine-pistol",
-   "op": "predivert",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      2
-     ]
-    ]
-   ]
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect193"
   },
   {
    "s": 156,
@@ -1735,6 +1686,13 @@
      []
     ]
    ]
+  },
+  {
+   "s": 156,
+   "c": "item",
+   "d": "coded",
+   "l": "salt-gate",
+   "op": "salt_gate"
   },
   {
    "s": 157,
@@ -1845,14 +1803,76 @@
   {
    "s": 163,
    "c": "ammo",
-   "d": "deferred",
-   "l": "pick-one-weapon-ammunition"
+   "d": "coded",
+   "l": "pick-one-weapon-ammunition",
+   "op": "pick_one",
+   "target": 61,
+   "choices": [
+    {
+     "label": "Take the Machine Pistol and 20 rounds of 9mm ammunition.",
+     "calls": [
+      [
+       "fw_give_missile",
+       [
+        2
+       ]
+      ],
+      [
+       "fw_give_ammo",
+       [
+        1,
+        20
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take the Pistol and 6 rounds of 9mm ammunition.",
+     "calls": [
+      [
+       "fw_give_missile",
+       [
+        1
+       ]
+      ],
+      [
+       "fw_give_ammo",
+       [
+        1,
+        6
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take the Rifle and 6 rounds of 7.62mm ammunition.",
+     "calls": [
+      [
+       "fw_give_missile",
+       [
+        4
+       ]
+      ],
+      [
+       "fw_give_ammo",
+       [
+        2,
+        6
+       ]
+      ]
+     ]
+    },
+    {
+     "label": "Take nothing.",
+     "calls": []
+    }
+   ]
   },
   {
    "s": 163,
    "c": "item",
-   "d": "deferred",
-   "l": "pick-one-of-three-weapons"
+   "d": "inert",
+   "l": "pick-one-coded-under-ammo"
   },
   {
    "s": 163,
@@ -1949,8 +1969,8 @@
   {
    "s": 164,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-path-unspecified"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-rounds"
   },
   {
    "s": 165,
@@ -2008,8 +2028,8 @@
   {
    "s": 172,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-unspecified"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect332"
   },
   {
    "s": 172,
@@ -2171,17 +2191,8 @@
   {
    "s": 180,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-rifle",
-   "op": "predivert",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      4
-     ]
-    ]
-   ]
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect237"
   },
   {
    "s": 180,
@@ -2255,8 +2266,8 @@
   {
    "s": 190,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-unspecified"
+   "d": "inert",
+   "l": "already-charged-at-predecessor"
   },
   {
    "s": 191,
@@ -2281,6 +2292,70 @@
    "c": "item",
    "d": "inert",
    "l": "gate-only"
+  },
+  {
+   "s": 193,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-193",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 193,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-193",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 193,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-193",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 193,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-193",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
   },
   {
    "s": 195,
@@ -2670,8 +2745,8 @@
   {
    "s": 229,
    "c": "ammo",
-   "d": "deferred",
-   "l": "fire-kind-from-predecessor"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect243"
   },
   {
    "s": 229,
@@ -2726,8 +2801,8 @@
   {
    "s": 232,
    "c": "meal",
-   "d": "inert",
-   "l": "mention"
+   "d": "coded",
+   "l": "three-meals-gate"
   },
   {
    "s": 233,
@@ -2847,6 +2922,70 @@
    "c": "item",
    "d": "inert",
    "l": "gate-only"
+  },
+  {
+   "s": 243,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-243",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 243,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-243",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 243,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-243",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 243,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-243",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
   },
   {
    "s": 246,
@@ -3106,8 +3245,9 @@
   {
    "s": 270,
    "c": "water",
-   "d": "deferred",
-   "l": "salt-gate-subpart"
+   "d": "coded",
+   "l": "salt-gate",
+   "op": "salt_gate"
   },
   {
    "s": 271,
@@ -3133,8 +3273,8 @@
   {
    "s": 275,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect237"
   },
   {
    "s": 275,
@@ -3294,6 +3434,70 @@
    "l": "gate-only"
   },
   {
+   "s": 292,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-292",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 292,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-292",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 292,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-292",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 292,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-292",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
    "s": 293,
    "c": "ammo",
    "d": "deferred",
@@ -3372,8 +3576,8 @@
   {
    "s": 302,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect292"
   },
   {
    "s": 302,
@@ -3932,8 +4136,8 @@
   {
    "s": 340,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect292"
   },
   {
    "s": 340,
@@ -3977,18 +4181,8 @@
   {
    "s": 344,
    "c": "ammo",
-   "d": "coded",
-   "l": "fire-pistol",
-   "op": "top",
-   "calls": [
-    [
-     "fw_shoot",
-     [
-      1
-     ]
-    ]
-   ],
-   "seq": 10
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect193"
   },
   {
    "s": 346,
@@ -4029,8 +4223,8 @@
   {
    "s": 349,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect243"
   },
   {
    "s": 349,
@@ -4051,6 +4245,134 @@
    "targets": [
     151,
     260
+   ]
+  },
+  {
+   "s": 237,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-237",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-237",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-237",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 237,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-237",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 332,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-332",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 332,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-332",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 332,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-332",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 332,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-332",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
    ]
   }
  ]

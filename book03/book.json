@@ -160,6 +160,7 @@
   ],
   "build_notes": [
     "Shipped: book03 mirrors book02 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 implemented (TODOs 0), all 10 QA gates pass on measured pins (see decisions.log (g)/(h); review rounds (i)/(j)/(k): sect103 losses, veteran codes 11-17, sect27 second charge, sect88/176 round limits).",
-    "Book 3 deltas: tssf.htm story file; new-hero starting list swaps Signal Flare out and Box of Matches in (codes 1-17 unchanged); veteran entry is manual re-entry of the final Book 2 chart with +4 Survival Skill points (see decisions.log)."
+    "Book 3 deltas: tssf.htm story file; new-hero starting list swaps Signal Flare out and Box of Matches in (codes 1-17 unchanged); veteran entry is manual re-entry of the final Book 2 chart with +4 Survival Skill points (see decisions.log).",
+    "Final series review (m): able-fire gates (46/74/188/222/266), sect163 predecessor menu, kind-20 correction + shared QA hardening (see decisions.log (m))."
   ]
 }

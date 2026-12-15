@@ -160,7 +160,8 @@
   ],
   "build_notes": [
     "book04 mirrors book03 on the shared engine/toolkit and tools; enrich_p1/enrich_p2 are the implemented passes (decisions.log (e)-(i), review round (j) fixes sects 14/31/154/169/177/192/213/270/313/343; review round (k) adds sects 33/36/37/91/94/120/157/217/310/323/328/331 gates+thresh and the veteran 0-15 entry range; review round (l) gates sect173 on medikit>=3 and adds the else/count pin census) with verdicts_p2.json (348 rows) and TODOs 0; the full build runs all 10 wired QA gates.",
-    "Book 4 deltas: tssf.htm story file (4 spot illustrations small1-4.png kept as markers by the shared draft); new-hero starting list swaps Signal Flare back in and Box of Matches out of the fresh picker (codes 1-17 unchanged, both stay live in play); veteran entry is manual re-entry of the final Book 3 chart with +4 Survival Skill points by owner symmetry ruling (see decisions.log (a)-(c))."
+    "Book 4 deltas: tssf.htm story file (4 spot illustrations small1-4.png kept as markers by the shared draft); new-hero starting list swaps Signal Flare back in and Box of Matches out of the fresh picker (codes 1-17 unchanged, both stay live in play); veteran entry is manual re-entry of the final Book 3 chart with +4 Survival Skill points by owner symmetry ruling (see decisions.log (a)-(c)).",
+    "Final series review (m): no mechanics change; shared QA hardening + chart closing flag + packaging fixes (see decisions.log (m))."
   ],
   "footnote_keep_ref_sentences": true
 }

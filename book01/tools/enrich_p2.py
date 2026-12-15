@@ -334,6 +334,55 @@ def apply_top(lines, calls, sid):
     return True
 
 
+def apply_pick_one(lines, ent, sid):
+    # Printed take-one offer: replace the single pure divert with
+    # a choice menu; each leg runs its give calls then diverts
+    # (the take-nothing leg carries no calls). Ported from
+    # book02/tools/enrich_p2.py, final review (ah).
+    idxs = [i for i, ln in enumerate(lines)
+            if ln.strip().startswith("-> sect")]
+    if len(idxs) != 1:
+        raise PatchError("sect%d: pick-one needs exactly 1 pure divert" % sid)
+    i = idxs[0]
+    m = DIVERT_RE.search(lines[i])
+    if not m or int(m.group(1)) != ent["target"]:
+        raise PatchError("sect%d: pick-one target drifted" % sid)
+    indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+    new = ["// P2: pick-one sect%d" % sid]
+    for ch in ent["choices"]:
+        new.append("%s+ [%s] **%s**<br>" % (indent, ch["label"], ch["label"]))
+        for c in ch.get("calls", []):
+            new.append("%s    %s" % (indent, call_line(c, sid, ent["c"])))
+        new.append("%s    -> sect%d" % (indent, ent["target"]))
+    lines[i:i + 1] = new
+    return True
+
+
+def apply_salt_gate(lines, sid):
+    # Printed unless-possessed-Salt ENDURANCE loss (final review
+    # (ah), sects 156/270): conditional loss block before the
+    # final divert, after the coded drink offer in print order.
+    idxs = [i for i, ln in enumerate(lines)
+            if ln.strip().startswith("-> sect")]
+    if not idxs:
+        raise PatchError("sect%d: salt-gate anchor not found" % sid)
+    at = idxs[-1]
+    indent = lines[at][:len(lines[at]) - len(lines[at].lstrip())]
+    new = [
+        "%s{ not (backpack_items ? Salt):" % indent,
+        "%s    ~ fw_end = fw_end - 4 // P2: sect%d salt" % (indent, sid),
+        "%s    {\" \"}**No Salt carried: lose 4 ENDURANCE. "
+        "(ENDURANCE: {fw_end})**" % indent,
+        "%s    ~ check_death()" % indent,
+        "%s    {fw_dead:" % indent,
+        "%s        -> game_over" % indent,
+        "%s    }" % indent,
+        "%s}" % indent,
+    ]
+    lines[at:at] = new
+    return True
+
+
 def apply_predivert(lines, ent, sid):
     idxs = [i for i, ln in enumerate(lines) if ln.strip().startswith("-> sect")]
     if not idxs:
@@ -392,10 +441,21 @@ def process_knot(sid, text, entries):
         elif op == "hand117":
             apply_hand117(lines, sid)
             counts["hand117"] += 1
-    for ent in entries:
+    # Descending choice index: each transform moves the divert
+    # off the choice line, shrinking choice_lines(), so later
+    # (lower) indices must be applied first within one knot
+    # (Books 2/3 shape; first needed here with multiple choice
+    # ops in one knot, final review menus 193/237/243/292/332).
+    choice_ops = [e for e in entries
+                  if e.get("op") in ("choice", "pick_one")]
+    choice_ops.sort(key=lambda e: -e.get("choice", 0))
+    for ent in choice_ops:
         if ent.get("op") == "choice":
             apply_choice_op(lines, ent, sid)
             counts["choice-calls"] += 1
+        else:
+            apply_pick_one(lines, ent, sid)
+            counts["pick-one"] += 1
     top_groups = [e for e in entries if e.get("op") == "top"]
     if top_groups:
         top_groups.sort(key=lambda e: e.get("seq", 10))
@@ -408,6 +468,9 @@ def process_knot(sid, text, entries):
         if ent.get("op") == "predivert":
             apply_predivert(lines, ent, sid)
             counts["predivert-calls"] += 1
+        elif ent.get("op") == "salt_gate":
+            apply_salt_gate(lines, sid)
+            counts["salt-gate"] += 1
     removed = remove_todos(lines, entries, sid)
     counts["todo-removed"] += removed
     if not any("// P2:" in ln for ln in lines):

@@ -304,6 +304,11 @@ VAR temp_cs_mod_start_round = 0
 // fw_stealth_extra_penalty: caller-set flat penalty (0 = none),
 // e.g. a bulky carried item; set/cleared by per-book enrich code.
 VAR fw_stealth_extra_penalty = 0
+
+// Victory-chart closing line flag (final review): default 1
+// prints the re-enter-as-veteran line; a final-book chart tunnel
+// sets it 0 (there is no next book).
+VAR fw_next_book = 1
 === function stealth_penalty_load() ===
 ~ temp load = backpack_count()
 { load >= 10:
@@ -583,5 +588,7 @@ VAR fw_stealth_extra_penalty = 0
     {" "}**Missile weapon: Rifle.**
 }
 -> fw_chart_items ->
-{" "}**Re-enter these scores and kit when starting the next book as a veteran.**
+{fw_next_book:
+    {" "}**Re-enter these scores and kit when starting the next book as a veteran.**
+}
 ->->

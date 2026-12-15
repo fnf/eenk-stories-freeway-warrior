@@ -160,6 +160,7 @@
   ],
   "build_notes": [
     "Phase 3: qa_state_bfs and qa_ink_harness vendored, retargeted to the Freeway Warrior ledger model and wired (10 gates); see decisions.log (v).",
-    "Phase 1 census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical across all four books (decisions.log (c))."
+    "Phase 1 census: 350 sections 1..350 complete, no gaps; CRT pair byte-identical across all four books (decisions.log (c)).",
+    "Final series review (ah): Salt code 11, combat entry losses, ANY_FIRE diverts, predecessor menus 193/237/243/292/332, sect163 pick-one, take-guard/reset/offer-medikit parity, QA pin backport + shared hardening (see decisions.log (ah))."
   ]
 }

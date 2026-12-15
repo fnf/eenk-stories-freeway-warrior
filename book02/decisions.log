@@ -745,3 +745,31 @@ Plain-text rulings for the Book 2 port. Short rule facts only; no book prose.
     identical, deterministic double ship builds byte-identical
     (bin 540416 B, media 715356 B / 33 entries, eenk 633496 B).
     Nothing committed; converter timestamps follow at commit time.
+
+(n) Final series review: ANY_FIRE wishes, shared QA hardening [FINAL review]
+    Series-final audit, parent-verified. The six wish sects
+    8/148/177/200/268/282 gate on ANY_FIRE (can_fire any kind)
+    instead of missile possession only: each printed fallback
+    also covers exhausted ammunition, so possession-only let the
+    fire leg play with no chargeable round. Sect162/175 wishes
+    stand on possession (no ammunition clause in print). All 19
+    deferred verdict rows re-examined and stand (kind/count
+    unrecorded on every inbound path; recorded-position erases
+    with no print choice, as before). Shared QA hardening (see
+    book01 (ah) / book04 (m)): harness probes for kinds
+    13/15/17/18 (P67/P70/P71/P72 + P75 weapon_adj cleanup: the
+    Book-2-only adjustment VAR cannot be cleared by the shared
+    reset, and a leaked value tripped the WA ledger range in
+    veteran play), shoot_n_max6 probes P73/P74 (n<=6 guard),
+    combat_flags P61 + CIF/CIR/ELR/WDL/CRL/CWL ledger fields,
+    expected tags pinned (65), take_pack pins at sects
+    9/89/120 + take_missile sect251, tunnel multiplicity counts
+    (277), silent marker-set pin (53 sects), BFS kind whitelist
+    and combat/restore non-literal censuses (all mutations
+    proven FAIL -> PASS, listed in book04 (m)). Verification:
+    10/10 gates PASS, BFS visited/expansions 1262158 (was
+    1292021; dead 258969, victory 704, unknowns 0 strict),
+    deterministic double ship builds byte-identical (bin
+    540784 B md5 66da7f18..., media 715356 B / 33 entries md5
+    unchanged, eenk 633566 B; measured at HEAD bc31977 stamp).
+    Still pending: stealth floor uninvented, device/SD play.

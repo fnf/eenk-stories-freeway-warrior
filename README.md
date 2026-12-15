@@ -20,13 +20,15 @@ ammunition with the printed pouch equivalence.
 Status: Book 1 shipped (Phases 0–4 complete, plus a post-ship
 review round fixing printed-mechanic defects and QA vacuity —
 see decisions (y); quiet hand-RNT presentation per (z);
-quiet skill-test tunnel reports per (aa)). Book 2 shipped
+quiet skill-test tunnel reports per (aa); final series
+review (ah): Salt item, ANY_FIRE diverts, predecessor
+menus, pick-one, QA pin backport). Book 2 shipped
 alongside it (Phases 1–4 complete; see `book02/decisions.log`
 (g)/(h)) — enrich passes implemented (TODOs 0), all 10 wired QA
 gates pass (plus a post-ship review round — predecessor-
 charged firings, sect349 weapon-kind totals, LIST codes
 15–17, sect320 actual-delta restore, QA pin hardening; see
-`book02/decisions.log` (i)/(j)/(k)),
+`book02/decisions.log` (i)/(j)/(k)/(l)/(m)/(n)),
 and the ship build produces `.bin`/`.media`/`.eenk`
 under `book01/build/full/` and `book02/build/full/`
 (gitignored) for SD `/stories/freeway01/` and
@@ -35,7 +37,7 @@ under `book01/build/full/` and `book02/build/full/`
 unconditional losses and veteran pack codes 11–17 (i), sect27
 second firing charge and BFS/harness modelling fixes (j),
 sect88/176 immediate round-limit legs plus shared QA/fuzz
-hardening (k); see `book03/decisions.log` (g)/(h)/(i)/(j)/(k)) —
+hardening (k); see `book03/decisions.log` (g)/(h)/(i)/(j)/(k)/(l)/(m)) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates
 pass, and the ship build produces `.bin`/`.media`/`.eenk`
 under `book03/build/full/` (gitignored) for SD
@@ -47,7 +49,7 @@ kind 23 and QA pin hardening (j); review round 2 adds the
 sects 120/310/323 thresh diverts, the nine 'able to do so'
 firing-wish gates, the veteran 0-15 skill-entry range and
 further pin hardening (k); see `book04/decisions.log`
-(i)/(j)/(k)) —
+(i)/(j)/(k)/(l)/(m)) —
 enrich passes implemented (TODOs 0), all 10 wired QA gates
 pass, and the ship build produces `.bin`/`.media`/`.eenk`
 under `book04/build/full/` (gitignored) for SD

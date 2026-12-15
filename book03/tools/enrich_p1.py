@@ -267,7 +267,21 @@ NAV_GATE = {
     190: {0: "meals >= 1"},
     322: {0: ANY_FIRE},
     345: {0: MISSILE_GATE},
+    # Final review: print "wish ... and are able to do so"
+    # firing wishes (census: exactly these 5 sects; destinations
+    # 341/299/267), kind-unspecified, gate on ANY_FIRE (Book 4
+    # (k) shape). No ammo charge added: successor deduct rows
+    # carry no kind setter and stay deferred.
+    46: {1: ANY_FIRE},
+    74: {0: ANY_FIRE},
+    188: {0: ANY_FIRE},
+    222: {1: ANY_FIRE},
+    266: {1: ANY_FIRE},
 }
+# Final review: the 5 able-fire gate sects above carry no
+# draft nav-mech TODO (untodoed hand-overs), so their TODO
+# removal is expect=False (Book 4 (k) shape).
+NAV_GATE_NO_TODO = {46, 74, 188, 222, 266}
 # Sect54 partial gate: choice 0 (HE Grenade) coded here; choice 1
 # (Tenon Saw) has no LIST state (unlisted item with no pickup
 # print anywhere in this book) and stays player-selectable per
@@ -858,7 +872,10 @@ def process_knot(sid, text):
             counts["nav-mech-gate"] += 1
         # expect=False: a re-run finds the gate prefix already
         # in place (apply returns False) and the marker gone.
-        remove_todo(lines, "nav-mech", sid, expect=applied_gate)
+        # Final review sects carry no draft TODO at all (see
+        # NAV_GATE_NO_TODO), so they never expect the line.
+        remove_todo(lines, "nav-mech", sid,
+                    expect=applied_gate and sid not in NAV_GATE_NO_TODO)
     if sid in NAV_GATE_PARTIAL:
         applied_gate = apply_nav_gate(lines, sid, NAV_GATE_PARTIAL[sid])
         if applied_gate:

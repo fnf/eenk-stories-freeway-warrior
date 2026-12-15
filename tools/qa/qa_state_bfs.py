@@ -1393,6 +1393,15 @@ class Model:
         return fall
 
     def _skill_add(self, kind, b):
+        # Final series review: per-book kind whitelist (cfg
+        # state_bfs_skill_kinds = kinds dispatched in that
+        # book's rules.ink). A wrong-book kind call is censused
+        # instead of silently modelled with another book's
+        # formula.
+        _kinds = self.cfg.get("state_bfs_skill_kinds")
+        if _kinds is not None and kind not in _kinds:
+            self.unknown_eff.add("skillkind:%s" % kind)
+            return (0, 0)
         def sk(v):
             return b.loc.get(v, (SKILL_LO, SKILL_HI))
         eff = b.eff_stealth()
@@ -1434,11 +1443,15 @@ class Model:
             d = sk("fw_driving")
             return (b.end_lo + d[0], b.end_hi + d[1])
         if kind == 20:
-            # Book 3 sect264: ENDURANCE + base Stealth (printed
-            # "ignoring any encumbrance penalties"), i.e. raw
-            # fw_stealth, not the effective value.
+            # Book 3 sect264: ENDURANCE + Stealth ignoring only
+            # the Backpack-load penalty (final review): raw
+            # fw_stealth minus the missile-count penalty (and
+            # the extra penalty, always 0 in Book 3).
             s = sk("fw_stealth")
-            return (b.end_lo + s[0], b.end_hi + s[1])
+            _pen = max(0, bin(b.missile_mask).count("1") - 1)
+            _extra = b.loc.get("fw_stealth_extra_penalty", (0, 0))
+            return (b.end_lo + s[0] - _pen - _extra[1],
+                    b.end_hi + s[1] - _pen - _extra[0])
         if kind == 21:
             # Book 4 sects 44/190/272: ENDURANCE + Perception.
             # (Books 1-3 define no kind 21 and never call it, so
@@ -1469,6 +1482,16 @@ class Model:
         ecs = _lit_int(args[1]) if len(args) > 1 else None
         allow = _lit_int(args[3]) if len(args) > 3 else 0
         bonus = _lit_int(args[5]) if len(args) > 5 else -1
+        # Final series review: non-literal combat args are
+        # censused (strict-fail) instead of silently widened or
+        # narrowed; outcomes still widen soundly below.
+        if ecs is None:
+            self.unknown_eff.add("combat:ecs-nonlit")
+        if len(args) > 3 and _lit_int(args[3]) is None:
+            self.unknown_eff.add("combat:allow-nonlit")
+            allow = 1
+        if len(args) > 5 and bonus is None:
+            self.unknown_eff.add("combat:bonus-nonlit")
         if bonus is not None and bonus >= 0:
             bonuses = [bonus]
         else:
@@ -1671,7 +1694,12 @@ class Model:
             return outs
         if name == "restore_end":
             outs = self._tunnel_outcomes("fw_restore_end", args_text, b)
-            self.unknown_eff.discard("tunnel:fw_restore_end")
+            # Only the literal-arg fw_restore_end handler is
+            # modelled; a non-literal amount falls to the
+            # unknown census and must stay censused (strict).
+            _rargs = _split_args(args_text or "")
+            if _rargs and _lit_int(_rargs[0]) is not None:
+                self.unknown_eff.discard("tunnel:fw_restore_end")
             return outs
         if name == "roll_rnt":
             return fall

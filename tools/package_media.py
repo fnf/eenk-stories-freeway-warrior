@@ -2,7 +2,10 @@
 """Build .media sidecar + 128B .bin header + optional .eenk ZIP — Python port of eenky packaging.
 
 Replicates eenky 0.2.5 ``main-process/imagePacker.js`` (``packImages`` +
-``processImage``), the 128B ``StoryMetadata`` header prepend from
+``processImage``; 0.2.5 is the version the packer was replicated
+from, and the Ink payload format was re-verified unchanged under
+eenky 0.2.8 in the final review round, inkVersion 21 pin included),
+the 128B ``StoryMetadata`` header prepend from
 ``main-process/eenkCompiler.js``, and the ZIP writer from
 ``main-process/eenkPackage.js`` — so ``tools/build.py`` can produce
 device-ready ``.bin`` + ``.media`` (+ ``.eenk``) without opening the eenky GUI.
@@ -374,8 +377,15 @@ def package_book(book, cover=None, thumbnail=None, with_eenk=False,
             p = full / tag_value
             if p.exists():
                 return p, True
-            print("WARN: @%s '%s' not found in %s (skipped)"
+            # Final review: a tagged @cover/@thumbnail whose file
+            # is missing fails the pack (and --check) instead of
+            # silently degrading: a missing raster cover breaks
+            # eenky packing (TOOLCHAIN.md), so a coverless ship
+            # artefact must never look valid. Header-only restamps
+            # go through package_header_only and never reach here.
+            print("ERROR: @%s '%s' not found in %s (required for packing; fetch the cover per TOOLCHAIN.md)"
                   % (label, tag_value, full), file=sys.stderr)
+            return None, False
         return None, True
 
     cover_path, ok = resolve_override(cover, meta["cover"], "cover")

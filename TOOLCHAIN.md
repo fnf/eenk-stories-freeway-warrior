@@ -10,8 +10,9 @@ XHTML raws (personal use only — never commit raws or book text; see
 
 Tracked file contents never contain local paths. Set locally:
 
-- `INKLECATE` — path to `inklecate_win.exe` (eenky 0.2.7 ships it
-  under `resources/ink/`; see your local eenky install)
+- `INKLECATE` — path to `inklecate_win.exe` (eenky ships it
+  under `resources/ink/` — 0.2.8 in the final review round;
+  see your local eenky install)
 - `INKCPP_CL` — path to `inkcpp_cl.exe` (eenky `resources/ink/win/`)
 - `PYTHON` — interpreter for the thin `build.sh`/`download_books.sh`
   wrappers (subprocesses always use the running interpreter)
@@ -77,7 +78,9 @@ shared `tools/`), then re-run every book's QA.
 - `bookNN/tools/enrich_p*.py` — per-book coding passes over the
   draft chunks (TODO taxonomy is the contract; counted replaces
   fail loud; idempotent by marker keying)
-- `bookNN/book.json` — per-book data config (only committed JSON)
+- `bookNN/book.json` — per-book data config (committed with
+  `bookNN/tools/verdicts_p2.json`; the root `eenk-converter.json`
+  is likewise committed)
 - `bookNN/decisions.log` — append-only rulings; `bookNN/qa_config.py`
   — QA pins (exact-match FAIL pins; ALLOW growth needs a
   decisions entry)

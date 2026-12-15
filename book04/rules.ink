@@ -1371,6 +1371,9 @@ Choose up to four Backpack items.
 // Per-book victory-chart lines, called by the engine
 // fw_victory_chart tunnel (manual veteran re-entry: every held
 // named item prints loud so it can be re-entered in the next book).
+// Final review: Book 4 closes the series, so suppress the
+// engine's next-book closing line (toolkit fw_next_book).
+~ fw_next_book = 0
 ~ temp chart_any = 0
 {backpack_items ? SolarTorch:
     ~ chart_any = 1

@@ -515,6 +515,12 @@ def main():
             13: _end + _eff, 14: _sv("medikit_units"),
             15: _sv("fw_shooting") + _sv("fw_p2_rounds"),
             16: 1 if _eff >= 4 else 0,
+            # Book 2 kinds 17/18 (final review): 18's weapon
+            # adjustment is set by menu choice bodies the walk
+            # does not track, so it reads 0 unless assigned in
+            # the walked text (approximation, info-only walk).
+            17: _sv("fw_driving") + _sv("fw_shooting"),
+            18: _sv("fw_shooting") + _sv("fw_p2_weapon_adj"),
             19: _end + _sv("fw_driving"), 20: _end + _sv("fw_stealth"),
             21: _end + _sv("fw_perception"), 22: _end,
             # Book 4 kind 23 (sect343): Field Craft +3 with a
@@ -865,6 +871,7 @@ def main():
     visit_counts = collections.Counter()
     terminal_hits = collections.Counter()
     softlocks = []
+    softlock_sects = set()
     rnt_outcomes = collections.defaultdict(set)
     unreachable = set(knots.keys())
     samples = []
@@ -880,8 +887,17 @@ def main():
             last = path[-1]
             if reason == "terminal" and isinstance(last, int):
                 terminal_hits[last] += 1
-            if reason.startswith("softlock"):
+            # Final series review: the stateful walk reports an
+            # all-choices-gated dead end as "no_stateful_choice",
+            # which the old startswith("softlock") collection
+            # never matched (the gate was dead code). Collect it
+            # and exact-match the sect set against the per-book
+            # fuzz_softlock_allow pin (preset-model limitations
+            # only; a new all-gated sect fails loud).
+            if reason.startswith("softlock") or reason == "no_stateful_choice":
                 softlocks.append((cfg_name, path[-1] if path else None))
+                if path and isinstance(path[-1], int):
+                    softlock_sects.add(path[-1])
             for a, b in zip(path, path[1:]):
                 if isinstance(a, int) and isinstance(b, int) and info[a]['has_rnt']:
                     rnt_outcomes[a].add(b)
@@ -1119,7 +1135,11 @@ def main():
     print(f"DETERMINISTIC summary: RNT_UNIT {rnt_pass}/{rnt_total} + DIRECTED_SKIPPED={'OK' if directed_ok else 'FAIL'}")
 
     fails = []
-    if softlocks:
+    _allow_sl = cfg.get("fuzz_softlock_allow")
+    if _allow_sl is not None:
+        if sorted(softlock_sects) != sorted(int(x) for x in _allow_sl):
+            fails.append("fuzz_softlock_allow symdiff=%s" % sorted(softlock_sects ^ set(int(x) for x in _allow_sl)))
+    elif softlocks:
         fails.append(f"softlocks={len(softlocks)}")
     if rnt_pass != rnt_total:
         fails.append(f"rnt_unit={rnt_pass}/{rnt_total}")

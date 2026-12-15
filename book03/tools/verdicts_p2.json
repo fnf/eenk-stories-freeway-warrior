@@ -40,8 +40,8 @@
   {
    "s": 4,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect163"
   },
   {
    "s": 4,
@@ -3502,8 +3502,8 @@
   {
    "s": 346,
    "c": "ammo",
-   "d": "deferred",
-   "l": "relevant-rounds-kind-path"
+   "d": "inert",
+   "l": "already-charged-at-predecessor-sect163"
   },
   {
    "s": 346,
@@ -3528,6 +3528,70 @@
    "c": "item",
    "d": "inert",
    "l": "combat-generic"
+  },
+  {
+   "s": 163,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-pistol-at-163",
+   "op": "choice",
+   "choice": 0,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      1
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 163,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-machine-pistol-at-163",
+   "op": "choice",
+   "choice": 1,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 163,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-shotgun-at-163",
+   "op": "choice",
+   "choice": 2,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "s": 163,
+   "c": "ammo",
+   "d": "coded",
+   "l": "fire-rifle-at-163",
+   "op": "choice",
+   "choice": 3,
+   "calls": [
+    [
+     "fw_shoot",
+     [
+      4
+     ]
+    ]
+   ]
   }
  ]
 }

@@ -1003,3 +1003,67 @@ Plain-text rulings for the Book 1 port. Short rule facts only; no book prose.
     388101 B). Nothing committed; the shared draft.py touch
     advances converter timestamps at commit time (TOOLCHAIN
     sequence).
+
+(ah) Final series review: Salt item, combat entry losses, ANY_FIRE diverts, predecessor menus, pick-one, take-guard parity, QA hardening [FINAL review]
+    Five-lane audit (engine/wizard parity, print Books 1-2, QA
+    vacuity, shared pin backport), parent-verified against print.
+    Verified print deviations fixed in enrich_p1/p2 + rules.ink:
+    Salt is Backpack code 11 (LIST/count/give/take/chart singletons
+    enumerated once each): sect29 pickup (one tub marked, reached
+    from sects 4/201; no creation/veteran toggle, found in play
+    only) and conditional END -4 blocks at sects 156/270 after the
+    coded drink offer, unless Salt is carried. The sect29
+    discard-another-item-at-full subpart names no item, so a full
+    Backpack refuses loud via fw_give_pack(11) (series tunnel
+    semantics; documented caveat). Combat entry losses -2 at
+    sects 30/122/316 before the combat-loss tracker
+    (ENTRY_LOSS_COMBAT; fw_last_combat_loss stays combat-only).
+    Sect232's enough-food fact gates choice 0 on meals >= 3
+    (NAV_GATE, entry to sect133). ANY_FIRE (can_fire any kind)
+    supersedes the Phase 0 (l) possession gate for the six
+    missile diverts 51/68/70/116/203/262 and wish sect290, whose
+    printed else-branches also cover insufficient ammunition;
+    other MISSILE_GATE sects stand. Five self-report weapon
+    menus (193/237/243/292/332) now charge fw_shoot at the menu
+    leg (kinds by choice order 1/2/3/4, 1/2/3/4, 1/2/4/3,
+    1/4/2/3, 1/2/4/3; Book 2 sect61 / Book 3 sects 69+86 shape):
+    the eight previously charged branch sects (344/153/77/62/
+    111/180/9/54) and eight deferred deduct outcomes (96/275/
+    349/229/340/302/172/23) are relabelled inert
+    already-charged-at-predecessor, and sects 58/164/190 likewise
+    (charged at predecessor rounds/wish sects); per-path census
+    shows exactly one charge per firing, no double-charge.
+    Sect163's printed take-one list is coded via a pick_one op
+    ported from Book 2 (Machine Pistol +20x9mm / Pistol +6x9mm /
+    Rifle +6x7.62mm / nothing; target sect61), superseding both
+    deferred rows. Book 1 enrich_p2 choice ops now apply in
+    descending index order (first multi-choice-ops knot in this
+    book; Books 2/3 shape). Parity leftovers from (ad) closed:
+    loud not-carried guards in fw_take_pack (codes 1-11),
+    fw_take_close (1-2) and fw_take_missile (1-4); the creation
+    reset block (fw_stealth_extra_penalty, fw_p2_rounds,
+    fw_skill_test_pick/total, fw_rounds_total,
+    clear_combat_flags) at wizard entry; fw_offer_medikit
+    rewritten to the spent-branch shape (dead == 0 guard + loud
+    line only on an actual spend; still zero callsites).
+    Verdicts 404 -> 425 rows (coded 184 / inert 226 / deferred
+    15; the 15 stand: kind/count unrecorded upstream, recorded-
+    order erases with no print choice, footnote weapon-picks).
+    QA hardening (shared, see book04 (m) for the series record):
+    B1 pins backported (knot asserts 45 -> 249 incl. coded
+    entry-loss pins replacing the comment-marker pins, absent
+    34 -> 85 covering every silent-marker sect, counts 213,
+    rules asserts 19 -> 45 incl. kind legs 1-16), armed
+    sub-gates nodigit/raw-choice/presentation-audit/
+    strict-unknowns (all measured clean), harness probes for
+    kinds 7/8/12/13/15 + take_pack + shoot_n_rounds +
+    shoot_n_max6 + combat_flags with ledger fields (tags 63
+    pinned), BFS kind whitelist, marker-set pin (67 sects).
+    Verification: 10/10 gates PASS, BFS visited/expansions
+    53164 (was 49083; dead 15498, victory 346, unknowns 0
+    strict; the 7 former state_bfs_allow sects are now reachable
+    under ANY_FIRE and the allow is empty), deterministic double
+    ship builds byte-identical (bin 462304 B md5 10516917...,
+    media 701218 B / 34 entries md5 unchanged, eenk 389631 B;
+    measured at HEAD bc31977 stamp). Still pending: stealth
+    floor uninvented, manual device/SD sanity-play.
